@@ -1,0 +1,76 @@
+name: Build Windows EXE (Billing App Offline)
+
+on:
+  workflow_dispatch:
+    inputs:
+      create_release:
+        description: 'Also publish as a GitHub Release? (true/false)'
+        required: false
+        default: 'false'
+        type: boolean
+
+permissions:
+  contents: write
+
+jobs:
+  build-windows-exe:
+    name: Build Windows x64 Installer (.exe)
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Verify icons
+        run: npm run icons:verify
+
+      - name: Build web bundle & Windows NSIS Installer (.exe)
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+        run: npm run desktop:build:win
+
+      - name: Package Offline USB ZIP Update (optional)
+        continue-on-error: true
+        run: npm run desktop:package-zip
+
+      - name: List built release artifacts
+        shell: pwsh
+        run: |
+          Get-ChildItem -Path release -File | Select-Object Name, Length
+
+      - name: Upload Windows EXE & Offline Update Artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: Billing-App-Offline-Windows-EXE
+          path: |
+            release/*.exe
+            release/*.exe.blockmap
+            release/latest.yml
+            release/*.zip
+            release/*.zip.sha256
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Publish GitHub Release (if enabled)
+        if: ${{ inputs.create_release == true }}
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v${{ github.run_number }}
+          name: Billing App Offline Windows EXE (Run #${{ github.run_number }})
+          draft: false
+          prerelease: false
+          files: |
+            release/*.exe
+            release/*.exe.blockmap
+            release/latest.yml
+            release/*.zip
+            release/*.zip.sha256
