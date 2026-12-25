@@ -209,6 +209,7 @@ const SETTINGS_SECTIONS: {
   { id: 'audit_logs', num: 24, label: 'Audit Logs', icon: FileSearch },
   { id: 'data_migration', num: 25, label: 'Data Import & Migration', icon: FileSpreadsheet },
   { id: 'recharge_lines', num: 26, label: 'Recharge Register Lines', icon: Radio },
+  { id: 'desktop_updates', num: 27, label: 'Offline Updates (ZIP)', icon: RefreshCw },
 ];
 
 export const SettingsView: React.FC<SettingsViewProps> = ({

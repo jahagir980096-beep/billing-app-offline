@@ -439,6 +439,17 @@ export const MobileSettingsView: React.FC<MobileSettingsViewProps> = ({
         {isAdmin && (
           <button
             type="button"
+            onClick={() => setShowMobileUpdates(true)}
+            className="w-full py-2.5 px-3 rounded-xl bg-teal-600 text-white text-xs font-extrabold flex items-center justify-center gap-2 erp-m-tap"
+          >
+            <RefreshCw className="w-4 h-4" />
+            <span>{t('Offline Updates (ZIP)')}</span>
+          </button>
+        )}
+
+        {isAdmin && (
+          <button
+            type="button"
             onClick={() => setShowFullDesktopSettings(true)}
             className="w-full py-2.5 px-3 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 text-xs font-bold flex items-center justify-center gap-2 erp-m-tap"
           >
