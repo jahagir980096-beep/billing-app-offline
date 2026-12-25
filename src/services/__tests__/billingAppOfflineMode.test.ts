@@ -52,7 +52,7 @@ describe('Billing App — 100% Offline Single-Branch Mode', () => {
   });
 
   it('exports full offline JSON backup cleanly without cloud dependency', () => {
-    const backupJson = erpStore.exportBackupJson();
+    const backupJson = erpStore.exportFullDatabase();
     const parsed = JSON.parse(backupJson);
     expect(parsed).toBeTruthy();
     expect(Array.isArray(parsed.branches)).toBe(true);
