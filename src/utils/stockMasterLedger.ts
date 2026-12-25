@@ -455,7 +455,7 @@ export function buildConsolidatedStockMaster(input: BuildStockMasterInput): Cons
     const rawTitle = (m.nameEn || `${m.brand || ''} ${m.model || ''}`).trim() || 'Mobile Device';
     const parsedSpec = parseRamStorage(m.ram, m.storage, m.storageRam);
     const baseTitle = stripVariantSpecFromTitle(rawTitle, parsedSpec.ram, parsedSpec.storage, m.storageRam);
-    const displayTitle = formatProductDisplayName(rawTitle, parsedSpec.ram, parsedSpec.storage, m.storageRam);
+    const displayTitle = formatProductDisplayName(rawTitle, parsedSpec.ram, parsedSpec.storage, m.storageRam, ' / ', m.model);
     const arabicName = resolveTranslatedName(
       baseTitle,
       'ar',

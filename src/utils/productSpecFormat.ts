@@ -216,8 +216,37 @@ export function stripVariantSpecFromTitle(
 }
 
 /**
- * Formats a product's display name with BOTH RAM and Storage whenever available:
- * e.g. "METROLA G06 (64GB)" + ram="4GB", storage="64GB" -> "METROLA G06 (4GB / 64GB)"
+ * Extracts a standalone '5G' or '4G' network tag from a string (e.g. model or product name).
+ */
+export function extractNetworkTagFromText(text?: string | null): '5G' | '4G' | '' {
+  const s = String(text || '').trim();
+  if (!s) return '';
+  if (/(?:^|[\s(/+,|\-·•])5g(?=$|[\s)/+,|\-·•])/i.test(s)) return '5G';
+  if (/(?:^|[\s(/+,|\-·•])4g(?=$|[\s)/+,|\-·•])/i.test(s)) return '4G';
+  return '';
+}
+
+/**
+ * Ensures any 4G / 5G network tag present in `model` is preserved cleanly in `baseName`
+ * without duplicating an already-present 4G or 5G token.
+ */
+export function ensureNetworkTagInName(
+  baseName?: string | null,
+  model?: string | null
+): string {
+  const cleanName = String(baseName || '').trim();
+  if (!cleanName) return '';
+  const modelNet = extractNetworkTagFromText(model);
+  if (!modelNet) return cleanName;
+  if (extractNetworkTagFromText(cleanName)) return cleanName;
+  return `${cleanName} ${modelNet}`;
+}
+
+/**
+ * Formats a product's display name with 4G/5G (from `model` if not already in name)
+ * AND BOTH RAM and Storage whenever available:
+ * e.g. "Samsung A35" + model="A35 5G", ram="8GB", storage="128GB" -> "Samsung A35 5G (8GB / 128GB)"
+ *      "METROLA G06 (64GB)" + ram="4GB", storage="64GB" -> "METROLA G06 (4GB / 64GB)"
  *      "iPhone 15 Pro" + storage="256GB" -> "iPhone 15 Pro (256GB)"
  *      "USB Cable" -> "USB Cable"
  */
@@ -226,16 +255,20 @@ export function formatProductDisplayName(
   ram?: string | null,
   storage?: string | null,
   storageRam?: string | null,
-  separator = ' / '
+  separator = ' / ',
+  model?: string | null
 ): string {
   const rawName = String(baseName || '').trim();
   if (!rawName) return '';
 
   const parsed = parseRamStorage(ram, storage, storageRam);
   const spec = formatRamStorage(parsed.ram, parsed.storage, undefined, separator);
-  if (!spec) return rawName;
+  if (!spec) {
+    return ensureNetworkTagInName(rawName, model);
+  }
 
-  const cleanBase = stripVariantSpecFromTitle(rawName, parsed.ram, parsed.storage, storageRam);
+  const strippedBase = stripVariantSpecFromTitle(rawName, parsed.ram, parsed.storage, storageRam);
+  const cleanBase = ensureNetworkTagInName(strippedBase, model);
   const hasRamAlready = !parsed.ram || hasWholeSpecToken(cleanBase, parsed.ram);
   const hasStorageAlready = !parsed.storage || hasWholeSpecToken(cleanBase, parsed.storage);
   if (hasRamAlready && hasStorageAlready) {

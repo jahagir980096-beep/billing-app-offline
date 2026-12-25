@@ -431,6 +431,14 @@ export const MobileSettingsView: React.FC<MobileSettingsViewProps> = ({
             {settings.currency || 'QAR'}
           </div>
         )}
+        {(() => {
+          const rules = getCountryRulesForCurrency(settings.currency);
+          return (
+            <div className="px-2.5 py-1.5 rounded-xl bg-teal-50 dark:bg-teal-950/50 border border-teal-200 dark:border-teal-800 text-[10.5px] font-semibold text-teal-800 dark:text-teal-200">
+              {t('Auto Country Rules')}: <span className="font-black">{rules.countryName}</span> · <span className="font-mono font-black ltr-keep">{rules.countryCode}</span> · {rules.registrationShortLabel} / {rules.taxShortLabel} ({rules.defaultTaxRatePercent}%)
+            </div>
+          );
+        })()}
       </div>
 
       {/* 6. Cloud Sync & Advanced Settings */}

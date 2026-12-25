@@ -290,7 +290,7 @@ export function getMobileUnitsForBranch(branchOverride?: string): MobileUnitReco
     const brand = (m.brand || '').trim() || 'Generic';
     const model = (m.model || '').trim() || (m.nameEn || '').trim() || 'Mobile';
     const rawNameEn = (m.nameEn || `${brand} ${model}`).trim();
-    const productName = formatProductDisplayName(rawNameEn, spec.ram, spec.storage, m.storageRam);
+    const productName = formatProductDisplayName(rawNameEn, spec.ram, spec.storage, m.storageRam, ' / ', model);
     const color = (m.color || '').trim();
     const vKey = buildVariantKey(br, brand, model, spec.ram, spec.storage, color);
     const vStat = variantStats.get(vKey) || { total: 1, available: 0, sold: 0, returned: 0, damaged: 0 };

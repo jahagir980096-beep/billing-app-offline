@@ -2638,7 +2638,7 @@ export const UnifiedAddProductModal: React.FC<UnifiedAddProductModalProps> = ({
                         >
                           {t('None')}
                         </button>
-                        {['2GB', '3GB', '4GB', '6GB', '8GB', '12GB'].map((r) => (
+                        {['2GB', '3GB', '4GB', '6GB', '8GB', '12GB', '16GB'].map((r) => (
                           <button
                             key={r}
                             type="button"
