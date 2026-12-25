@@ -2257,7 +2257,7 @@ export const StockCheckingView: React.FC<StockCheckingViewProps> = ({ currentUse
               />
 
               <table className="w-full text-xs border-collapse border border-slate-300">
-                <thead className="bg-[#781239]/10 text-[#781239]">
+                <thead className="bg-[#134E4A]/10 text-[#134E4A]">
                   <tr>
                     <th className="border border-slate-300 px-2.5 py-2 text-left">S.N.</th>
                     <th className="border border-slate-300 px-2.5 py-2 text-left">Barcode</th>

@@ -299,7 +299,7 @@ export const StockAdjustmentsView: React.FC<StockAdjustmentsViewProps> = ({ curr
                   {adj.itemLabel}
                 </div>
                 {adj.imei && (
-                  <div className="text-[10.5px] font-mono text-[#0F766E] dark:text-[#F8B4CB] ltr-keep">{adj.imei}</div>
+                  <div className="text-[10.5px] font-mono text-[#0F766E] dark:text-[#99F6E4] ltr-keep">{adj.imei}</div>
                 )}
               </div>
               <span
@@ -313,7 +313,7 @@ export const StockAdjustmentsView: React.FC<StockAdjustmentsViewProps> = ({ curr
               </span>
             </div>
             <div className="flex flex-wrap items-center gap-1.5 text-[10px]">
-              <span className="px-1.5 py-0.5 rounded bg-pink-50 dark:bg-pink-950/40 text-[#0F766E] dark:text-[#F8B4CB] font-bold uppercase">
+              <span className="px-1.5 py-0.5 rounded bg-pink-50 dark:bg-pink-950/40 text-[#0F766E] dark:text-[#99F6E4] font-bold uppercase">
                 {t(adj.type)}
               </span>
               <span className="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 uppercase">

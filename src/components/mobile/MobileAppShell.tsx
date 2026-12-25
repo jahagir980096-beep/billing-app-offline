@@ -318,7 +318,7 @@ export const MobileAppShell: React.FC<MobileAppShellProps> = ({
     (m) =>
       canAccess(m.id) &&
       (!isAdminViewOnly || MOBILE_ADMIN_VIEW_ONLY_MORE.has(m.id)) &&
-      (SINGLE_BRANCH_MODE || !isInsideBranchWorkspace || !superAdminOverviewOnlyModules.has(m.id))
+      (!isInsideBranchWorkspace || !superAdminOverviewOnlyModules.has(m.id))
   );
 
   const renderMobileScreen = () => {
@@ -486,12 +486,12 @@ export const MobileAppShell: React.FC<MobileAppShellProps> = ({
                 item.disabled
                   ? 'text-slate-400 dark:text-slate-600 opacity-45 cursor-not-allowed'
                   : item.active
-                  ? 'text-[#0F766E] dark:text-[#F8B4CB] bg-[#0F766E]/12 dark:bg-[#0F766E]/28 font-black shadow-2xs'
+                  ? 'text-[#0F766E] dark:text-[#99F6E4] bg-[#0F766E]/12 dark:bg-[#0F766E]/28 font-black shadow-2xs'
                   : 'text-slate-500 dark:text-slate-400 font-semibold'
               }`}
             >
               {item.active && !item.disabled && (
-                <span className="absolute top-1 w-6 h-0.5 rounded-full bg-[#0F766E] dark:bg-[#F8B4CB]" />
+                <span className="absolute top-1 w-6 h-0.5 rounded-full bg-[#0F766E] dark:bg-[#99F6E4]" />
               )}
               <Icon className={`w-5 h-5 transition-transform duration-150 ${item.active ? 'scale-110' : ''}`} />
               <span className="text-[10px] leading-tight truncate max-w-full px-1">{item.label}</span>

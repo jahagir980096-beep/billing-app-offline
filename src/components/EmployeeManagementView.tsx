@@ -1108,7 +1108,7 @@ export const EmployeeManagementView: React.FC<EmployeeManagementViewProps> = ({
               className="rounded-2xl border border-[#0F766E]/30 dark:border-[#99F6E4]/25 bg-gradient-to-br from-[#0F766E]/6 via-white to-amber-50/40 dark:from-[#134E4A]/40 dark:via-slate-800/80 dark:to-slate-900/70 p-4 shadow-sm space-y-3"
             >
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <div className="font-black text-xs text-[#0F766E] dark:text-[#F8B4CB] uppercase tracking-wider flex items-center gap-2">
+                <div className="font-black text-xs text-[#0F766E] dark:text-[#99F6E4] uppercase tracking-wider flex items-center gap-2">
                   <Shield className="w-4 h-4" />
                   {t('Global Admin Profile (All Branches Owner)')}
                 </div>
@@ -1132,7 +1132,7 @@ export const EmployeeManagementView: React.FC<EmployeeManagementViewProps> = ({
                           <h3 className="font-black text-slate-900 dark:text-white text-sm truncate">
                             {adminAcc.name}
                           </h3>
-                          <span className="text-[10px] uppercase font-black text-[#0F766E] dark:text-[#F8B4CB]">
+                          <span className="text-[10px] uppercase font-black text-[#0F766E] dark:text-[#99F6E4]">
                             {t('GLOBAL ADMIN')} • {t('ALL BRANCHES')}
                           </span>
                         </div>

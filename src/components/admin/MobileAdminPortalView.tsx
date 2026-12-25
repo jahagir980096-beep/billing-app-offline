@@ -44,6 +44,7 @@ import { useLanguage } from '../../i18n/LanguageContext';
 import { useCostVisibility, MASKED_COST_TEXT } from '../../contexts/CostVisibilityContext';
 import { useShopTodayYmd } from '../../hooks/useShopToday';
 import { isSuperAdmin } from '../../services/security';
+import { SINGLE_BRANCH_MODE, MAX_ACTIVE_BRANCHES } from '../../config/offlineAppConfig';
 import { getQatarMonthKey } from '../../utils/qatarDate';
 import {
   SalesHistoryDatePreset,
@@ -136,10 +137,12 @@ export const MobileAdminPortalView: React.FC<MobileAdminPortalViewProps> = ({
   }, []);
 
   const authorizedBranches = useMemo(() => {
-    const all = erpStore.branches.filter((b) => !b.isDeleted);
+    const allRaw = erpStore.branches.filter((b) => !b.isDeleted);
+    const all = SINGLE_BRANCH_MODE ? allRaw.slice(0, MAX_ACTIVE_BRANCHES) : allRaw;
     if (isSuper) return all;
     const allowed = erpStore.getAuthorizedBranches(currentUser);
-    return allowed.length > 0 ? allowed : all.filter((b) => erpStore.isSameBranch(b.id, currentUser.branchId));
+    const resolved = allowed.length > 0 ? allowed : all.filter((b) => erpStore.isSameBranch(b.id, currentUser.branchId));
+    return SINGLE_BRANCH_MODE ? resolved.slice(0, MAX_ACTIVE_BRANCHES) : resolved;
   }, [currentUser, isSuper, storeTick]);
 
   const allowedBranchIds = useMemo(
@@ -289,7 +292,7 @@ export const MobileAdminPortalView: React.FC<MobileAdminPortalViewProps> = ({
         {/* Instant Mobile Branch Selector (View Mode) + Quick Barcode */}
         <div className="flex items-center gap-2">
           <div className="flex-1 min-w-0 flex items-center gap-2 bg-white/15 border border-white/25 rounded-2xl px-3 py-2">
-            <GitBranch className="w-4 h-4 text-[#F8B4CB] shrink-0" />
+            <GitBranch className="w-4 h-4 text-[#99F6E4] shrink-0" />
             <select
               data-erp-mobile-admin-branch-selector="true"
               value={activeBranchId}
@@ -343,7 +346,7 @@ export const MobileAdminPortalView: React.FC<MobileAdminPortalViewProps> = ({
                     </div>
                   </div>
                   <div className="text-right font-mono ltr-keep shrink-0">
-                    <div className="text-xs font-black text-[#0F766E] dark:text-[#F8B4CB]">{fmt(br.todaySales)}</div>
+                    <div className="text-xs font-black text-[#0F766E] dark:text-[#99F6E4]">{fmt(br.todaySales)}</div>
                     <div className="text-[9.5px] text-slate-400">{t("Today's Sales")}</div>
                   </div>
                 </div>

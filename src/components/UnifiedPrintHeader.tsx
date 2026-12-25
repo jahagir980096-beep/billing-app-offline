@@ -138,7 +138,7 @@ export const UnifiedPrintHeader: React.FC<UnifiedPrintHeaderProps> = ({
           <img
             src={header.logoUrl}
             alt={header.shopNameEn}
-            className="w-12 h-12 object-contain border border-[#781239]/40 rounded p-0.5 shrink-0 bg-white"
+            className="w-12 h-12 object-contain border border-[#134E4A]/40 rounded p-0.5 shrink-0 bg-white"
           />
         ) : (
           <div

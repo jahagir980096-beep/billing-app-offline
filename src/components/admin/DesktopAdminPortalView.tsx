@@ -46,6 +46,7 @@ import { useLanguage } from '../../i18n/LanguageContext';
 import { useCostVisibility, MASKED_COST_TEXT } from '../../contexts/CostVisibilityContext';
 import { useShopTodayYmd } from '../../hooks/useShopToday';
 import { isSuperAdmin } from '../../services/security';
+import { SINGLE_BRANCH_MODE, MAX_ACTIVE_BRANCHES } from '../../config/offlineAppConfig';
 import { getQatarMonthKey } from '../../utils/qatarDate';
 import {
   SalesHistoryDatePreset,
@@ -163,10 +164,12 @@ export const DesktopAdminPortalView: React.FC<DesktopAdminPortalViewProps> = ({
   }, []);
 
   const authorizedBranches = useMemo(() => {
-    const all = erpStore.branches.filter((b) => !b.isDeleted);
+    const allRaw = erpStore.branches.filter((b) => !b.isDeleted);
+    const all = SINGLE_BRANCH_MODE ? allRaw.slice(0, MAX_ACTIVE_BRANCHES) : allRaw;
     if (isSuper) return all;
     const allowed = erpStore.getAuthorizedBranches(currentUser);
-    return allowed.length > 0 ? allowed : all.filter((b) => erpStore.isSameBranch(b.id, currentUser.branchId));
+    const resolved = allowed.length > 0 ? allowed : all.filter((b) => erpStore.isSameBranch(b.id, currentUser.branchId));
+    return SINGLE_BRANCH_MODE ? resolved.slice(0, MAX_ACTIVE_BRANCHES) : resolved;
   }, [currentUser, isSuper, storeTick]);
 
   const allowedBranchIds = useMemo(
@@ -608,7 +611,7 @@ export const DesktopAdminPortalView: React.FC<DesktopAdminPortalViewProps> = ({
           <div className="rounded-2xl p-4 bg-gradient-to-br from-[#134E4A] via-[#0F766E] to-[#5E1438] text-white shadow-lg space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
-                <div className="text-[11px] font-extrabold uppercase tracking-wider text-[#F8B4CB]">
+                <div className="text-[11px] font-extrabold uppercase tracking-wider text-[#99F6E4]">
                   {t('ALL BRANCHES – TOTAL SALES')} ({allBranchesOverview.branches.length} {t('Branches')})
                 </div>
                 <div className="text-2xl font-black font-mono ltr-keep mt-0.5">
@@ -635,7 +638,7 @@ export const DesktopAdminPortalView: React.FC<DesktopAdminPortalViewProps> = ({
           <div className="space-y-2.5" data-erp-portal-group="branches">
             <div className="flex flex-wrap items-center justify-between gap-2 px-1">
               <div className="flex items-center gap-2">
-                <span className="w-7 h-7 rounded-lg bg-[#0F766E]/15 text-[#0F766E] dark:text-[#F8B4CB] flex items-center justify-center">
+                <span className="w-7 h-7 rounded-lg bg-[#0F766E]/15 text-[#0F766E] dark:text-[#99F6E4] flex items-center justify-center">
                   <GitBranch className="w-4 h-4" />
                 </span>
                 <div>
@@ -674,7 +677,7 @@ export const DesktopAdminPortalView: React.FC<DesktopAdminPortalViewProps> = ({
                   </div>
 
                   <div className="grid grid-cols-2 gap-2 text-[11px] font-mono ltr-keep">
-                    <div className="p-2 rounded-xl bg-slate-50 dark:bg-slate-800/70"><span className="text-[9.5px] font-sans text-slate-500 block">{t("Today's Sales")}</span><strong className="text-[#0F766E] dark:text-[#F8B4CB]">{fmt(br.todaySales)}</strong></div>
+                    <div className="p-2 rounded-xl bg-slate-50 dark:bg-slate-800/70"><span className="text-[9.5px] font-sans text-slate-500 block">{t("Today's Sales")}</span><strong className="text-[#0F766E] dark:text-[#99F6E4]">{fmt(br.todaySales)}</strong></div>
                     <div className="p-2 rounded-xl bg-slate-50 dark:bg-slate-800/70"><span className="text-[9.5px] font-sans text-slate-500 block">{t("Today's Purchase")}</span><strong>{isCostRevealed ? fmt(br.todayPurchase) : MASKED_COST_TEXT}</strong></div>
                     <div className="p-2 rounded-xl bg-slate-50 dark:bg-slate-800/70"><span className="text-[9.5px] font-sans text-slate-500 block">{t('Cash Collection')}</span><strong className="text-emerald-700 dark:text-emerald-400">{fmt(br.cashCollection)}</strong></div>
                     <div className="p-2 rounded-xl bg-slate-50 dark:bg-slate-800/70"><span className="text-[9.5px] font-sans text-slate-500 block">{t('Card Collection')}</span><strong className="text-indigo-700 dark:text-indigo-400">{fmt(br.cardCollection)}</strong></div>
@@ -1003,7 +1006,7 @@ export const DesktopAdminPortalView: React.FC<DesktopAdminPortalViewProps> = ({
             <div className="p-2.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/40"><span className="text-[10px] font-sans text-emerald-700 dark:text-emerald-300 block">{t('Cash')}</span><strong className="text-emerald-700 dark:text-emerald-300">{fmt(salesHistory.totalCash)}</strong></div>
             <div className="p-2.5 rounded-xl bg-indigo-50 dark:bg-indigo-950/40"><span className="text-[10px] font-sans text-indigo-700 dark:text-indigo-300 block">{t('Card Net')}</span><strong className="text-indigo-700 dark:text-indigo-300">{fmt(salesHistory.totalCardNet)}</strong></div>
             <div className="p-2.5 rounded-xl bg-amber-50 dark:bg-amber-950/40"><span className="text-[10px] font-sans text-amber-700 dark:text-amber-300 block">{t('Tips')}</span><strong className="text-amber-700 dark:text-amber-300">{fmt(salesHistory.totalTips)}</strong></div>
-            <div className="p-2.5 rounded-xl bg-[#E6F4F1] dark:bg-[#0F766E]/30"><span className="text-[10px] font-sans text-[#0F766E] dark:text-[#F8B4CB] block">{t('Net Revenue')}</span><strong className="text-[#0F766E] dark:text-[#F8B4CB]">{fmt(salesHistory.totalNet)}</strong></div>
+            <div className="p-2.5 rounded-xl bg-[#E6F4F1] dark:bg-[#0F766E]/30"><span className="text-[10px] font-sans text-[#0F766E] dark:text-[#99F6E4] block">{t('Net Revenue')}</span><strong className="text-[#0F766E] dark:text-[#99F6E4]">{fmt(salesHistory.totalNet)}</strong></div>
           </div>
 
           {/* Sales History Data Grid */}
