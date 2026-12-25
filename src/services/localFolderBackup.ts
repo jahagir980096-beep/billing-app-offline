@@ -262,7 +262,7 @@ export async function clearSavedLocalBackupFolder(): Promise<void> {
   saveLocalBackupMeta(null);
 }
 
-export function buildBackupFileName(prefix = 'MY_ERP_SHOP_Backup'): string {
+export function buildBackupFileName(prefix = 'BILLING_APP_Backup'): string {
   const today = getQatarTodayYmd();
   const now = new Date();
   const hh = String(now.getHours()).padStart(2, '0');
@@ -271,7 +271,7 @@ export function buildBackupFileName(prefix = 'MY_ERP_SHOP_Backup'): string {
   return `${prefix}_${today}_${hh}-${mm}-${ss}.json`;
 }
 
-export function buildZipBackupFileName(prefix = 'MY_ERP_SHOP_Backup'): string {
+export function buildZipBackupFileName(prefix = 'BILLING_APP_Backup'): string {
   const today = getQatarTodayYmd();
   const now = new Date();
   const hh = String(now.getHours()).padStart(2, '0');
@@ -810,7 +810,7 @@ async function loadLatestSnapshotFromIndexedDbVault(): Promise<{
  */
 export async function saveSilentLocalAutoBackup(
   jsonContent: string,
-  fileName = buildBackupFileName('MY_ERP_SHOP_Auto')
+  fileName = buildBackupFileName('BILLING_APP_Auto')
 ): Promise<LocalBackupWriteResult> {
   if (!isNonEmptyErpSnapshot(jsonContent)) {
     return {
@@ -1065,7 +1065,7 @@ export async function runDailySilentLocalBackup(
   markDailySilentBackupCompletedToday();
 
   try {
-    const fileName = buildBackupFileName('MY_ERP_SHOP_DailyAuto');
+    const fileName = buildBackupFileName('BILLING_APP_DailyAuto');
     // Strictly zero-popup: saves to Electron disk / IndexedDB vault / granted local folder (NEVER browser Save As popup)
     const result = await saveSilentLocalAutoBackup(jsonContent, fileName);
     if (!result.ok) {

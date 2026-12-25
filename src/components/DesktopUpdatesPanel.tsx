@@ -103,11 +103,8 @@ export const DesktopUpdatesPanel: React.FC<DesktopUpdatesPanelProps> = ({ curren
   const [loadingLogs, setLoadingLogs] = useState(false);
   const [updaterLogs, setUpdaterLogs] = useState<DesktopUpdaterLogsResult | null>(null);
 
-  // Update Method Tab ('online' | 'offline-zip' | 'offline-exe')
-  // Branch staff land directly on Offline ZIP Update; Admins default to Online Update
-  const [activeTab, setActiveTab] = useState<'online' | 'offline-zip' | 'offline-exe'>(
-    isAdmin ? 'online' : 'offline-zip'
-  );
+  // Offline Update Method Tab ('offline-zip' | 'offline-exe') — Online update disabled in Offline Edition
+  const [activeTab, setActiveTab] = useState<'online' | 'offline-zip' | 'offline-exe'>('offline-zip');
 
   // Offline ZIP & EXE Selection State (100% offline — zero internet required)
   const [selectedZipPath, setSelectedZipPath] = useState('');
@@ -158,9 +155,6 @@ export const DesktopUpdatesPanel: React.FC<DesktopUpdatesPanelProps> = ({ curren
 
   useEffect(() => {
     void refreshOfflineUpdateState();
-    void checkForAppUpdates({ silent: true });
-    void loadHistory();
-    void fetchAvailableOfflineZipPackage().then((pkg) => setAvailableZip(pkg));
   }, []);
 
   useEffect(() => {
@@ -655,29 +649,15 @@ export const DesktopUpdatesPanel: React.FC<DesktopUpdatesPanelProps> = ({ curren
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-slate-200 dark:border-slate-800">
         <div>
           <h3 className="text-lg font-black text-slate-900 dark:text-white flex items-center gap-2">
-            <RefreshCw className="w-5 h-5 text-cyan-600 dark:text-cyan-400" />
-            {t('Software Update Center (Online · Offline ZIP · Offline EXE)')}
+            <RefreshCw className="w-5 h-5 text-teal-600 dark:text-teal-400" />
+            {t('Offline Software Update Center (ZIP · EXE)')}
           </h3>
           <p className="text-slate-500 dark:text-slate-400 mt-1">
-            {t('Professional multi-mode update manager with integrity checks, pre-update safety backups, and automatic rollback protection. Zero ERP data is ever overwritten.')}
+            {t('100% offline update manager with SHA-256 integrity checks, pre-update safety backups, and automatic rollback protection. Zero ERP data is ever overwritten.')}
           </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2 shrink-0">
-          <button
-            type="button"
-            disabled={busyAction || updater.phase === 'checking' || updater.phase === 'downloading'}
-            onClick={() => void handleManualCheck()}
-            className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-cyan-600 hover:bg-cyan-500 disabled:opacity-50 text-white font-black text-xs shadow-sm transition"
-          >
-            {updater.phase === 'checking' ? (
-              <Loader2 className="w-4 h-4 animate-spin" />
-            ) : (
-              <RefreshCw className="w-4 h-4" />
-            )}
-            {updater.phase === 'checking' ? t('Checking...') : t('Check Online Update')}
-          </button>
-
           <button
             type="button"
             disabled={busyAction || offlineBusy}
@@ -914,21 +894,8 @@ export const DesktopUpdatesPanel: React.FC<DesktopUpdatesPanelProps> = ({ curren
         </div>
       </div>
 
-      {/* Three Independent Update Method Selector Tabs */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-2.5 p-1.5 rounded-2xl bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
-        <button
-          type="button"
-          onClick={() => setActiveTab('online')}
-          className={`flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl font-black text-xs transition ${
-            activeTab === 'online'
-              ? 'bg-white dark:bg-slate-950 text-cyan-700 dark:text-cyan-300 shadow-sm border border-cyan-300 dark:border-cyan-700/70'
-              : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
-          }`}
-        >
-          <Cloud className="w-4 h-4" />
-          <span>1. {t('Online Update')}</span>
-        </button>
-
+      {/* Offline Update Method Selector Tabs (ZIP & EXE only — Online Update disabled) */}
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5 p-1.5 rounded-2xl bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
         <button
           type="button"
           onClick={() => setActiveTab('offline-zip')}
@@ -939,7 +906,7 @@ export const DesktopUpdatesPanel: React.FC<DesktopUpdatesPanelProps> = ({ curren
           }`}
         >
           <Archive className="w-4 h-4" />
-          <span>2. {t('Offline ZIP Update (USB)')}</span>
+          <span>1. {t('Offline ZIP Update (USB)')}</span>
         </button>
 
         <button
@@ -952,7 +919,7 @@ export const DesktopUpdatesPanel: React.FC<DesktopUpdatesPanelProps> = ({ curren
           }`}
         >
           <Cpu className="w-4 h-4" />
-          <span>3. {t('Offline EXE Update (USB)')}</span>
+          <span>2. {t('Offline EXE Update (USB)')}</span>
         </button>
       </div>
 

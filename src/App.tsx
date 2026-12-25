@@ -1554,7 +1554,7 @@ export default function App() {
     setLogoutFallbackReady(false);
     setLocalBackupState('saving');
     setCloudBackupState('idle');
-    setLogoutStageMessage('1/2 Saving Local JSON & IndexedDB Backup...');
+    setLogoutStageMessage('Saving Local ZIP & IndexedDB Backup...');
     let savingToastId: string | undefined;
     let terminalEmitted = false;
     let localDone = false;
@@ -1562,7 +1562,7 @@ export default function App() {
     let localFileName = '';
     let localFolderName = '';
     try {
-      savingToastId = emitSaveStatus('saving', 'Saving Local & Firestore Backup Before Exit… Please Wait');
+      savingToastId = emitSaveStatus('saving', 'Saving Local Backup Before Exit… Please Wait');
 
       // Step 1: Flush audit logs & full IndexedDB snapshot (bounded timeout)
       await withBoundedTimeout(erpStore.flushAuditLogBatch(), 3000, undefined);
@@ -1570,7 +1570,7 @@ export default function App() {
 
       // Step 1B: Guaranteed Local Full ZIP Backup (database.json + verified Excel .xlsx inside one .zip)
       const jsonSnapshot = erpStore.exportFullDatabase();
-      const backupFileName = buildZipBackupFileName('MY_ERP_SHOP_ExitBackup');
+      const backupFileName = buildZipBackupFileName('BILLING_APP_ExitBackup');
       const localRes = await withBoundedTimeout(
         writeZipBackupToLocalFolder(jsonSnapshot, {
           allowDownloadFallback: true,
@@ -1606,85 +1606,27 @@ export default function App() {
       }
       setLocalBackupState(localDone ? 'done' : 'error');
 
-      // Step 2: Online Firestore Cloud Backup (flush pending offline queue + save Firestore backup doc)
-      setCloudBackupState('saving');
-      setLogoutStageMessage('2/2 Syncing & Saving Online Firestore Cloud Backup...');
-      let firestoreSynced = false;
-      let queuedOffline = false;
-      const canCreateBackupRecord = !isReadOnlySupervisor(currentUser.role) && currentUser.role !== 'driver';
-
-      if (erpStore.isOnline) {
-        await withBoundedTimeout(erpStore.flushOfflineQueue(), 12000, undefined);
-        if (canCreateBackupRecord) {
-          const cloudRec = await withBoundedTimeout(
-            erpStore.createCloudBackup('manual', currentUser.name, currentUser.role),
-            25000,
-            null
-          );
-          if (cloudRec) {
-            firestoreSynced = true;
-            setCloudBackupState('done');
-          } else {
-            // Firestore failed while online — safely queue offline copy in IndexedDB, but DO NOT auto-exit silently
-            await withBoundedTimeout(
-              erpStore.queueOfflineCloudBackup('manual', currentUser.name, currentUser.role),
-              3000,
-              null
-            );
-            queuedOffline = true;
-            setCloudBackupState('error');
-          }
-        } else {
-          firestoreSynced = erpStore.getPendingSyncCount() === 0;
-          setCloudBackupState(firestoreSynced ? 'done' : 'error');
-        }
-      } else {
-        // Device is genuinely offline — queue cloud backup into IndexedDB so it auto-syncs when reconnected
-        if (canCreateBackupRecord) {
-          await withBoundedTimeout(
-            erpStore.queueOfflineCloudBackup('manual', currentUser.name, currentUser.role),
-            3000,
-            null
-          );
-        }
-        queuedOffline = true;
-        setCloudBackupState('queued');
-      }
-
-      // Final IndexedDB snapshot flush so backup metadata / offline queue is safely persisted
+      // Final IndexedDB snapshot flush so local backup metadata is safely persisted
       await withBoundedTimeout(erpStore.flushOfflineSnapshotNow(), 3000, false);
 
-      // STRICT BLOCKING CHECK:
-      // Online exit requires BOTH Local JSON AND Online Firestore Cloud Backup to succeed.
-      // Offline exit requires BOTH Local JSON AND IndexedDB Offline Queue to succeed.
       if (!localDone) {
         terminalEmitted = true;
-        emitSaveStatus('failed', 'Local JSON backup failed — please retry before exiting.');
-        setLogoutNotice('Local JSON backup failed to write. Please click "Retry Dual Backup" or select a writable backup folder.');
-        return;
-      }
-
-      if (erpStore.isOnline && !firestoreSynced) {
-        const failureDetail = erpStore.lastBackupError ? ` (${erpStore.lastBackupError})` : '';
-        terminalEmitted = true;
-        emitSaveStatus('failed', `Online Firestore backup did not finish${failureDetail}`);
-        setLogoutNotice(
-          `Local JSON backup is saved and a copy was queued in IndexedDB, but Online Firestore Cloud Backup did not finish${failureDetail}. Click "Retry Dual Backup" to complete cloud sync before exiting.`
-        );
-        setLogoutFallbackReady(queuedOffline || !canCreateBackupRecord);
+        emitSaveStatus('failed', 'Local backup failed — please retry before exiting.');
+        setLogoutNotice('Local ZIP backup failed to write. Please click "Retry Local Backup & Exit" or select a writable backup folder.');
+        setLogoutFallbackReady(true);
         return;
       }
 
       terminalEmitted = true;
+      emitSaveStatus('saved', 'Local backup saved safely.');
       executeLogoutDirect();
     } catch {
       await withBoundedTimeout(erpStore.flushOfflineSnapshotNow(), 2500, false);
       setLocalBackupState(localDone ? 'done' : 'error');
-      setCloudBackupState('error');
       terminalEmitted = true;
-      emitSaveStatus('failed', 'Backup interrupted — click Retry Dual Backup before exiting');
-      setLogoutNotice('Dual backup was interrupted. Click "Retry Dual Backup" to complete Local JSON & Firestore backup.');
-      setLogoutFallbackReady(localDone);
+      emitSaveStatus('failed', 'Local backup interrupted — click Retry Local Backup before exiting');
+      setLogoutNotice('Local backup was interrupted. Click "Retry Local Backup & Exit" to complete local backup.');
+      setLogoutFallbackReady(true);
     } finally {
       if (!terminalEmitted && savingToastId) {
         clearSaveStatus(savingToastId);
@@ -1695,13 +1637,13 @@ export default function App() {
     }
   };
 
-  // Shared Safe Exit & Dual Backup Confirmation Modal (identical across Branch, Admin, Supervisor & Driver portals)
+  // Shared Safe Exit & Local Backup Confirmation Modal (Offline Edition)
   const renderExitBackupModal = () =>
     logoutModalOpen ? (
       <div className="fixed inset-0 z-[90] flex items-center justify-center bg-slate-900/65 liquid-glass-backdrop p-4 no-print">
         <div className="liquid-glass-modal border border-slate-300/80 dark:border-slate-700/70 rounded-2xl max-w-md w-full p-6 space-y-4 text-xs">
           <div className="flex items-start gap-3">
-            <div className="w-10 h-10 rounded-xl bg-cyan-100 dark:bg-cyan-950 text-cyan-700 dark:text-cyan-300 flex items-center justify-center shrink-0">
+            <div className="w-10 h-10 rounded-xl bg-teal-100 dark:bg-teal-950 text-teal-700 dark:text-teal-300 flex items-center justify-center shrink-0">
               <BackupIcon className="w-5 h-5" />
             </div>
             <div className="space-y-1">
@@ -1709,7 +1651,7 @@ export default function App() {
                 {t('Exit & Backup Confirmation')}
               </h3>
               <p className="text-slate-600 dark:text-slate-300 leading-relaxed">
-                {t('Are you sure you want to exit Billing App? Back up your latest business data to your local PC folder and Firebase Cloud before closing.')}
+                {t('Are you sure you want to exit Billing App? Back up your latest business data to your local PC folder before closing.')}
               </p>
             </div>
           </div>
@@ -1740,12 +1682,12 @@ export default function App() {
 
           <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 space-y-2">
             <div className="text-[10px] uppercase font-black tracking-wider text-slate-500 dark:text-slate-400">
-              {t('Strict Dual Auto-Backup Before Exit')}
+              {t('Local Auto-Backup Before Exit')}
             </div>
             <div className="flex items-center justify-between gap-2">
               <span className="font-bold text-slate-800 dark:text-slate-200 flex items-center gap-1.5">
                 {localBackupState === 'saving' ? (
-                  <Loader2 className="w-3.5 h-3.5 animate-spin text-cyan-600 dark:text-cyan-400" />
+                  <Loader2 className="w-3.5 h-3.5 animate-spin text-teal-600 dark:text-teal-400" />
                 ) : localBackupState === 'done' ? (
                   <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
                 ) : localBackupState === 'error' ? (
@@ -1753,7 +1695,7 @@ export default function App() {
                 ) : (
                   <Folder className="w-3.5 h-3.5 text-slate-400" />
                 )}
-                {t('1. Local JSON & IndexedDB Backup')}
+                {t('Local ZIP & IndexedDB Backup')}
               </span>
               <span
                 className={`text-[10px] font-black uppercase ${
@@ -1762,7 +1704,7 @@ export default function App() {
                     : localBackupState === 'error'
                     ? 'text-rose-600 dark:text-rose-400'
                     : localBackupState === 'saving'
-                    ? 'text-cyan-600 dark:text-cyan-400'
+                    ? 'text-teal-600 dark:text-teal-400'
                     : 'text-slate-400'
                 }`}
               >
@@ -1772,60 +1714,19 @@ export default function App() {
                   ? t('Saving...')
                   : localBackupState === 'error'
                   ? t('Retry Needed')
-                  : t('Required')}
-              </span>
-            </div>
-            <div className="flex items-center justify-between gap-2">
-              <span className="font-bold text-slate-800 dark:text-slate-200 flex items-center gap-1.5">
-                {cloudBackupState === 'saving' ? (
-                  <Loader2 className="w-3.5 h-3.5 animate-spin text-cyan-600 dark:text-cyan-400" />
-                ) : cloudBackupState === 'done' ? (
-                  <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
-                ) : cloudBackupState === 'queued' ? (
-                  <CloudOff className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400" />
-                ) : cloudBackupState === 'error' ? (
-                  <AlertTriangle className="w-3.5 h-3.5 text-rose-600 dark:text-rose-400" />
-                ) : (
-                  <Cloud className="w-3.5 h-3.5 text-slate-400" />
-                )}
-                {t('2. Online Firestore Cloud Backup')}
-              </span>
-              <span
-                className={`text-[10px] font-black uppercase ${
-                  cloudBackupState === 'done'
-                    ? 'text-emerald-600 dark:text-emerald-400'
-                    : cloudBackupState === 'queued'
-                    ? 'text-amber-600 dark:text-amber-400'
-                    : cloudBackupState === 'error'
-                    ? 'text-rose-600 dark:text-rose-400'
-                    : cloudBackupState === 'saving'
-                    ? 'text-cyan-600 dark:text-cyan-400'
-                    : 'text-slate-400'
-                }`}
-              >
-                {cloudBackupState === 'done'
-                  ? t('Completed')
-                  : cloudBackupState === 'queued'
-                  ? t('Queued Offline')
-                  : cloudBackupState === 'saving'
-                  ? t('Syncing...')
-                  : cloudBackupState === 'error'
-                  ? t('Retry Needed')
-                  : erpStore.isOnline
-                  ? t('Required')
-                  : t('Offline Queue')}
+                  : t('Ready')}
               </span>
             </div>
           </div>
 
           {logoutBusy && (
-            <div className="p-3.5 rounded-xl bg-cyan-50 dark:bg-cyan-950/70 border border-cyan-300 dark:border-cyan-700 text-cyan-900 dark:text-cyan-100 space-y-1.5">
+            <div className="p-3.5 rounded-xl bg-teal-50 dark:bg-teal-950/70 border border-teal-300 dark:border-teal-700 text-teal-900 dark:text-teal-100 space-y-1.5">
               <div className="flex items-center gap-2 font-black text-xs">
-                <Loader2 className="w-4 h-4 animate-spin text-cyan-600 dark:text-cyan-400 shrink-0" />
-                <span>{t('Saving Local & Firestore Backup Before Exit… Please Wait')}</span>
+                <Loader2 className="w-4 h-4 animate-spin text-teal-600 dark:text-teal-400 shrink-0" />
+                <span>{t('Saving Local Backup Before Exit… Please Wait')}</span>
               </div>
               {logoutStageMessage && (
-                <div className="text-[11px] font-semibold text-cyan-700 dark:text-cyan-300 ps-6">
+                <div className="text-[11px] font-semibold text-teal-700 dark:text-teal-300 ps-6">
                   {t(logoutStageMessage)}
                 </div>
               )}
@@ -1848,10 +1749,10 @@ export default function App() {
               {logoutBusy ? <Loader2 className="w-4 h-4 animate-spin shrink-0" /> : <BackupIcon className="w-4 h-4 shrink-0" />}
               <span>
                 {logoutBusy
-                  ? t('Saving Local & Firestore Backup Before Exit… Please Wait')
-                  : cloudBackupState === 'error' || localBackupState === 'error'
-                  ? t('Retry Dual Backup & Exit')
-                  : t('YES – Run Dual Backup & Exit')}
+                  ? t('Saving Local Backup Before Exit… Please Wait')
+                  : localBackupState === 'error'
+                  ? t('Retry Local Backup & Exit')
+                  : t('YES – Save Local Backup & Exit')}
               </span>
             </button>
             {logoutFallbackReady && !logoutBusy && (
@@ -1860,7 +1761,7 @@ export default function App() {
                 onClick={executeLogoutDirect}
                 className="w-full py-2 px-4 rounded-xl bg-amber-600 hover:bg-amber-500 text-white font-bold transition"
               >
-                {t('Exit Now (Local JSON Saved & Cloud Queued Offline)')}
+                {t('Exit Now')}
               </button>
             )}
             <button
@@ -2371,6 +2272,7 @@ export default function App() {
     { id: 'settings', label: tr.nav.settings, icon: Settings },
     { id: 'audit_logs', label: tr.nav.audit_logs, icon: FileSearch, adminOnly: true },
     { id: 'backup_restore', label: tr.nav.backup_restore, icon: DatabaseBackup },
+    { id: 'software_updates', label: t('Offline Updates (ZIP)'), icon: RefreshCw, adminOnly: true },
     { id: 'about_me', label: tr.nav.about_me, icon: User },
   ];
 
@@ -2392,6 +2294,7 @@ export default function App() {
     'settings',
     'audit_logs',
     'backup_restore',
+    'software_updates',
     'about_me',
   ];
 
