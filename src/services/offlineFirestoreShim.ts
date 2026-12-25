@@ -97,29 +97,7 @@ export async function deleteDoc(_ref: any): Promise<void> {
   // Persisted locally via IndexedDB / localStorage in Offline Mode
 }
 
-export function onSnapshot<T = any>(
-  target: OfflineDocRef,
-  onNext: (snapshot: OfflineDocSnapshot<T>) => void,
-  onError?: (error: Error) => void
-): Unsubscribe;
-export function onSnapshot<T = any>(
-  target: OfflineDocRef,
-  options: { includeMetadataChanges?: boolean },
-  onNext: (snapshot: OfflineDocSnapshot<T>) => void,
-  onError?: (error: Error) => void
-): Unsubscribe;
-export function onSnapshot<T = any>(
-  target: OfflineCollectionRef | any,
-  onNext: (snapshot: OfflineQuerySnapshot<T>) => void,
-  onError?: (error: Error) => void
-): Unsubscribe;
-export function onSnapshot<T = any>(
-  target: OfflineCollectionRef | any,
-  options: { includeMetadataChanges?: boolean },
-  onNext: (snapshot: OfflineQuerySnapshot<T>) => void,
-  onError?: (error: Error) => void
-): Unsubscribe;
-export function onSnapshot(_target: any, _arg2?: any, _arg3?: any, _arg4?: any): Unsubscribe {
+export function onSnapshot(_target: any, _onNext?: any, _onError?: any): Unsubscribe {
   return () => {};
 }
 
