@@ -832,7 +832,7 @@ export const MobileSalesPosView: React.FC<MobileSalesPosViewProps> = ({ currentU
                 triggerMobileTapFeedback('tap');
                 setShowCatalogSheet(true);
               }}
-              className="px-3.5 py-2 rounded-xl bg-[#0F766E]/10 dark:bg-[#0F766E]/30 text-[#0F766E] dark:text-[#F8B4CB] text-xs font-extrabold erp-m-tap"
+              className="px-3.5 py-2 rounded-xl bg-[#0F766E]/10 dark:bg-[#0F766E]/30 text-[#0F766E] dark:text-[#99F6E4] text-xs font-extrabold erp-m-tap"
             >
               + {t('Pick from Items List')}
             </button>
@@ -1083,7 +1083,7 @@ export const MobileSalesPosView: React.FC<MobileSalesPosViewProps> = ({ currentU
             <span className="text-xs font-sans font-extrabold text-slate-600 dark:text-slate-300">
               {t('GRAND TOTAL')}
             </span>
-            <span className="text-xl font-black text-[#0F766E] dark:text-[#F8B4CB]">
+            <span className="text-xl font-black text-[#0F766E] dark:text-[#99F6E4]">
               {currency} {grandTotal.toFixed(2)}
             </span>
           </div>

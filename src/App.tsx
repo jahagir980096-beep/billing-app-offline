@@ -218,11 +218,7 @@ export default function App() {
     if (found) {
       if (isAdminRole(found.role)) {
         const savedBr = sess.branchId || 'ALL';
-        if (SINGLE_BRANCH_MODE) {
-          const singleBr = erpStore.getDefaultBranchId(savedBr !== 'ALL' ? savedBr : undefined);
-          erpStore.activeBranchId = singleBr;
-          erpStore.openedBranchId = singleBr;
-        } else if (savedBr === 'ALL') {
+        if (savedBr === 'ALL') {
           erpStore.activeBranchId = 'ALL';
           erpStore.openedBranchId = null;
         } else {
@@ -478,12 +474,7 @@ export default function App() {
         if (sessionBranchRestoredForUserRef.current !== found.id) {
           if (isAdminRole(found.role)) {
             const savedBr = sess.branchId || 'ALL';
-            if (SINGLE_BRANCH_MODE) {
-              const singleBr = erpStore.getDefaultBranchId(savedBr !== 'ALL' ? savedBr : undefined);
-              erpStore.activeBranchId = singleBr;
-              erpStore.openedBranchId = singleBr;
-              updateAuthSessionBranch(singleBr);
-            } else if (savedBr === 'ALL') {
+            if (savedBr === 'ALL') {
               erpStore.activeBranchId = 'ALL';
               erpStore.openedBranchId = null;
             } else {
@@ -1360,9 +1351,7 @@ export default function App() {
 
     const isAdminUser = isAdminRole(user.role);
     const resolvedBranchId = isAdminUser
-      ? SINGLE_BRANCH_MODE
-        ? erpStore.getDefaultBranchId(branchId && branchId !== 'ALL' ? branchId : undefined)
-        : loginFlow === 'admin'
+      ? loginFlow === 'admin'
         ? 'ALL'
         : branchId && branchId !== 'ALL'
         ? erpStore.resolveCanonicalBranchId(branchId)
@@ -2305,10 +2294,8 @@ export default function App() {
     'branch_management',
   ];
 
-  const isAdminOverviewMode = !SINGLE_BRANCH_MODE && isAdmin && !erpStore.openedBranchId;
-  const displayedMenuItems = SINGLE_BRANCH_MODE
-    ? menuItems
-    : isAdminOverviewMode
+  const isAdminOverviewMode = isAdmin && !erpStore.openedBranchId;
+  const displayedMenuItems = isAdminOverviewMode
     ? menuItems.filter((item) => ADMIN_OVERVIEW_ALLOWED.includes(item.id))
     : menuItems.filter((item) => !SUPER_ADMIN_OVERVIEW_ONLY.includes(item.id));
 
@@ -3829,8 +3816,8 @@ export default function App() {
         );
       })()}
 
-      {/* Opened Branch Workspace Top Banner (Hidden in Single-Branch Mode & Full-Screen Workspaces) */}
-      {!SINGLE_BRANCH_MODE && !isFullScreenWorkspace && isAdmin && erpStore.openedBranchId && (() => {
+      {/* Opened Branch Workspace Top Banner (Hidden in Full-Screen Workspaces) */}
+      {!isFullScreenWorkspace && isAdmin && erpStore.openedBranchId && (() => {
         const wsBranch = erpStore.branches.find((b) => b.id === erpStore.openedBranchId);
         return (
           <div className="no-print bg-gradient-to-r from-[#0F766E] via-[#0D9488] to-[#134E4A] text-white px-4 py-2 text-xs flex flex-wrap items-center justify-between gap-2 shadow-sm border-b border-[#99F6E4]/25">
