@@ -319,7 +319,6 @@ export const DesktopAdminPortalView: React.FC<DesktopAdminPortalViewProps> = ({
       { id: 'fn-check', moduleId: 'stock_checking', label: t('Stock Checking'), icon: ClipboardCheck, color: 'text-indigo-700 bg-indigo-50 dark:bg-indigo-950/50' },
       { id: 'fn-adj', moduleId: 'stock_adjustments', label: t('Stock Adjustments'), icon: SlidersHorizontal, color: 'text-amber-700 bg-amber-50 dark:bg-amber-950/50' },
       { id: 'fn-backup', moduleId: 'backup_restore', label: t('Backup & Restore'), icon: DatabaseBackup, color: 'text-slate-700 bg-slate-100 dark:bg-slate-800' },
-      { id: 'fn-updates', moduleId: 'settings', label: t('Software Updates'), icon: RefreshCw, color: 'text-[#0F766E] bg-[#E6F4F1] dark:bg-[#0F766E]/30', settingsSection: 'software_updates' },
       { id: 'fn-settings', moduleId: 'settings', label: t('Settings'), icon: Settings, color: 'text-slate-700 bg-slate-100 dark:bg-slate-800' },
     ] as Array<{
       id: string;
