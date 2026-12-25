@@ -438,7 +438,6 @@ export const MobileAppShell: React.FC<MobileAppShellProps> = ({
           >
             <Search className="w-4 h-4" />
           </button>
-          <NotificationBell currentUser={currentUser} onNavigate={onNavigate} />
           <button
             type="button"
             onClick={onToggleTheme}

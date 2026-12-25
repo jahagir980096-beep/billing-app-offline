@@ -72,6 +72,7 @@ import {
 } from '../services/backupRestoreCenterService';
 import { CloudLoadDiagnosticBanner } from './CloudLoadDiagnosticBanner';
 import { PowerControls } from './PowerControls';
+import { SINGLE_BRANCH_MODE, MAX_ACTIVE_BRANCHES } from '../config/offlineAppConfig';
 import {
   SoftwareBrandLogo,
   OFFICIAL_SOFTWARE_NAME,
@@ -121,10 +122,13 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
   const [, setStoreTick] = useState(0);
   useEffect(() => erpStore.subscribe(() => setStoreTick((n) => n + 1)), []);
 
-  // Staff Login State (Branch Step -> Staff Step) — exclude deactivated & archived branches
-  const activeBranches = erpStore.branches.filter(
+  // Staff Login State (Branch Step -> Staff Step) — single branch in offline edition
+  const activeBranchesRaw = erpStore.branches.filter(
     (b) => b.isActive !== false && b.status !== 'inactive' && !b.isDeleted
   );
+  const activeBranches = SINGLE_BRANCH_MODE
+    ? activeBranchesRaw.slice(0, MAX_ACTIVE_BRANCHES)
+    : activeBranchesRaw;
   const [selectedBranchId, setSelectedBranchId] = useState(() => {
     const rememberedBranchId = initialHintRef.current?.rememberMe
       ? initialHintRef.current.branchId || ''

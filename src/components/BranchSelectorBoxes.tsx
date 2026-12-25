@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Building2, CheckCircle2, ChevronLeft, ChevronRight, Store } from 'lucide-react';
+import { SINGLE_BRANCH_MODE, MAX_ACTIVE_BRANCHES } from '../config/offlineAppConfig';
 
 export interface BranchSelectorBoxItem {
   id: string;
@@ -30,8 +31,8 @@ interface BranchSelectorBoxesProps {
 }
 
 export const BranchSelectorBoxes: React.FC<BranchSelectorBoxesProps> = ({
-  items,
-  showAllBox = true,
+  items: rawItems,
+  showAllBox: rawShowAllBox = true,
   allLabel = 'All Branches',
   allItem,
   mode,
@@ -43,7 +44,9 @@ export const BranchSelectorBoxes: React.FC<BranchSelectorBoxesProps> = ({
   compact = false,
   className = '',
 }) => {
-  const isAllSelected = mode === 'ALL';
+  const items = SINGLE_BRANCH_MODE ? rawItems.slice(0, MAX_ACTIVE_BRANCHES) : rawItems;
+  const showAllBox = SINGLE_BRANCH_MODE ? false : rawShowAllBox;
+  const isAllSelected = !SINGLE_BRANCH_MODE && mode === 'ALL';
   const multiSet = new Set(selectedBranchIds);
   const scrollRef = useRef<HTMLDivElement | null>(null);
   const [canScrollLeft, setCanScrollLeft] = useState(false);
