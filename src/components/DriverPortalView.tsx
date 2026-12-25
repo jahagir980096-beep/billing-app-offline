@@ -1270,10 +1270,10 @@ export const DriverPortalView: React.FC<DriverPortalViewProps> = ({
             <div className="leading-tight min-w-0">
               <div className="text-xs sm:text-sm font-black tracking-wide text-slate-900 dark:text-white truncate">
                 <span className="sm:hidden">{t('DRIVER PORTAL')}</span>
-                <span className="hidden sm:inline">MY ERP SHOP</span>
+                <span className="hidden sm:inline">Billing App</span>
               </div>
               <div className="text-[9.5px] sm:text-[10px] font-semibold text-[#0F766E] dark:text-rose-300 truncate">
-                <span className="sm:hidden">MY ERP SHOP</span>
+                <span className="sm:hidden">Billing App</span>
                 <span className="hidden sm:inline">{pt('erp_management_system')}</span>
               </div>
             </div>

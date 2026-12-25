@@ -2581,7 +2581,6 @@ export const PurchaseManagementView: React.FC<PurchaseManagementViewProps> = ({
               value={newSupPhone}
               onChange={setNewSupPhone}
               defaultCountryCode={erpStore.settings.defaultWhatsappCountryCode || DEFAULT_PHONE_COUNTRY_CODE}
-              placeholder="9800961009"
               required
               ariaLabel={t('Phone')}
               className="rounded-md"
@@ -2628,13 +2627,13 @@ export const PurchaseManagementView: React.FC<PurchaseManagementViewProps> = ({
               <span>{t('Purchase History')} (<span className="ltr-keep">{scopedPurchases.length}</span>)</span>
             </div>
             <div className="relative">
-              <Search className={`w-3 h-3 text-[#4E676E] dark:text-slate-400 absolute top-1.5 pointer-events-none ${isRtl ? 'right-2' : 'left-2'}`} />
+              <Search className={`w-3 h-3 text-[#4E676E] dark:text-slate-400 absolute top-1/2 -translate-y-1/2 pointer-events-none ${isRtl ? 'right-2' : 'left-2'}`} />
               <input
                 type="text"
                 value={historySearch}
                 onChange={(e) => setHistorySearch(e.target.value)}
                 placeholder={t('Doc. No / Date / Supplier...')}
-                className={`purchase-top-input w-full bg-white dark:bg-slate-900 border border-[#99F6E4] dark:border-slate-700 focus:border-[#0D9488] focus:ring-1 focus:ring-[#0D9488]/40 rounded-md text-base md:text-[11.5px] text-[#23191B] dark:text-white outline-none ${isRtl ? 'pr-6.5 pl-2' : 'pl-6.5 pr-2'}`}
+                className={`purchase-top-input w-full bg-white dark:bg-slate-900 border border-[#99F6E4] dark:border-slate-700 focus:border-[#0D9488] focus:ring-1 focus:ring-[#0D9488]/40 rounded-md text-base md:text-[11.5px] text-[#23191B] dark:text-white outline-none ${isRtl ? '!pr-7 !pl-2' : '!pl-7 !pr-2'}`}
               />
             </div>
           </div>

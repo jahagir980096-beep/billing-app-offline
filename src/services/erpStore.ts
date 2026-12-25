@@ -24369,7 +24369,7 @@ class ErpDataStore {
     const dateTag = getQatarTodayYmd();
     const jsonPayload = this.exportFullDatabase();
     const checksum = this.computeSimpleChecksum(jsonPayload);
-    const fileName = `MY_ERP_${type}_${dateTag}_${Date.now()}.json`;
+    const fileName = `BILLING_APP_${type}_${dateTag}_${Date.now()}.json`;
 
     const driveFile = await uploadVerifiedJsonToDrive({
       fileName,
@@ -25373,7 +25373,7 @@ class ErpDataStore {
         module === 'customers' ? p.type === 'customer' || p.type === 'both' : p.type === 'supplier'
       );
       return {
-        filename: `MY_ERP_${module}_${dateTag}.csv`,
+        filename: `BILLING_APP_${module}_${dateTag}.csv`,
         content: toCsv(
           ['ID', 'Name', 'Phone', 'Type', 'Category', 'Address', 'Balance (QAR)', 'Deleted'],
           list.map((p) => [p.id, p.name, p.phone, p.type, p.category, p.address || '', p.currentBalance, p.isDeleted ? 'Yes' : 'No'])
@@ -25388,14 +25388,14 @@ class ErpDataStore {
         ...this.accessories.map((a) => ['Service Part', a.nameEn, a.barcode, '', a.stock, a.purchasePrice, a.sellingPrice, 'in_stock', a.isDeleted ? 'Yes' : 'No']),
       ];
       return {
-        filename: `MY_ERP_products_${dateTag}.csv`,
+        filename: `BILLING_APP_products_${dateTag}.csv`,
         content: toCsv(['Department', 'Product Name', 'Barcode', 'IMEI', 'Stock', 'Purchase Rate', 'Selling Rate', 'Status', 'Deleted'], rows),
       };
     }
 
     if (module === 'purchases') {
       return {
-        filename: `MY_ERP_purchases_${dateTag}.csv`,
+        filename: `BILLING_APP_purchases_${dateTag}.csv`,
         content: toCsv(
           ['Invoice #', 'Supplier Bill #', 'Date', 'Department', 'Supplier', 'Subtotal', 'Discount', 'Total', 'Paid', 'Balance', 'Status'],
           this.purchases.map((p) => [p.invoiceNumber, p.supplierBillNumber || '', p.purchaseDate, p.type, p.partyName, p.subtotal, p.discount, p.totalAmount, p.paidAmount, p.balance, p.status])
@@ -25405,7 +25405,7 @@ class ErpDataStore {
 
     if (module === 'sales') {
       return {
-        filename: `MY_ERP_sales_${dateTag}.csv`,
+        filename: `BILLING_APP_sales_${dateTag}.csv`,
         content: toCsv(
           ['Invoice #', 'Date', 'Department', 'Customer', 'Phone', 'Payment Method', 'Subtotal', 'VAT', 'Grand Total', 'Cash Received', 'Return Change', 'Balance', 'Status'],
           this.sales.map((s) => [s.invoiceNumber, s.saleDate, s.type, s.customerName, s.customerPhone || '', s.paymentMethod, s.subtotal, s.tax, s.grandTotal, s.receivedAmount ?? s.paidAmount, s.returnChange ?? 0, s.balance, s.status])
@@ -25415,7 +25415,7 @@ class ErpDataStore {
 
     if (module === 'service_jobs') {
       return {
-        filename: `MY_ERP_service_jobs_${dateTag}.csv`,
+        filename: `BILLING_APP_service_jobs_${dateTag}.csv`,
         content: toCsv(
           ['Job #', 'Date', 'Customer', 'Phone', 'Device', 'IMEI/Serial', 'Technician', 'Total', 'Advance', 'Balance', 'Status'],
           this.serviceJobs.map((j) => [j.jobNumber, j.serviceDate, j.customerName, j.customerPhone, `${j.brand} ${j.model}`, j.imeiOrSerial, j.technicianName, j.totalAmount, j.advancePaid, j.balanceDue, j.status])
@@ -25424,7 +25424,7 @@ class ErpDataStore {
     }
 
     return {
-      filename: `MY_ERP_cashbook_${dateTag}.csv`,
+      filename: `BILLING_APP_cashbook_${dateTag}.csv`,
       content: toCsv(
         ['Date', 'Type', 'Category', 'Party', 'Payment Method', 'Amount', 'Description', 'Deleted'],
         this.cashbook.map((c) => [c.date, c.type, c.category, c.partyName || '', c.paymentMethod, c.amount, c.description, c.isDeleted ? 'Yes' : 'No'])

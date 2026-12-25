@@ -655,7 +655,6 @@ export const WarrantyCollectionView: React.FC<WarrantyCollectionViewProps> = ({ 
                 value={customerPhone}
                 onChange={setCustomerPhone}
                 defaultCountryCode={erpStore.settings.defaultWhatsappCountryCode || DEFAULT_PHONE_COUNTRY_CODE}
-                placeholder="9800961009"
                 required
                 ariaLabel={t('Customer Phone')}
               />

@@ -93,7 +93,7 @@ import { printElementInHiddenIframe } from '../utils/directPrint';
 import { compressShopLogoFile } from '../utils/shopLogoUpload';
 import { PrinterProfileIndicatorBar, PrinterProfilesSettingsCard } from './PrinterProfileWidgets';
 import { CountryCodeSelect, PhoneNumberInput } from './PhoneNumberInput';
-import { DEFAULT_PHONE_COUNTRY_CODE } from '../utils/phoneCountryCode';
+import { DEFAULT_PHONE_COUNTRY_CODE, getCountryRulesForCurrency } from '../utils/phoneCountryCode';
 import {
   DEFAULT_EPSON_TM_U220_CONFIG,
   DEFAULT_GLOBAL_BILL_PRINTER_CONFIG,
@@ -1495,7 +1495,6 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                     value={settings.ownerContact}
                     onChange={(val) => setSettings({ ...settings, ownerContact: val })}
                     defaultCountryCode={settings.defaultWhatsappCountryCode || DEFAULT_PHONE_COUNTRY_CODE}
-                    placeholder="9800961009"
                     ariaLabel={t('Owner Contact')}
                   />
                 </div>
@@ -1593,8 +1592,8 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                     disabled={!canEditCurrentSection}
                     value={settings.phone}
                     onChange={(val) => setSettings({ ...settings, phone: val })}
-                    defaultCountryCode={settings.defaultWhatsappCountryCode || DEFAULT_PHONE_COUNTRY_CODE}
-                    placeholder="9800961009"
+                    defaultCountryCode={settings.defaultWhatsappCountryCode || getCountryRulesForCurrency(settings.currency).countryCode}
+                    placeholder={getCountryRulesForCurrency(settings.currency).phonePlaceholder}
                     ariaLabel={t('Shop Phone')}
                   />
                 </div>
@@ -1603,18 +1602,18 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                   <input type="email" disabled={!canEditCurrentSection} value={settings.email || ''} onChange={(e) => setSettings({ ...settings, email: e.target.value })} className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-base md:text-xs text-slate-900 dark:text-white ltr-keep" />
                 </div>
                 <div>
-                  <label className="text-slate-600 dark:text-slate-400 block mb-1 font-semibold">{t('Commercial Registration (CR #)')}</label>
-                  <input type="text" disabled={!canEditCurrentSection} value={settings.crNumber} onChange={(e) => setSettings({ ...settings, crNumber: e.target.value })} className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-base md:text-xs text-slate-900 dark:text-white font-mono ltr-keep" />
+                  <label className="text-slate-600 dark:text-slate-400 block mb-1 font-semibold">{t(getCountryRulesForCurrency(settings.currency).registrationLabel)}</label>
+                  <input type="text" disabled={!canEditCurrentSection} value={settings.crNumber} onChange={(e) => setSettings({ ...settings, crNumber: e.target.value })} placeholder={t(getCountryRulesForCurrency(settings.currency).registrationPlaceholder)} className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-base md:text-xs text-slate-900 dark:text-white font-mono ltr-keep" />
                 </div>
                 <div>
-                  <label className="text-slate-600 dark:text-slate-400 block mb-1 font-semibold">{t('VAT / Tax ID')}</label>
-                  <input type="text" disabled={!canEditCurrentSection} value={settings.vatNumber || ''} onChange={(e) => setSettings({ ...settings, vatNumber: e.target.value })} className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-base md:text-xs text-slate-900 dark:text-white font-mono ltr-keep" />
+                  <label className="text-slate-600 dark:text-slate-400 block mb-1 font-semibold">{t(getCountryRulesForCurrency(settings.currency).taxLabel)}</label>
+                  <input type="text" disabled={!canEditCurrentSection} value={settings.vatNumber || ''} onChange={(e) => setSettings({ ...settings, vatNumber: e.target.value })} placeholder={t(getCountryRulesForCurrency(settings.currency).taxPlaceholder)} className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-base md:text-xs text-slate-900 dark:text-white font-mono ltr-keep" />
                 </div>
                 <div>
                   <label className="text-slate-600 dark:text-slate-400 block mb-1 font-semibold">{t('Default Country Code')}</label>
                   <CountryCodeSelect
                     disabled={!canEditCurrentSection}
-                    value={settings.defaultWhatsappCountryCode || DEFAULT_PHONE_COUNTRY_CODE}
+                    value={settings.defaultWhatsappCountryCode || getCountryRulesForCurrency(settings.currency).countryCode}
                     onChange={(code) => setSettings({ ...settings, defaultWhatsappCountryCode: code })}
                     ariaLabel={t('Default Country Code')}
                   />
@@ -2974,11 +2973,35 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                   <label className="text-slate-600 dark:text-slate-400 block mb-1 font-semibold">{t('Active Display Currency')}</label>
-                  <select disabled={!canEditCurrentSection} value={settings.currency} onChange={(e) => setSettings({ ...settings, currency: e.target.value as CurrencyCode })} className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-base md:text-xs text-slate-900 dark:text-white font-bold">
-                    <option value="QAR">QAR ({t('Qatari Riyal - Base')})</option>
-                    <option value="NPR">NPR ({t('Nepali Rupee')})</option>
-                    <option value="INR">INR ({t('Indian Rupee')})</option>
+                  <select
+                    disabled={!canEditCurrentSection}
+                    value={settings.currency}
+                    onChange={(e) => {
+                      const nextCur = e.target.value as CurrencyCode;
+                      const rules = getCountryRulesForCurrency(nextCur);
+                      setSettings({
+                        ...settings,
+                        currency: nextCur,
+                        defaultWhatsappCountryCode: rules.countryCode,
+                        vatEnabled: rules.defaultVatEnabled,
+                        taxRatePercent: rules.defaultTaxRatePercent,
+                        invoicePrefix: rules.defaultInvoicePrefix,
+                      });
+                    }}
+                    className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-base md:text-xs text-slate-900 dark:text-white font-bold"
+                  >
+                    <option value="QAR">QAR — Qatar ({t('Qatari Riyal · +974 · CR · 0% VAT')})</option>
+                    <option value="NPR">NPR — Nepal ({t('Nepali Rupee · +977 · PAN / VAT 13%')})</option>
+                    <option value="INR">INR — India ({t('Indian Rupee · +91 · PAN / GSTIN 18%')})</option>
                   </select>
+                  {(() => {
+                    const rules = getCountryRulesForCurrency(settings.currency);
+                    return (
+                      <div className="mt-1.5 px-2.5 py-1.5 rounded-lg bg-teal-50 dark:bg-teal-950/50 border border-teal-200 dark:border-teal-800 text-[10.5px] font-semibold text-teal-800 dark:text-teal-200">
+                        {t('Auto Country Rules')}: <span className="font-black">{rules.countryName}</span> · {t('Code')}: <span className="font-mono font-black ltr-keep">{rules.countryCode}</span> · {rules.registrationShortLabel} / {rules.taxShortLabel} ({rules.defaultTaxRatePercent}%)
+                      </div>
+                    );
+                  })()}
                 </div>
                 <div>
                   <label className="text-slate-600 dark:text-slate-400 block mb-1 font-semibold">{t('VAT / Tax Rate (%)')}</label>

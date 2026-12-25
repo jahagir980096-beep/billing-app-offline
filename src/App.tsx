@@ -153,7 +153,7 @@ import { StockAdjustmentsView } from './components/StockAdjustmentsView';
 import { BarcodeScannerModal } from './components/BarcodeScannerModal';
 import { OfflineIndicator } from './components/OfflineIndicator';
 import { PWAInstallButton } from './components/PWAInstallButton';
-import { SINGLE_BRANCH_MODE, MAX_ACTIVE_BRANCHES } from './config/offlineAppConfig';
+import { OFFLINE_ONLY_MODE, SINGLE_BRANCH_MODE, MAX_ACTIVE_BRANCHES } from './config/offlineAppConfig';
 import { ToastContainer } from './components/ToastContainer';
 import { SaveStatusBar } from './components/SaveStatusBar';
 import { DesktopUpdateBanner } from './components/DesktopUpdateBanner';
@@ -3356,7 +3356,7 @@ export default function App() {
           : tr.back;
         const canGoForwardNow = navHistoryTick >= 0 && forwardStackRef.current.length > 0;
         return (
-          <div className="no-print shrink-0 z-40 bg-gradient-to-r from-[#134E4A] via-[#5E1438] to-[#134E4A] text-white px-2.5 sm:px-3 py-1.5 flex items-center justify-between gap-2 border-b border-[#99F6E4]/25 shadow-sm text-xs">
+          <div className="no-print shrink-0 z-40 bg-gradient-to-r from-[#134E4A] via-[#115E59] to-[#134E4A] text-white px-2.5 sm:px-3 py-1.5 flex items-center justify-between gap-2 border-b border-[#99F6E4]/25 shadow-sm text-xs">
             <div className="flex items-center gap-1.5 sm:gap-2 min-w-0">
               <button
                 type="button"
@@ -3717,8 +3717,8 @@ export default function App() {
                 <PWAInstallButton />
               </div>
 
-              {/* Admin One-Time Google Cloud Connection (Super Admin Only — Hidden for Branch Accounts) */}
-              {isSuper && !isSupervisor && (() => {
+              {/* Admin One-Time Google Cloud Connection (Hidden in Offline-Only Mode) */}
+              {!OFFLINE_ONLY_MODE && isSuper && !isSupervisor && (() => {
                 const cloudActive = erpStore.isAdminCloudActive() || Boolean(erpStore.firebaseUser?.email);
                 return (
                   <button
@@ -4170,7 +4170,11 @@ export default function App() {
           <div className="shrink-0 p-2.5 border-t border-[#99F6E4]/55 dark:border-slate-700/60 bg-white/45 dark:bg-slate-950/40 text-[10.5px] text-[#4E676E] dark:text-slate-400 space-y-1.5">
             <div className="flex items-center justify-between text-[#0F1F24] dark:text-slate-200">
               <span>{t('By Jahagir')}</span>
-              <span className="text-[#0F766E] dark:text-[#99F6E4] font-mono text-[10px] font-semibold ltr-keep">+9779800961009</span>
+              {erpStore.settings.phone && (
+                <span className="text-[#0F766E] dark:text-[#99F6E4] font-mono text-[10px] font-semibold ltr-keep">
+                  {erpStore.settings.phone}
+                </span>
+              )}
             </div>
             <div className="flex items-center justify-between text-[10px] text-[#4E676E]">
               <button

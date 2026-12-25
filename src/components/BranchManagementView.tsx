@@ -45,7 +45,7 @@ import { applyZebraPrintMethodToHardware, executeZebraCalibrate } from '../servi
 import { printerProfileStore } from '../services/printerProfileService';
 import { AdminPasswordConfirmModal } from './AdminPasswordConfirmModal';
 import { PhoneNumberInput } from './PhoneNumberInput';
-import { DEFAULT_PHONE_COUNTRY_CODE } from '../utils/phoneCountryCode';
+import { DEFAULT_PHONE_COUNTRY_CODE, getCountryRulesForCurrency } from '../utils/phoneCountryCode';
 import { MASKED_COST_TEXT, useCostVisibility } from '../contexts/CostVisibilityContext';
 import { compressShopLogoFile } from '../utils/shopLogoUpload';
 import { SINGLE_BRANCH_MODE, MAX_ACTIVE_BRANCHES } from '../config/offlineAppConfig';
@@ -591,7 +591,7 @@ export const BranchManagementView: React.FC<BranchManagementViewProps> = ({
                 </div>
                 <div>
                   <label className="text-slate-600 dark:text-slate-400 block mb-1 font-semibold">{t('Tax / GST / VAT No.')}</label>
-                  <input value={taxGstNumber} onChange={(e) => setTaxGstNumber(e.target.value)} placeholder={t('Optional Tax / CR No.')} className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-800 rounded-lg px-3 py-2 text-base md:text-xs text-slate-900 dark:text-white font-mono" />
+                  <input value={taxGstNumber} onChange={(e) => setTaxGstNumber(e.target.value)} placeholder={t(getCountryRulesForCurrency(erpStore.settings.currency).branchTaxPlaceholder)} className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-800 rounded-lg px-3 py-2 text-base md:text-xs text-slate-900 dark:text-white font-mono" />
                 </div>
                 <div>
                   <label className="text-slate-600 dark:text-slate-400 block mb-1 font-semibold">{t('Phone / Branch Number')}</label>
@@ -599,7 +599,6 @@ export const BranchManagementView: React.FC<BranchManagementViewProps> = ({
                     value={phone}
                     onChange={setPhone}
                     defaultCountryCode={erpStore.settings.defaultWhatsappCountryCode || DEFAULT_PHONE_COUNTRY_CODE}
-                    placeholder="9800961009"
                     ariaLabel={t('Phone / Branch Number')}
                     className="rounded-lg"
                   />
@@ -1313,7 +1312,6 @@ export const BranchManagementView: React.FC<BranchManagementViewProps> = ({
                   value={editBranchTarget.phone}
                   onChange={(val) => setEditBranchTarget({ ...editBranchTarget, phone: val })}
                   defaultCountryCode={erpStore.settings.defaultWhatsappCountryCode || DEFAULT_PHONE_COUNTRY_CODE}
-                  placeholder="9800961009"
                   ariaLabel={t('Phone / Branch Number')}
                 />
               </div>

@@ -439,7 +439,6 @@ export const RepairServiceView: React.FC<RepairServiceViewProps> = ({
                     value={customerPhone}
                     onChange={setCustomerPhone}
                     defaultCountryCode={erpStore.settings.defaultWhatsappCountryCode || DEFAULT_PHONE_COUNTRY_CODE}
-                    placeholder="9800961009"
                     required
                     ariaLabel={t('Customer Phone Number *')}
                   />
@@ -807,7 +806,6 @@ export const RepairServiceView: React.FC<RepairServiceViewProps> = ({
                     value={rmaCustomerPhone}
                     onChange={setRmaCustomerPhone}
                     defaultCountryCode={erpStore.settings.defaultWhatsappCountryCode || DEFAULT_PHONE_COUNTRY_CODE}
-                    placeholder="9800961009"
                     borderClassName="border-amber-500"
                     required
                     ariaLabel={t('Customer Mobile Number (Mandatory) *')}

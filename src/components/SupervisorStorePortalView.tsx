@@ -2044,10 +2044,10 @@ export const SupervisorStorePortalView: React.FC<SupervisorStorePortalViewProps>
             <div className="leading-tight min-w-0">
               <div className="text-xs sm:text-sm font-black tracking-wide text-slate-900 dark:text-white truncate max-w-[140px] sm:max-w-[200px]">
                 <span className="sm:hidden">{erpStore.settings.supervisorStoreNameEn?.trim() || t('STORE')}</span>
-                <span className="hidden sm:inline">{erpStore.settings.supervisorStoreNameEn?.trim() || 'MY ERP SHOP'}</span>
+                <span className="hidden sm:inline">{erpStore.settings.supervisorStoreNameEn?.trim() || 'Billing App'}</span>
               </div>
               <div className="text-[9.5px] sm:text-[10px] font-semibold text-[#0F766E] dark:text-rose-300 truncate max-w-[140px] sm:max-w-[200px]">
-                <span className="sm:hidden">{portalStoreHeader.supervisorName || 'MY ERP SHOP'}</span>
+                <span className="sm:hidden">{portalStoreHeader.supervisorName || 'Billing App'}</span>
                 <span className="hidden sm:inline">
                   {portalStoreHeader.supervisorName
                     ? `${t('Supervisor')}: ${portalStoreHeader.supervisorName}`
@@ -3542,7 +3542,7 @@ export const SupervisorStorePortalView: React.FC<SupervisorStorePortalViewProps>
                                     const v = erpStore.dailyCashVouchers.find((x) => x.id === c.voucherId);
                                     if (v) setPreviewVoucher(v);
                                   }}
-                                  className="px-2 py-1 rounded bg-[#0F766E] hover:bg-[#5E1438] text-white text-[11px] font-bold inline-flex items-center gap-1"
+                                  className="px-2 py-1 rounded bg-[#0F766E] hover:bg-[#115E59] text-white text-[11px] font-bold inline-flex items-center gap-1"
                                 >
                                   <Receipt className="w-3 h-3" /> {t('Voucher')}
                                 </button>
