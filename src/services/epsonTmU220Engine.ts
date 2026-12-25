@@ -740,7 +740,7 @@ export function buildEpsonTmU220EscPosDocument(
       pushLine(rLine);
     }
   }
-  pushLine('Power by my ERP');
+  pushLine('Power by Billing App');
   pushLine('Create by Jahangir');
   pushBytes(0x1b, 0x21, modeByte);
   pushBytes(0x1b, 0x45, cfg.boldEnabled ? 1 : 0);
@@ -960,7 +960,7 @@ export function buildEpsonTmU220TestPrintEscPos(
   pushLine(cfg.footerText || 'Thank you & visit again');
   pushBytes(0x1b, 0x21, 0x01);
   pushBytes(0x1b, 0x45, 0);
-  pushLine('Power by my ERP');
+  pushLine('Power by Billing App');
   pushLine('Create by Jahangir');
   pushBytes(0x1b, 0x21, activeMode);
   pushBytes(0x1b, 0x45, cfg.boldEnabled ? 1 : 0);

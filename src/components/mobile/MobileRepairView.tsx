@@ -140,7 +140,7 @@ export const MobileRepairView: React.FC<MobileRepairViewProps> = ({ currentUser 
           <button
             type="button"
             onClick={() => setIsNewOpen(true)}
-            className="shrink-0 min-h-[44px] px-3.5 rounded-2xl bg-[#7D1747] text-white text-xs font-bold flex items-center gap-1 shadow-sm erp-m-tap"
+            className="shrink-0 min-h-[44px] px-3.5 rounded-2xl bg-[#0F766E] text-white text-xs font-bold flex items-center gap-1 shadow-sm erp-m-tap"
           >
             <Plus className="w-4 h-4" />
             {t('New Job')}
@@ -164,7 +164,7 @@ export const MobileRepairView: React.FC<MobileRepairViewProps> = ({ currentUser 
             type="button"
             onClick={() => setStatusFilter(s.id)}
             className={`shrink-0 px-3 py-1.5 rounded-full text-xs font-bold erp-m-tap ${
-              statusFilter === s.id ? 'bg-[#7D1747] text-white' : 'erp-m-card text-slate-700 dark:text-slate-200'
+              statusFilter === s.id ? 'bg-[#0F766E] text-white' : 'erp-m-card text-slate-700 dark:text-slate-200'
             }`}
           >
             {s.label}
@@ -184,7 +184,7 @@ export const MobileRepairView: React.FC<MobileRepairViewProps> = ({ currentUser 
               <div className="flex items-start justify-between gap-2">
                 <div className="min-w-0">
                   <div className="text-xs font-extrabold text-slate-900 dark:text-white flex items-center gap-1.5">
-                    <Smartphone className="w-3.5 h-3.5 text-[#7D1747] shrink-0" />
+                    <Smartphone className="w-3.5 h-3.5 text-[#0F766E] shrink-0" />
                     <span className="truncate">{job.brand} {job.model}</span>
                   </div>
                   <div className="text-[11px] font-bold text-slate-700 dark:text-slate-300 mt-0.5">
@@ -218,7 +218,7 @@ export const MobileRepairView: React.FC<MobileRepairViewProps> = ({ currentUser 
             <form className="erp-m-sheet" onSubmit={handleSaveRepair} onClick={(e) => e.stopPropagation()}>
               <div className="px-4 py-3 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
                 <h3 className="text-sm font-black text-slate-900 dark:text-white flex items-center gap-2">
-                  <Wrench className="w-4 h-4 text-[#7D1747]" />
+                  <Wrench className="w-4 h-4 text-[#0F766E]" />
                   {t('New Mobile Repair Entry')}
                 </h3>
                 <button type="button" onClick={() => setIsNewOpen(false)} className="w-9 h-9 rounded-xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center erp-m-tap">

@@ -470,131 +470,11 @@ export const BranchManagementView: React.FC<BranchManagementViewProps> = ({
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          {onOpenSupervisorPortal && (
-            <button
-              type="button"
-              data-testid="branch-mgmt-open-supervisor-portal"
-              onClick={() => onOpenSupervisorPortal(null)}
-              className="px-3 py-1.5 rounded-xl bg-pink-600 hover:bg-pink-500 text-white text-xs font-bold shadow flex items-center gap-1.5 transition"
-            >
-              <ShieldCheck className="w-3.5 h-3.5" />
-              {t('Supervisor & Store Portal')}
-            </button>
-          )}
-          {onOpenDriverPortal && (
-            <button
-              type="button"
-              data-testid="branch-mgmt-open-driver-portal"
-              onClick={() => onOpenDriverPortal(null)}
-              className="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold shadow flex items-center gap-1.5 transition"
-            >
-              <Truck className="w-3.5 h-3.5" />
-              {t('Driver Cash Portal')}
-            </button>
-          )}
           <div className="px-3 py-1.5 rounded-xl bg-cyan-600 text-white text-xs font-bold shadow">
             {t('Branches')} (<span className="ltr-keep">{operationalBranches.length}</span>)
           </div>
         </div>
       </div>
-
-      {/* Supervisor & Store Portal + Driver Cash Portal (Housed Inside Branch Management) */}
-      {(onOpenSupervisorPortal || onOpenDriverPortal) && (() => {
-        const activeSupervisors = erpStore.employees.filter(
-          (e) => !e.isDeleted && e.status === 'active' && e.role === 'supervisor'
-        );
-        const activeDrivers = erpStore.employees.filter(
-          (e) => !e.isDeleted && e.status === 'active' && e.role === 'driver'
-        );
-        return (
-          <div
-            data-testid="branch-management-portals-panel"
-            className="grid grid-cols-1 md:grid-cols-2 gap-3"
-          >
-            {onOpenSupervisorPortal && (
-              <div className="bg-white dark:bg-slate-900 border border-pink-200 dark:border-pink-900/60 rounded-2xl p-4 shadow-sm flex flex-col justify-between gap-3">
-                <div className="flex items-start justify-between gap-3">
-                  <div className="flex items-center gap-2.5">
-                    <div className="w-9 h-9 rounded-xl bg-pink-50 dark:bg-pink-950/60 border border-pink-200 dark:border-pink-800 flex items-center justify-center text-pink-700 dark:text-pink-300 shrink-0">
-                      <ShieldCheck className="w-5 h-5" />
-                    </div>
-                    <div>
-                      <div className="text-sm font-bold text-slate-900 dark:text-white">
-                        {t('Supervisor & Store Portal')}
-                      </div>
-                      <div className="text-[11px] text-slate-500 dark:text-slate-400">
-                        {t('Monitor branch oversight, supervisor store collections & read-only audits')}
-                      </div>
-                    </div>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => onOpenSupervisorPortal(null)}
-                    className="px-3 py-1.5 rounded-xl bg-pink-600 hover:bg-pink-500 text-white text-xs font-bold whitespace-nowrap transition shrink-0"
-                  >
-                    {t('Open Portal')}
-                  </button>
-                </div>
-                {activeSupervisors.length > 0 && (
-                  <div className="flex flex-wrap items-center gap-1.5 pt-1 border-t border-slate-100 dark:border-slate-800">
-                    {activeSupervisors.map((sup) => (
-                      <button
-                        key={sup.id}
-                        type="button"
-                        onClick={() => onOpenSupervisorPortal(sup.id)}
-                        className="px-2.5 py-1 rounded-lg bg-pink-50 dark:bg-pink-950/40 hover:bg-pink-100 dark:hover:bg-pink-900/50 border border-pink-200 dark:border-pink-800 text-pink-800 dark:text-pink-200 text-[11px] font-semibold transition"
-                      >
-                        {sup.name}
-                      </button>
-                    ))}
-                  </div>
-                )}
-              </div>
-            )}
-
-            {onOpenDriverPortal && (
-              <div className="bg-white dark:bg-slate-900 border border-emerald-200 dark:border-emerald-900/60 rounded-2xl p-4 shadow-sm flex flex-col justify-between gap-3">
-                <div className="flex items-start justify-between gap-3">
-                  <div className="flex items-center gap-2.5">
-                    <div className="w-9 h-9 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800 flex items-center justify-center text-emerald-700 dark:text-emerald-300 shrink-0">
-                      <Truck className="w-5 h-5" />
-                    </div>
-                    <div>
-                      <div className="text-sm font-bold text-slate-900 dark:text-white">
-                        {t('Driver Cash Portal')}
-                      </div>
-                      <div className="text-[11px] text-slate-500 dark:text-slate-400">
-                        {t('Track driver cash pickups, branch cash handovers & submissions')}
-                      </div>
-                    </div>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => onOpenDriverPortal(null)}
-                    className="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold whitespace-nowrap transition shrink-0"
-                  >
-                    {t('Open Portal')}
-                  </button>
-                </div>
-                {activeDrivers.length > 0 && (
-                  <div className="flex flex-wrap items-center gap-1.5 pt-1 border-t border-slate-100 dark:border-slate-800">
-                    {activeDrivers.map((drv) => (
-                      <button
-                        key={drv.id}
-                        type="button"
-                        onClick={() => onOpenDriverPortal(drv.id)}
-                        className="px-2.5 py-1 rounded-lg bg-emerald-50 dark:bg-emerald-950/40 hover:bg-emerald-100 dark:hover:bg-emerald-900/50 border border-emerald-200 dark:border-emerald-800 text-emerald-800 dark:text-emerald-200 text-[11px] font-semibold transition"
-                      >
-                        {drv.name}
-                      </button>
-                    ))}
-                  </div>
-                )}
-              </div>
-            )}
-          </div>
-        );
-      })()}
 
       {errorMsg && (
         <div className="p-3 rounded-xl bg-rose-50 dark:bg-rose-950/60 border border-rose-300 dark:border-rose-700 text-rose-700 dark:text-rose-200 text-xs flex justify-between">
@@ -1149,7 +1029,7 @@ export const BranchManagementView: React.FC<BranchManagementViewProps> = ({
                         <button
                           type="button"
                           onClick={() => onOpenBranchBarcode(br.id)}
-                          className="px-3 py-1.5 rounded-lg bg-pink-50 dark:bg-pink-950/60 hover:bg-pink-100 dark:hover:bg-pink-900/60 border border-pink-300 dark:border-pink-700 text-[#7D1747] dark:text-[#F8B4CB] font-bold flex items-center gap-1"
+                          className="px-3 py-1.5 rounded-lg bg-pink-50 dark:bg-pink-950/60 hover:bg-pink-100 dark:hover:bg-pink-900/60 border border-pink-300 dark:border-pink-700 text-[#0F766E] dark:text-[#F8B4CB] font-bold flex items-center gap-1"
                         >
                           <Barcode className="w-3.5 h-3.5" />
                           {t('Barcode')}
@@ -1575,7 +1455,7 @@ export const BranchManagementView: React.FC<BranchManagementViewProps> = ({
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div>
                     <div className="font-semibold text-slate-800 dark:text-slate-200 text-xs">{t('Branch Logo (Isolated to This Branch Only)')}</div>
-                    <div className="text-[10.5px] text-slate-500">{t('Displayed on this branch bills & invoices. Never shown in other branches and never replaces MY ERP SHOP Software Logo.')}</div>
+                    <div className="text-[10.5px] text-slate-500">{t('Displayed on this branch bills & invoices. Never shown in other branches and never replaces Billing App Software Logo.')}</div>
                   </div>
                   <div className="flex items-center gap-1.5">
                     <label className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-cyan-600 hover:bg-cyan-500 text-white text-[11px] font-semibold cursor-pointer">
@@ -2447,7 +2327,7 @@ export const BranchManagementView: React.FC<BranchManagementViewProps> = ({
               {t('Staff Branch Assignment')}
             </h3>
             <p className="text-[11px] text-slate-500 dark:text-slate-400">
-              {t('Salesman: single branch only · Supervisor & Driver: ALL BRANCH or specific branch access.')}
+              {t('Assign active branch staff to their designated branch.')}
             </p>
           </div>
         </div>
@@ -2463,10 +2343,10 @@ export const BranchManagementView: React.FC<BranchManagementViewProps> = ({
             </thead>
             <tbody className="divide-y divide-slate-100 dark:divide-slate-800/80">
               {erpStore.employees
-                .filter((e) => !e.isDeleted && e.status === 'active' && !isAdminRole(e.role))
+                .filter((e) => !e.isDeleted && e.status === 'active' && !isAdminRole(e.role) && e.role !== 'supervisor' && e.role !== 'driver')
                 .map((emp) => {
                   const activeBranchesList = erpStore.branches.filter((b) => !b.isDeleted);
-                  const supportsAllBranches = emp.role === 'supervisor' || emp.role === 'driver';
+                  const supportsAllBranches = false;
                   const hasAllBranches =
                     supportsAllBranches &&
                     activeBranchesList.length > 0 &&

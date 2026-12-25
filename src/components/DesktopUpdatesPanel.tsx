@@ -131,7 +131,7 @@ export const DesktopUpdatesPanel: React.FC<DesktopUpdatesPanelProps> = ({ curren
   const [newDownloadUrl, setNewDownloadUrl] = useState('');
   const [newSha512, setNewSha512] = useState('');
   const [newFileSizeMb, setNewFileSizeMb] = useState('');
-  const [newPublisherName, setNewPublisherName] = useState('MY ERP SHOP');
+  const [newPublisherName, setNewPublisherName] = useState('Billing App');
   const [newMandatory, setNewMandatory] = useState(false);
   const [newSignatureRequired, setNewSignatureRequired] = useState(true);
   const lastAutoSuggestedUrlRef = useRef('');
@@ -242,7 +242,7 @@ export const DesktopUpdatesPanel: React.FC<DesktopUpdatesPanelProps> = ({ curren
             'ONE_CLICK_DIRECT_UPDATE',
             'settings',
             `v${res.version || ''}`,
-            `Downloaded, verified, installed, and restarted MY ERP SHOP into v${res.version || ''}`,
+            `Downloaded, verified, installed, and restarted Billing App into v${res.version || ''}`,
             currentUser.name,
             currentUser.role,
             currentUser.branchId
@@ -309,7 +309,7 @@ export const DesktopUpdatesPanel: React.FC<DesktopUpdatesPanelProps> = ({ curren
       const created = await publishAppRelease(
         {
           version: newVersion,
-          title: newTitle || `MY ERP SHOP v${newVersion.trim().replace(/^v/i, '')}`,
+          title: newTitle || `Billing App v${newVersion.trim().replace(/^v/i, '')}`,
           releaseNotes: newReleaseNotes,
           feedUrl: newFeedUrl || DEFAULT_UPDATE_FEED_URL,
           downloadUrl: newDownloadUrl,
@@ -317,7 +317,7 @@ export const DesktopUpdatesPanel: React.FC<DesktopUpdatesPanelProps> = ({ curren
           fileSizeBytes: Number.isFinite(parsedMb) && parsedMb > 0 ? Math.round(parsedMb * 1024 * 1024) : 0,
           mandatory: newMandatory,
           signatureRequired: newSignatureRequired,
-          publisherName: newPublisherName || 'MY ERP SHOP',
+          publisherName: newPublisherName || 'Billing App',
           channel: 'stable',
         },
         currentUser
@@ -421,7 +421,7 @@ export const DesktopUpdatesPanel: React.FC<DesktopUpdatesPanelProps> = ({ curren
     if (!canUseLocalUpdates) return;
     const target: string | File | null = updater.isDesktopApp ? selectedZipPath : selectedZipFile;
     if (!target) {
-      setFormError('Please select a MY ERP SHOP .zip update package first.');
+      setFormError('Please select a Billing App .zip update package first.');
       return;
     }
     setFormError(null);
@@ -431,7 +431,7 @@ export const DesktopUpdatesPanel: React.FC<DesktopUpdatesPanelProps> = ({ curren
       const res = await validateOfflineZipUpdate(target, currentUser.role);
       if (res.ok && res.manifest) {
         setStatusMessage(
-          `Offline ZIP Verified: MY ERP SHOP v${res.manifest.version} (Build ${res.manifest.buildNumber}) — ${res.manifest.fileCount} files passed SHA-256 integrity checks.`
+          `Offline ZIP Verified: Billing App v${res.manifest.version} (Build ${res.manifest.buildNumber}) — ${res.manifest.fileCount} files passed SHA-256 integrity checks.`
         );
       } else {
         setFormError(res.error || 'Offline ZIP validation failed.');
@@ -491,7 +491,7 @@ export const DesktopUpdatesPanel: React.FC<DesktopUpdatesPanelProps> = ({ curren
       return;
     }
     setFormError(
-      'Offline .EXE installation runs directly inside the MY ERP SHOP Windows Desktop App. Open the Desktop App on your Windows PC -> Admin Settings -> Software Updates -> Offline EXE Update.'
+      'Offline .EXE installation runs directly inside the Billing App Windows Desktop App. Open the Desktop App on your Windows PC -> Admin Settings -> Software Updates -> Offline EXE Update.'
     );
   };
 
@@ -733,7 +733,7 @@ export const DesktopUpdatesPanel: React.FC<DesktopUpdatesPanelProps> = ({ curren
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
         <div className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800">
           <div className="flex items-center gap-2 text-[10px] font-bold uppercase text-slate-500 dark:text-slate-400">
-            <Monitor className="w-3.5 h-3.5 text-[#7D1747] dark:text-[#E9B7C8]" />
+            <Monitor className="w-3.5 h-3.5 text-[#0F766E] dark:text-[#99F6E4]" />
             {t('Current Installed Version')}
           </div>
           <div
@@ -886,7 +886,7 @@ export const DesktopUpdatesPanel: React.FC<DesktopUpdatesPanelProps> = ({ curren
           <RefreshCw
             className={`w-4 h-4 shrink-0 ${
               updater.phase === 'checking' || updater.phase === 'downloading' || updater.phase === 'installing'
-                ? 'animate-spin text-[#7D1747] dark:text-[#E9B7C8]'
+                ? 'animate-spin text-[#0F766E] dark:text-[#99F6E4]'
                 : updater.phase === 'error'
                   ? 'text-rose-500'
                   : 'text-emerald-600'
@@ -1218,7 +1218,7 @@ export const DesktopUpdatesPanel: React.FC<DesktopUpdatesPanelProps> = ({ curren
                 {t('Offline EXE Update (Windows Installer from USB / Local Drive)')}
               </h4>
               <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-1">
-                {t('Select a local MY ERP SHOP .exe installer without internet. Automatically detects your existing installation, creates a safety backup, preserves %APPDATA% / IndexedDB / SQLite / Firestore data, and launches the upgrade cleanly.')}
+                {t('Select a local Billing App .exe installer without internet. Automatically detects your existing installation, creates a safety backup, preserves %APPDATA% / IndexedDB / SQLite / Firestore data, and launches the upgrade cleanly.')}
               </p>
             </div>
             <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-indigo-100 dark:bg-indigo-950 text-indigo-800 dark:text-indigo-200 font-bold text-[10px]">
@@ -1375,10 +1375,10 @@ export const DesktopUpdatesPanel: React.FC<DesktopUpdatesPanelProps> = ({ curren
               <Cloud className="w-4 h-4 text-cyan-600 dark:text-slate-300" />
               <h4 className="font-black text-sm text-slate-900 dark:text-white">
                 {showCloudReleaseInfo && latest
-                  ? `${latest.title || `MY ERP SHOP v${latest.version}`} (v${latest.version})`
+                  ? `${latest.title || `Billing App v${latest.version}`} (v${latest.version})`
                   : desktopAvailableVer
-                    ? `MY ERP SHOP v${desktopAvailableVer} (latest.yml)`
-                    : `MY ERP SHOP v${installedVersion}`}
+                    ? `Billing App v${desktopAvailableVer} (latest.yml)`
+                    : `Billing App v${installedVersion}`}
               </h4>
               {showCloudReleaseInfo && latest ? (
                 <span
@@ -1518,7 +1518,7 @@ export const DesktopUpdatesPanel: React.FC<DesktopUpdatesPanelProps> = ({ curren
           <ShieldCheck className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
           <div>
             <strong>{t('In-House Verified Installer (SHA-512 / SHA-256)')}:</strong>{' '}
-            {t('MY ERP SHOP uses HTTPS + cryptographic SHA-512 (EXE) and SHA-256 (ZIP) verification without requiring a paid Windows Code Signing certificate. If Windows SmartScreen displays "Windows protected your PC" when running the EXE installer, click "More info" -> "Run anyway".')}
+            {t('Billing App uses HTTPS + cryptographic SHA-512 (EXE) and SHA-256 (ZIP) verification without requiring a paid Windows Code Signing certificate. If Windows SmartScreen displays "Windows protected your PC" when running the EXE installer, click "More info" -> "Run anyway".')}
           </div>
         </div>
 
@@ -1610,7 +1610,7 @@ export const DesktopUpdatesPanel: React.FC<DesktopUpdatesPanelProps> = ({ curren
               </div>
               <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 whitespace-pre-wrap text-slate-700 dark:text-slate-200 leading-relaxed font-medium">
                 {updater.installedReleaseNotes ||
-                  `MY ERP SHOP v${installedVersion} is up to date and running safely.`}
+                  `Billing App v${installedVersion} is up to date and running safely.`}
               </div>
             </div>
             <div className="space-y-2 p-3 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-[11px]">
@@ -1706,7 +1706,7 @@ export const DesktopUpdatesPanel: React.FC<DesktopUpdatesPanelProps> = ({ curren
                 </label>
                 <input
                   type="text"
-                  placeholder={`MY ERP SHOP v${nextSuggestedVersion} — Auto-Update & POS Stability`}
+                  placeholder={`Billing App v${nextSuggestedVersion} — Auto-Update & POS Stability`}
                   value={newTitle}
                   onChange={(e) => setNewTitle(e.target.value)}
                   className="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white"
@@ -2122,7 +2122,7 @@ export const DesktopUpdatesPanel: React.FC<DesktopUpdatesPanelProps> = ({ curren
 
             {!updater.isDesktopApp ? (
               <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-900 text-slate-500 dark:text-slate-400 text-[11px]">
-                {t('Persistent updater logs (%APPDATA%\\MY ERP SHOP\\logs\\updater.log) are recorded automatically inside the installed Windows Desktop App.')}
+                {t('Persistent updater logs (%APPDATA%\\Billing App\\logs\\updater.log) are recorded automatically inside the installed Windows Desktop App.')}
               </div>
             ) : loadingLogs ? (
               <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-900 text-slate-500 text-[11px] flex items-center gap-2">

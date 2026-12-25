@@ -224,7 +224,7 @@ export const MobileInventoryView: React.FC<MobileInventoryViewProps> = ({
               onClick={() => setSubTab(tab.id)}
               className={`min-h-[38px] rounded-xl text-[10.5px] font-extrabold flex items-center justify-center gap-1 erp-m-tap ${
                 subTab === tab.id
-                  ? 'bg-[#7D1747] text-white shadow-sm'
+                  ? 'bg-[#0F766E] text-white shadow-sm'
                   : 'text-slate-700 dark:text-slate-300'
               }`}
             >
@@ -255,7 +255,7 @@ export const MobileInventoryView: React.FC<MobileInventoryViewProps> = ({
               type="button"
               onClick={() => setIsScannerOpen(true)}
               aria-label={t('Scan Barcode')}
-              className="shrink-0 w-11 h-11 rounded-2xl bg-[#7D1747] text-white flex items-center justify-center shadow-sm erp-m-tap"
+              className="shrink-0 w-11 h-11 rounded-2xl bg-[#0F766E] text-white flex items-center justify-center shadow-sm erp-m-tap"
             >
               <Barcode className="w-5 h-5" />
             </button>
@@ -278,7 +278,7 @@ export const MobileInventoryView: React.FC<MobileInventoryViewProps> = ({
                 onClick={() => setFilterKind(f.id)}
                 className={`shrink-0 px-3 py-1.5 rounded-full text-xs font-bold erp-m-tap ${
                   filterKind === f.id
-                    ? 'bg-[#7D1747] text-white'
+                    ? 'bg-[#0F766E] text-white'
                     : 'erp-m-card text-slate-700 dark:text-slate-200'
                 }`}
               >
@@ -316,7 +316,7 @@ export const MobileInventoryView: React.FC<MobileInventoryViewProps> = ({
                         className="w-14 h-14 rounded-2xl object-cover bg-slate-100 dark:bg-slate-800 shrink-0"
                       />
                     ) : (
-                      <div className="w-14 h-14 rounded-2xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-[#7D1747] dark:text-[#E9B7C8] shrink-0">
+                      <div className="w-14 h-14 rounded-2xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-[#0F766E] dark:text-[#99F6E4] shrink-0">
                         <Package className="w-6 h-6" />
                       </div>
                     )}
@@ -339,7 +339,7 @@ export const MobileInventoryView: React.FC<MobileInventoryViewProps> = ({
                         <span className="text-slate-500 dark:text-slate-400">
                           {t('Cost')}: {isCostRevealed ? `${currency} ${item.purchasePrice.toFixed(2)}` : MASKED_COST_TEXT}
                         </span>
-                        <span className="font-black text-[#7D1747] dark:text-[#E9B7C8]">
+                        <span className="font-black text-[#0F766E] dark:text-[#99F6E4]">
                           {t('Sell')}: {currency} {item.sellingPrice.toFixed(2)}
                         </span>
                       </div>
@@ -362,7 +362,7 @@ export const MobileInventoryView: React.FC<MobileInventoryViewProps> = ({
             <button
               type="button"
               onClick={() => onNavigate('stock_checking')}
-              className="px-3 py-2 rounded-xl bg-[#7D1747] text-white text-xs font-bold erp-m-tap"
+              className="px-3 py-2 rounded-xl bg-[#0F766E] text-white text-xs font-bold erp-m-tap"
             >
               {t('Open Full Session')}
             </button>
@@ -487,7 +487,7 @@ export const MobileInventoryView: React.FC<MobileInventoryViewProps> = ({
                   </div>
                   <div className="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/80">
                     <div className="text-[10px] text-slate-500">{t('Selling Price')}</div>
-                    <div className="text-base font-black font-mono text-[#7D1747] dark:text-[#E9B7C8] ltr-keep">
+                    <div className="text-base font-black font-mono text-[#0F766E] dark:text-[#99F6E4] ltr-keep">
                       {currency} {selectedItem.sellingPrice.toFixed(2)}
                     </div>
                   </div>
@@ -517,7 +517,7 @@ export const MobileInventoryView: React.FC<MobileInventoryViewProps> = ({
                       setSelectedItem(null);
                       onNavigate('sales_billing');
                     }}
-                    className="min-h-[44px] rounded-2xl bg-[#7D1747] text-white font-bold erp-m-tap"
+                    className="min-h-[44px] rounded-2xl bg-[#0F766E] text-white font-bold erp-m-tap"
                   >
                     {t('Sell in POS')}
                   </button>

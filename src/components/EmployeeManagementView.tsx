@@ -61,8 +61,6 @@ interface EmployeeManagementViewProps {
 const CORE_FOUR_ROLES: { id: UserRole; label: string; desc: string }[] = [
   { id: 'super_admin', label: 'Super Admin / Owner', desc: 'Full unrestricted multi-branch access, cost decode, profit, custom roles & global settings.' },
   { id: 'salesman', label: 'Salesman', desc: 'POS sales billing, customer dues collection, sales returns & branch warranty intake (when enabled).' },
-  { id: 'driver', label: 'Driver', desc: 'Branch cash pickup, delivery collection receipts & warranty pickup handovers.' },
-  { id: 'supervisor', label: 'Supervisor (Read-Only)', desc: 'Read-only monitoring across allowed modules plus physical cash/warranty receipt verification.' },
 ];
 
 const ALL_MODULES: { id: ModuleId; label: string }[] = [
@@ -84,8 +82,6 @@ const ALL_MODULES: { id: ModuleId; label: string }[] = [
   { id: 'customer_dues', label: 'Customer Dues Collection' },
   { id: 'supplier_payments', label: 'Supplier Payment Vouchers' },
   { id: 'party_statement', label: 'Statement of Account' },
-  { id: 'supervisor_portal', label: 'Supervisor & Store Portal' },
-  { id: 'driver_collection', label: 'Driver Cash Collection' },
   { id: 'cashbook', label: 'Cash Book' },
   { id: 'daily_cash', label: 'Daily Cash Closing' },
   { id: 'recharge_management', label: 'Recharge Management' },
@@ -978,7 +974,7 @@ export const EmployeeManagementView: React.FC<EmployeeManagementViewProps> = ({
               <h2 className="text-xl font-black text-slate-900 dark:text-white">{t('Staff, Roles & Access Control')}</h2>
             </div>
             <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
-              {t('4 core default roles (Super Admin, Salesman, Driver, Supervisor) • Password-Only Authentication • Branch Authorization')}
+              {t('Core default roles (Super Admin, Salesman) • Password-Only Authentication • Branch Authorization')}
             </p>
           </div>
         </div>
@@ -1035,7 +1031,7 @@ export const EmployeeManagementView: React.FC<EmployeeManagementViewProps> = ({
       {isReadOnly && (
         <div className="p-3 bg-amber-50 dark:bg-amber-950/60 border border-amber-300 dark:border-amber-500/40 rounded-2xl text-xs text-amber-800 dark:text-amber-200 flex items-center gap-2">
           <Lock className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0" />
-          <span>{t('Supervisor Read-Only Mode: Modifying staff accounts or role permissions is disabled.')}</span>
+          <span>{t('Read-Only Mode: Modifying staff accounts or role permissions is disabled.')}</span>
         </div>
       )}
 
@@ -1089,8 +1085,6 @@ export const EmployeeManagementView: React.FC<EmployeeManagementViewProps> = ({
             >
               <option value="ALL">{t('All Staff Roles')}</option>
               <option value="salesman">{t('Salesman')}</option>
-              <option value="supervisor">{t('Supervisor')}</option>
-              <option value="driver">{t('Driver')}</option>
               <option value="branch_admin">{t('Branch Admin')}</option>
               <option value="accountant">{t('Accountant')}</option>
               <option value="storekeeper">{t('Storekeeper')}</option>
@@ -1111,14 +1105,14 @@ export const EmployeeManagementView: React.FC<EmployeeManagementViewProps> = ({
           {globalAdminAccounts.length > 0 && (
             <div
               data-erp-global-admin-section="true"
-              className="rounded-2xl border border-[#7D1747]/30 dark:border-[#E9B7C8]/25 bg-gradient-to-br from-[#7D1747]/6 via-white to-amber-50/40 dark:from-[#4A102D]/40 dark:via-slate-800/80 dark:to-slate-900/70 p-4 shadow-sm space-y-3"
+              className="rounded-2xl border border-[#0F766E]/30 dark:border-[#99F6E4]/25 bg-gradient-to-br from-[#0F766E]/6 via-white to-amber-50/40 dark:from-[#134E4A]/40 dark:via-slate-800/80 dark:to-slate-900/70 p-4 shadow-sm space-y-3"
             >
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <div className="font-black text-xs text-[#7D1747] dark:text-[#F8B4CB] uppercase tracking-wider flex items-center gap-2">
+                <div className="font-black text-xs text-[#0F766E] dark:text-[#F8B4CB] uppercase tracking-wider flex items-center gap-2">
                   <Shield className="w-4 h-4" />
                   {t('Global Admin Profile (All Branches Owner)')}
                 </div>
-                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase bg-[#7D1747] text-white">
+                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase bg-[#0F766E] text-white">
                   <Lock className="w-3 h-3" /> {t('GLOBAL ADMIN · ALL BRANCHES')}
                 </span>
               </div>
@@ -1127,18 +1121,18 @@ export const EmployeeManagementView: React.FC<EmployeeManagementViewProps> = ({
                   <div
                     key={`global-admin-${adminAcc.id}`}
                     data-erp-global-admin-card="true"
-                    className="p-4 rounded-2xl bg-white/90 dark:bg-slate-900/70 border border-[#7D1747]/20 dark:border-slate-700 flex flex-col justify-between gap-3"
+                    className="p-4 rounded-2xl bg-white/90 dark:bg-slate-900/70 border border-[#0F766E]/20 dark:border-slate-700 flex flex-col justify-between gap-3"
                   >
                     <div className="flex items-start justify-between gap-2">
                       <div className="flex items-center gap-2.5 min-w-0">
-                        <div className="w-10 h-10 rounded-2xl bg-gradient-to-tr from-[#7D1747] to-amber-600 text-white flex items-center justify-center font-black text-sm shrink-0">
+                        <div className="w-10 h-10 rounded-2xl bg-gradient-to-tr from-[#0F766E] to-amber-600 text-white flex items-center justify-center font-black text-sm shrink-0">
                           {adminAcc.name.charAt(0)}
                         </div>
                         <div className="min-w-0">
                           <h3 className="font-black text-slate-900 dark:text-white text-sm truncate">
                             {adminAcc.name}
                           </h3>
-                          <span className="text-[10px] uppercase font-black text-[#7D1747] dark:text-[#F8B4CB]">
+                          <span className="text-[10px] uppercase font-black text-[#0F766E] dark:text-[#F8B4CB]">
                             {t('GLOBAL ADMIN')} • {t('ALL BRANCHES')}
                           </span>
                         </div>
@@ -1200,276 +1194,7 @@ export const EmployeeManagementView: React.FC<EmployeeManagementViewProps> = ({
             </div>
           )}
 
-          {/* Dedicated Role Portal Group 1: Supervisor Portal Group (ALL BRANCHES) */}
-          <div className="bg-gradient-to-br from-indigo-50/90 via-white to-violet-50/70 dark:from-indigo-950/35 dark:via-slate-900 dark:to-violet-950/25 border border-indigo-200 dark:border-indigo-800/60 rounded-2xl p-4 shadow-sm space-y-3">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="flex items-center gap-2">
-                <Shield className="w-4 h-4 text-indigo-600 dark:text-indigo-400" />
-                <span className="font-black text-xs text-indigo-950 dark:text-indigo-200 uppercase tracking-wider">
-                  {t('Supervisor Portal Group (All Branches)')} (<span className="ltr-keep">{supervisorEmployees.length}</span>)
-                </span>
-              </div>
-              <div className="flex items-center gap-2">
-                <span className="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-indigo-100 dark:bg-indigo-900/60 text-indigo-700 dark:text-indigo-300">
-                  {t('Cash Closing Approval · Warranty Approval · All Branches')}
-                </span>
-                {canManageUsers && !isReadOnly && (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setEditingEmp(null);
-                      setEmpCode('');
-                      setEmpUsername('');
-                      setEmpName('');
-                      setEmpEmail('');
-                      setEmpPhone('');
-                      setEmpPassword('');
-                      setShowEmpPassword(false);
-                      setEmpBranchId('ALL');
-                      applyDefaultModulesForRole('supervisor');
-                      setIsAddOpen(true);
-                    }}
-                    className="px-2.5 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-[10.5px] font-bold flex items-center gap-1"
-                  >
-                    <Plus className="w-3 h-3" /> {t('Add Supervisor')}
-                  </button>
-                )}
-              </div>
-            </div>
-
-            {supervisorEmployees.length === 0 ? (
-              <div className="text-xs text-slate-500 dark:text-slate-400 py-2 px-3 rounded-xl bg-white/70 dark:bg-slate-900/50 border border-dashed border-indigo-200 dark:border-indigo-800/50">
-                {t('No Supervisors in this group yet. Click "+ Add Supervisor" to create a Supervisor Portal account.')}
-              </div>
-            ) : (
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
-                {supervisorEmployees.map((emp) => {
-                  const isArchived = Boolean(emp.isDeleted);
-                  const isActiveEmp = !isArchived && emp.status === 'active';
-                  return (
-                    <div
-                      key={`sup-card-${emp.id}`}
-                      className={`p-3 rounded-xl bg-white dark:bg-slate-900/80 border border-indigo-200/80 dark:border-indigo-800/50 space-y-2 ${!isActiveEmp ? 'opacity-70' : ''}`}
-                    >
-                      <div className="flex items-start justify-between gap-2">
-                        <div className="min-w-0">
-                          <div className="text-xs font-black text-slate-900 dark:text-white truncate">{emp.name}</div>
-                          <div className="text-[10.5px] font-mono text-indigo-600 dark:text-indigo-300 ltr-keep">
-                            @{emp.username || emp.employeeCode || emp.id} · {emp.employeeCode || emp.id}
-                          </div>
-                          {emp.phone && <div className="text-[10px] font-mono text-slate-500 ltr-keep">{emp.phone}</div>}
-                        </div>
-                        <span className={`shrink-0 px-2 py-0.5 rounded-full text-[9.5px] font-black uppercase ${isActiveEmp ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300' : 'bg-rose-100 text-rose-700'}`}>
-                          {isArchived ? t('Archived') : isActiveEmp ? t('Active') : t('Inactive')}
-                        </span>
-                      </div>
-                      <div className="flex flex-wrap items-center justify-between gap-1.5 pt-1 border-t border-slate-100 dark:border-slate-800">
-                        <span className="text-[10px] font-bold text-indigo-700 dark:text-indigo-300 truncate max-w-[170px]">
-                          {(() => {
-                            const scope = resolveUserBranchScope(emp, erpStore.branches);
-                            if (scope.mode === 'all') return t('ALL BRANCHES');
-                            if (scope.allowedBranchIds.length === 1) {
-                              return erpStore.getBranchName(scope.allowedBranchIds[0]);
-                            }
-                            return `${scope.allowedBranchIds.length} ${t('Branches')}`;
-                          })()}
-                        </span>
-                        {canManageUsers && !isArchived && (
-                          <div className="flex items-center gap-1">
-                            <button type="button" onClick={() => handleStartEdit(emp)} className="px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-[10px] font-bold">{t('Edit')}</button>
-                            <button
-                              type="button"
-                              onClick={() => {
-                                setErrorMsg(null);
-                                setResetPwdNew('');
-                                setResetPwdConfirm('');
-                                setShowResetNew(false);
-                                setResetPwdTarget(emp);
-                              }}
-                              className="px-2 py-0.5 rounded bg-amber-100 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300 text-[10px] font-bold"
-                            >
-                              {t('Password')}
-                            </button>
-                            <div
-                              className="inline-flex items-center rounded-md border border-slate-200 dark:border-slate-700 overflow-hidden"
-                              role="group"
-                              aria-label={t('Status')}
-                            >
-                              <button
-                                type="button"
-                                disabled={isActiveEmp}
-                                onClick={() => {
-                                  if (!isActiveEmp) handleToggleEmployeeStatus(emp);
-                                }}
-                                className={`px-2 py-0.5 text-[10px] font-black uppercase transition ${
-                                  isActiveEmp
-                                    ? 'bg-emerald-600 text-white cursor-default'
-                                    : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-emerald-100 dark:hover:bg-emerald-950/60'
-                                }`}
-                              >
-                                {t('Active')}
-                              </button>
-                              <button
-                                type="button"
-                                disabled={!isActiveEmp}
-                                onClick={() => {
-                                  if (isActiveEmp) handleToggleEmployeeStatus(emp);
-                                }}
-                                className={`px-2 py-0.5 text-[10px] font-black uppercase transition ${
-                                  !isActiveEmp
-                                    ? 'bg-rose-600 text-white cursor-default'
-                                    : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-rose-100 dark:hover:bg-rose-950/60'
-                                }`}
-                              >
-                                {t('Inactive')}
-                              </button>
-                            </div>
-                          </div>
-                        )}
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-            )}
-          </div>
-
-          {/* Dedicated Role Portal Group 2: Driver Portal Group (ALL BRANCHES) */}
-          <div className="bg-gradient-to-br from-teal-50/90 via-white to-emerald-50/70 dark:from-teal-950/35 dark:via-slate-900 dark:to-emerald-950/25 border border-teal-200 dark:border-teal-800/60 rounded-2xl p-4 shadow-sm space-y-3">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="flex items-center gap-2">
-                <Users className="w-4 h-4 text-teal-600 dark:text-teal-400" />
-                <span className="font-black text-xs text-teal-950 dark:text-teal-200 uppercase tracking-wider">
-                  {t('Driver Portal Group (All Branches)')} (<span className="ltr-keep">{driverEmployees.length}</span>)
-                </span>
-              </div>
-              <div className="flex items-center gap-2">
-                <span className="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-teal-100 dark:bg-teal-900/60 text-teal-700 dark:text-teal-300">
-                  {t('Driver Collection Portal · All Branches')}
-                </span>
-                {canManageUsers && !isReadOnly && (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setEditingEmp(null);
-                      setEmpCode('');
-                      setEmpUsername('');
-                      setEmpName('');
-                      setEmpEmail('');
-                      setEmpPhone('');
-                      setEmpPassword('');
-                      setShowEmpPassword(false);
-                      setEmpBranchId('ALL');
-                      applyDefaultModulesForRole('driver');
-                      setIsAddOpen(true);
-                    }}
-                    className="px-2.5 py-1 rounded-lg bg-teal-600 hover:bg-teal-500 text-white text-[10.5px] font-bold flex items-center gap-1"
-                  >
-                    <Plus className="w-3 h-3" /> {t('Add Driver')}
-                  </button>
-                )}
-              </div>
-            </div>
-
-            {driverEmployees.length === 0 ? (
-              <div className="text-xs text-slate-500 dark:text-slate-400 py-2 px-3 rounded-xl bg-white/70 dark:bg-slate-900/50 border border-dashed border-teal-200 dark:border-teal-800/50">
-                {t('No Drivers in this group yet. Click "+ Add Driver" to create a Driver Portal account.')}
-              </div>
-            ) : (
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
-                {driverEmployees.map((emp) => {
-                  const isArchived = Boolean(emp.isDeleted);
-                  const isActiveEmp = !isArchived && emp.status === 'active';
-                  return (
-                    <div
-                      key={`drv-card-${emp.id}`}
-                      className={`p-3 rounded-xl bg-white dark:bg-slate-900/80 border border-teal-200/80 dark:border-teal-800/50 space-y-2 ${!isActiveEmp ? 'opacity-70' : ''}`}
-                    >
-                      <div className="flex items-start justify-between gap-2">
-                        <div className="min-w-0">
-                          <div className="text-xs font-black text-slate-900 dark:text-white truncate">{emp.name}</div>
-                          <div className="text-[10.5px] font-mono text-teal-600 dark:text-teal-300 ltr-keep">
-                            @{emp.username || emp.employeeCode || emp.id} · {emp.employeeCode || emp.id}
-                          </div>
-                          {emp.phone && <div className="text-[10px] font-mono text-slate-500 ltr-keep">{emp.phone}</div>}
-                        </div>
-                        <span className={`shrink-0 px-2 py-0.5 rounded-full text-[9.5px] font-black uppercase ${isActiveEmp ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300' : 'bg-rose-100 text-rose-700'}`}>
-                          {isArchived ? t('Archived') : isActiveEmp ? t('Active') : t('Inactive')}
-                        </span>
-                      </div>
-                      <div className="flex flex-wrap items-center justify-between gap-1.5 pt-1 border-t border-slate-100 dark:border-slate-800">
-                        <span className="text-[10px] font-bold text-teal-700 dark:text-teal-300 truncate max-w-[170px]">
-                          {(() => {
-                            const scope = resolveUserBranchScope(emp, erpStore.branches);
-                            if (scope.mode === 'all') return t('ALL BRANCHES');
-                            if (scope.allowedBranchIds.length === 1) {
-                              return erpStore.getBranchName(scope.allowedBranchIds[0]);
-                            }
-                            return `${scope.allowedBranchIds.length} ${t('Branches')}`;
-                          })()}
-                        </span>
-                        {canManageUsers && !isArchived && (
-                          <div className="flex items-center gap-1">
-                            <button type="button" onClick={() => handleStartEdit(emp)} className="px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-[10px] font-bold">{t('Edit')}</button>
-                            <button
-                              type="button"
-                              onClick={() => {
-                                setErrorMsg(null);
-                                setResetPwdNew('');
-                                setResetPwdConfirm('');
-                                setShowResetNew(false);
-                                setResetPwdTarget(emp);
-                              }}
-                              className="px-2 py-0.5 rounded bg-amber-100 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300 text-[10px] font-bold"
-                            >
-                              {t('Password')}
-                            </button>
-                            <div
-                              className="inline-flex items-center rounded-md border border-slate-200 dark:border-slate-700 overflow-hidden"
-                              role="group"
-                              aria-label={t('Driver Status')}
-                              data-erp-driver-status-toggle={emp.id}
-                            >
-                              <button
-                                type="button"
-                                disabled={isActiveEmp}
-                                onClick={() => {
-                                  if (!isActiveEmp) handleToggleEmployeeStatus(emp);
-                                }}
-                                className={`px-2 py-0.5 text-[10px] font-black uppercase transition ${
-                                  isActiveEmp
-                                    ? 'bg-emerald-600 text-white cursor-default'
-                                    : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-emerald-100 dark:hover:bg-emerald-950/60'
-                                }`}
-                              >
-                                {t('Active')}
-                              </button>
-                              <button
-                                type="button"
-                                disabled={!isActiveEmp}
-                                onClick={() => {
-                                  if (isActiveEmp) handleToggleEmployeeStatus(emp);
-                                }}
-                                className={`px-2 py-0.5 text-[10px] font-black uppercase transition ${
-                                  !isActiveEmp
-                                    ? 'bg-rose-600 text-white cursor-default'
-                                    : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-rose-100 dark:hover:bg-rose-950/60'
-                                }`}
-                              >
-                                {t('Inactive')}
-                              </button>
-                            </div>
-                          </div>
-                        )}
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-            )}
-          </div>
-
-          {/* Dedicated Role Portal Group 3: Branch Salesmen & Staff Registry */}
+          {/* Branch Salesmen & Staff Registry */}
           <div className="bg-white dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 rounded-2xl overflow-hidden shadow-sm">
             <div className="px-4 py-3 border-b border-slate-200 dark:border-slate-700 flex flex-wrap items-center justify-between gap-2">
               <div className="font-black text-xs text-slate-900 dark:text-white uppercase tracking-wider flex items-center gap-2">
@@ -1790,7 +1515,7 @@ export const EmployeeManagementView: React.FC<EmployeeManagementViewProps> = ({
         <div className="space-y-6">
           <div>
             <h3 className="text-xs font-black uppercase tracking-wider text-slate-500 mb-3">
-              {t('Default System Roles (Strictly 4 Assignable Roles)')}
+              {t('Default System Roles')}
             </h3>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               {CORE_FOUR_ROLES.map((r) => {
@@ -2022,7 +1747,7 @@ export const EmployeeManagementView: React.FC<EmployeeManagementViewProps> = ({
               </div>
 
               <div>
-                <label className="text-slate-600 dark:text-slate-400 block mb-1 font-semibold">{t('Enterprise Role (4 Core Roles)')}</label>
+                <label className="text-slate-600 dark:text-slate-400 block mb-1 font-semibold">{t('Enterprise Role')}</label>
                 <select value={empRole} onChange={(e) => applyDefaultModulesForRole(e.target.value as UserRole)} className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-base md:text-xs text-slate-900 dark:text-white">
                   {CORE_FOUR_ROLES.map((r) => (
                     <option key={r.id} value={r.id}>{t(r.label)}</option>

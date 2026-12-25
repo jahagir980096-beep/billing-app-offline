@@ -1584,7 +1584,7 @@ class ZebraPrinterTransportManager {
         const winRes = await desktopPrinterBridge.sendRawWindowsUsb({
           printerName: preferredName,
           dataText: zpl,
-          docTitle: 'MY ERP SHOP Zebra ZPL',
+          docTitle: 'Billing App Zebra ZPL',
         });
         if (winRes?.ok) {
           const resolvedName = winRes.printerName || preferredName || 'Zebra GC420t';

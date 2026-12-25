@@ -159,7 +159,7 @@ export const WarrantyDiaryPrintModal: React.FC<WarrantyDiaryPrintModalProps> = (
 
   const printLabels: WarrantyDiaryPrintLabels = useMemo(
     () => ({
-      appName: 'MY ERP SHOP',
+      appName: 'Billing App',
       diaryTitle: wd.moduleTitle,
       branch: wd.branchLabel,
       entryNumber: wd.colEntryNumber,

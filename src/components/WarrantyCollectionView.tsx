@@ -125,10 +125,11 @@ export const WarrantyCollectionView: React.FC<WarrantyCollectionViewProps> = ({ 
   const [trackingNumber, setTrackingNumber] = useState('');
   const [actionNotes, setActionNotes] = useState('');
 
-  const drivers = useMemo(
-    () => erpStore.employees.filter((e) => !e.isDeleted && e.status === 'active' && e.role === 'driver'),
-    [erpStore.employees]
-  );
+  const drivers = useMemo(() => {
+    const active = erpStore.employees.filter((e) => !e.isDeleted && e.status === 'active');
+    const roleDrivers = active.filter((e) => e.role === 'driver');
+    return roleDrivers.length > 0 ? roleDrivers : active;
+  }, [erpStore.employees]);
 
   // Consume deep-link from NotificationBell / ToastContainer (open exact Warranty Pickup task)
   useEffect(() => {

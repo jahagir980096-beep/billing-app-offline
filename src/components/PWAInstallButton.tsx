@@ -69,7 +69,7 @@ export const PWAInstallButton: React.FC = () => {
       <button
         onClick={handleInstallClick}
         className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-gradient-to-r from-blue-600 to-cyan-600 hover:from-blue-500 hover:to-cyan-500 text-white font-bold text-xs shadow-md transition"
-        title={t('Install MY ERP SHOP App')}
+        title={t('Install Billing App App')}
       >
         <Download className="w-3.5 h-3.5" />
         <span className="hidden sm:inline">{t('Install App')}</span>

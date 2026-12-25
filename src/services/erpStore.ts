@@ -2108,7 +2108,7 @@ class ErpDataStore {
     clearDriveOAuthUnavailable();
     this.driveUnavailableReason = null;
     try {
-      const folderName = this.settings.googleDriveFolderName || 'MY ERP Backups';
+      const folderName = this.settings.googleDriveFolderName || 'Billing App Backups';
       const folder = await ensureDriveBackupFolder(folderName, this.settings.googleDriveFolderId);
       const nowIso = getQatarNowIso();
       this.settings.googleDriveConnected = true;
@@ -2951,7 +2951,7 @@ class ErpDataStore {
    * Resolves the Shop / Branch Logo for printed bills, invoices, receipts, warranty sheets & shop documents:
    * 1. If the specific branch has its own uploaded logo -> returns THAT branch's logo.
    * 2. Otherwise -> falls back to the Company Logo (erpStore.settings.logoUrl).
-   * 3. Strictly isolated: NEVER leaks another branch's logo and NEVER falls back to the MY ERP SHOP Software Logo.
+   * 3. Strictly isolated: NEVER leaks another branch's logo and NEVER falls back to the Billing App Software Logo.
    */
   getDocumentLogoUrl(branchId?: string | null): string {
     if (branchId && branchId !== 'ALL') {
@@ -22417,7 +22417,7 @@ class ErpDataStore {
     return JSON.stringify(
       {
         exportedAt: new Date().toISOString(),
-        app: 'MY ERP SHOP',
+        app: 'Billing App',
         createdBy: 'Jahagir',
         contact: OWNER_DEFAULT_PHONE,
         owner: this.settings.ownerName,
@@ -24267,7 +24267,7 @@ class ErpDataStore {
   async connectGoogleDriveBackupSession(
     operator: string,
     operatorRole: UserRole,
-    folderName = 'MY ERP Backups'
+    folderName = 'Billing App Backups'
   ): Promise<{ email: string; folderId: string; folderName: string }> {
     if (!isSuperAdmin(operatorRole)) {
       throw new Error('Only Admin can connect Google Drive backup storage.');
@@ -24333,7 +24333,7 @@ class ErpDataStore {
     const token = getDriveAccessToken();
     if (!token) throw new Error('Google Drive session is not active. Click Connect Google Drive first.');
     const folderId = this.settings.googleDriveFolderId;
-    const folderName = this.settings.googleDriveFolderName || 'MY ERP Backups';
+    const folderName = this.settings.googleDriveFolderName || 'Billing App Backups';
     return listDriveBackupFiles(folderId, folderName);
   }
 
@@ -24363,7 +24363,7 @@ class ErpDataStore {
       throw new Error('Google Drive OAuth token missing or expired. Click "Connect Google Drive" first.');
     }
 
-    const folderName = this.settings.googleDriveFolderName || 'MY ERP Backups';
+    const folderName = this.settings.googleDriveFolderName || 'Billing App Backups';
     const folder = await ensureDriveBackupFolder(folderName, this.settings.googleDriveFolderId);
 
     const dateTag = getQatarTodayYmd();
@@ -24450,7 +24450,7 @@ class ErpDataStore {
     if (!token) throw new Error('Google Drive session is not active.');
     const files = await listDriveBackupFiles(
       this.settings.googleDriveFolderId,
-      this.settings.googleDriveFolderName || 'MY ERP Backups'
+      this.settings.googleDriveFolderName || 'Billing App Backups'
     );
     const targetFile = files.find((f) => f.id === fileId);
     const newerVerified = files.find(
@@ -27756,7 +27756,7 @@ class ErpDataStore {
   }
 
   /**
-   * Executes a full multi-module Microsoft Access (.mdb) safe migration into MY ERP SHOP
+   * Executes a full multi-module Microsoft Access (.mdb) safe migration into Billing App
    * with strict zero-data-loss append/merge semantics, dependency-ordered table ingestion,
    * atomic transactional rollback on failure, and post-import financial reconciliation.
    */

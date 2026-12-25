@@ -216,16 +216,16 @@ export const GlobalErpSearchModal: React.FC<GlobalErpSearchModalProps> = ({
   if (!isOpen) return null;
 
   const renderGroupIcon = (group: SearchResultItem['group']) => {
-    if (group === 'product') return <Package className="w-4 h-4 text-[#7D1747] dark:text-[#E9B7C8]" />;
+    if (group === 'product') return <Package className="w-4 h-4 text-[#0F766E] dark:text-[#99F6E4]" />;
     if (group === 'invoice') return <FileText className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />;
     if (group === 'party') return <Users className="w-4 h-4 text-amber-600 dark:text-amber-400" />;
-    return <LayoutGrid className="w-4 h-4 text-[#7D1747] dark:text-[#E9B7C8]" />;
+    return <LayoutGrid className="w-4 h-4 text-[#0F766E] dark:text-[#99F6E4]" />;
   };
 
   return (
     <div
       data-erp-global-search-modal="true"
-      className="fixed inset-0 z-[96] flex items-start justify-center pt-[10vh] bg-[#251923]/55 liquid-glass-backdrop p-3 sm:p-4 no-print"
+      className="fixed inset-0 z-[96] flex items-start justify-center pt-[10vh] bg-[#0F1F24]/55 liquid-glass-backdrop p-3 sm:p-4 no-print"
       dir={dir}
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
@@ -233,17 +233,17 @@ export const GlobalErpSearchModal: React.FC<GlobalErpSearchModalProps> = ({
     >
       <div className="liquid-glass-modal border rounded-2xl w-full max-w-2xl overflow-hidden flex flex-col max-h-[76dvh] text-xs">
         {/* Search Input Header */}
-        <div className="px-4 py-3 border-b border-[#E9B7C8]/60 dark:border-slate-700/70 flex items-center gap-2.5 bg-[#F8E9EF]/55 dark:bg-[#4A102D]/20">
-          <Search className="w-4 h-4 text-[#7D1747] dark:text-[#E9B7C8] shrink-0" />
+        <div className="px-4 py-3 border-b border-[#99F6E4]/60 dark:border-slate-700/70 flex items-center gap-2.5 bg-[#E6F4F1]/55 dark:bg-[#134E4A]/20">
+          <Search className="w-4 h-4 text-[#0F766E] dark:text-[#99F6E4] shrink-0" />
           <input
             ref={inputRef}
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder={t('Search ERP modules, products, IMEI, barcode, invoice #, customer, supplier...')}
-            className="flex-1 bg-transparent text-sm font-semibold text-[#251923] dark:text-white placeholder:text-[#81717B] dark:placeholder:text-slate-400 focus:outline-none"
+            className="flex-1 bg-transparent text-sm font-semibold text-[#0F1F24] dark:text-white placeholder:text-[#4E676E] dark:placeholder:text-slate-400 focus:outline-none"
           />
-          <span className="hidden sm:inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-white/70 dark:bg-slate-800/75 border border-[#E9B7C8]/60 dark:border-slate-700 text-[10px] font-bold text-[#4A102D] dark:text-[#E9B7C8] shrink-0">
+          <span className="hidden sm:inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-white/70 dark:bg-slate-800/75 border border-[#99F6E4]/60 dark:border-slate-700 text-[10px] font-bold text-[#134E4A] dark:text-[#99F6E4] shrink-0">
             <Building2 className="w-3 h-3" />
             {erpStore.activeBranchId === 'ALL'
               ? t('All Branches')
@@ -253,7 +253,7 @@ export const GlobalErpSearchModal: React.FC<GlobalErpSearchModalProps> = ({
             type="button"
             onClick={onClose}
             aria-label={t('Close Search')}
-            className="w-7 h-7 rounded-lg liquid-glass-control border flex items-center justify-center text-[#251923] dark:text-slate-200"
+            className="w-7 h-7 rounded-lg liquid-glass-control border flex items-center justify-center text-[#0F1F24] dark:text-slate-200"
           >
             <X className="w-4 h-4" />
           </button>
@@ -262,7 +262,7 @@ export const GlobalErpSearchModal: React.FC<GlobalErpSearchModalProps> = ({
         {/* Results */}
         <div className="flex-1 overflow-y-auto p-2 space-y-1">
           {results.length === 0 ? (
-            <div className="py-10 text-center text-[#81717B] dark:text-slate-400">
+            <div className="py-10 text-center text-[#4E676E] dark:text-slate-400">
               {t('No matching modules, items, invoices, or parties found in this branch.')}
             </div>
           ) : (
@@ -279,28 +279,28 @@ export const GlobalErpSearchModal: React.FC<GlobalErpSearchModalProps> = ({
                   }}
                   className={`w-full flex items-center justify-between gap-3 px-3 py-2.5 rounded-xl text-start transition ${
                     active
-                      ? 'bg-[#F8E9EF] dark:bg-[#7D1747]/35 border border-[#7D1747]/40 dark:border-[#E9B7C8]/40'
+                      ? 'bg-[#E6F4F1] dark:bg-[#0F766E]/35 border border-[#0F766E]/40 dark:border-[#99F6E4]/40'
                       : 'border border-transparent hover:bg-white/60 dark:hover:bg-slate-800/60'
                   }`}
                 >
                   <div className="flex items-center gap-2.5 min-w-0">
-                    <div className="w-8 h-8 rounded-lg bg-white/80 dark:bg-slate-900/75 border border-[#E9B7C8]/50 dark:border-slate-700 flex items-center justify-center shrink-0">
+                    <div className="w-8 h-8 rounded-lg bg-white/80 dark:bg-slate-900/75 border border-[#99F6E4]/50 dark:border-slate-700 flex items-center justify-center shrink-0">
                       {renderGroupIcon(item.group)}
                     </div>
                     <div className="min-w-0">
-                      <div className="font-bold text-[#251923] dark:text-white truncate">{item.title}</div>
-                      <div className="text-[11px] text-[#81717B] dark:text-slate-400 truncate">
+                      <div className="font-bold text-[#0F1F24] dark:text-white truncate">{item.title}</div>
+                      <div className="text-[11px] text-[#4E676E] dark:text-slate-400 truncate">
                         {item.subtitle}
                       </div>
                     </div>
                   </div>
                   <div className="flex items-center gap-2 shrink-0">
                     {item.badge && (
-                      <span className="px-2 py-0.5 rounded-md bg-white/80 dark:bg-slate-900/70 border border-[#E9B7C8]/55 dark:border-slate-700 text-[10px] font-bold text-[#4A102D] dark:text-[#E9B7C8]">
+                      <span className="px-2 py-0.5 rounded-md bg-white/80 dark:bg-slate-900/70 border border-[#99F6E4]/55 dark:border-slate-700 text-[10px] font-bold text-[#134E4A] dark:text-[#99F6E4]">
                         {item.badge}
                       </span>
                     )}
-                    <ArrowRight className={`w-3.5 h-3.5 text-[#81717B] ${isRtl ? 'rotate-180' : ''}`} />
+                    <ArrowRight className={`w-3.5 h-3.5 text-[#4E676E] ${isRtl ? 'rotate-180' : ''}`} />
                   </div>
                 </button>
               );
@@ -309,7 +309,7 @@ export const GlobalErpSearchModal: React.FC<GlobalErpSearchModalProps> = ({
         </div>
 
         {/* Footer Hints */}
-        <div className="px-4 py-2 border-t border-[#E9B7C8]/50 dark:border-slate-700/70 bg-white/45 dark:bg-slate-900/50 flex items-center justify-between text-[10.5px] text-[#81717B] dark:text-slate-400">
+        <div className="px-4 py-2 border-t border-[#99F6E4]/50 dark:border-slate-700/70 bg-white/45 dark:bg-slate-900/50 flex items-center justify-between text-[10.5px] text-[#4E676E] dark:text-slate-400">
           <div className="flex items-center gap-2.5 ltr-keep">
             <span><kbd className="erp-kbd">↑↓</kbd> {t('Navigate')}</span>
             <span><kbd className="erp-kbd">Enter</kbd> {t('Open')}</span>

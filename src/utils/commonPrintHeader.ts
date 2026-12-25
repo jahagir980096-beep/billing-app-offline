@@ -78,7 +78,7 @@ export function resolveCommonPrintHeaderData(
     liveBranchShopName ||
     liveBranchName ||
     nonGenericGlobalShopName ||
-    (isAll ? 'MY ERP SHOP' : erpStore.getBranchName(resolvedBranchId));
+    (isAll ? 'Billing App' : erpStore.getBranchName(resolvedBranchId));
 
   const branchTitle =
     (overrides?.branchTitle || '').trim() ||
@@ -290,7 +290,7 @@ export interface CommonPrintFooterHtmlOptions {
 }
 
 /**
- * Renders the unified MY ERP SHOP Common Print Footer (Signatures + Branch Name + Timestamp)
+ * Renders the unified Billing App Common Print Footer (Signatures + Branch Name + Timestamp)
  * for all HTML-based print builders so every document shares the exact same bottom design.
  */
 export function renderCommonPrintFooterHtml(

@@ -443,7 +443,7 @@ export const AboutMeView: React.FC<AboutMeViewProps> = ({
           </button>
         </div>
       )}
-      {/* Hero Profile Banner — Role/Portal & Branch Scoped Identity + Official MY ERP SHOP Branding */}
+      {/* Hero Profile Banner — Role/Portal & Branch Scoped Identity + Official Billing App Branding */}
       {(() => {
         const accountRoleLabel =
           portalKind === 'admin'
@@ -493,7 +493,7 @@ export const AboutMeView: React.FC<AboutMeViewProps> = ({
                   <div className="p-1.5 rounded-[28px] bg-gradient-to-tr from-pink-400/40 via-fuchsia-500/30 to-cyan-400/40 shadow-xl shadow-pink-500/20 shrink-0">
                     <SoftwareBrandLogo
                       size="xl"
-                      alt="MY ERP SHOP Official Software Logo"
+                      alt="Billing App Official Software Logo"
                       className="bg-white ring-2 ring-white/80 dark:ring-slate-800"
                     />
                   </div>
@@ -608,7 +608,7 @@ export const AboutMeView: React.FC<AboutMeViewProps> = ({
           </div>
           <span className="text-[10px] text-slate-500 dark:text-slate-400 uppercase tracking-wider block">{t('Application & Software Version')}</span>
           <div className="flex flex-wrap items-baseline gap-2" dir="ltr">
-            <span className="text-base font-bold text-purple-700 dark:text-purple-300">MY ERP SHOP</span>
+            <span className="text-base font-bold text-purple-700 dark:text-purple-300">Billing App</span>
             <span
               data-testid="about-software-version"
               className="text-xs font-mono font-bold px-2 py-0.5 rounded-md bg-purple-100 dark:bg-purple-500/20 text-purple-800 dark:text-purple-200 border border-purple-200 dark:border-purple-500/30"
@@ -931,7 +931,7 @@ export const AboutMeView: React.FC<AboutMeViewProps> = ({
           </div>
           <div className="p-3.5 bg-slate-50 dark:bg-slate-900/80 rounded-2xl border border-slate-200 dark:border-slate-800 space-y-1">
             <div className="flex items-center gap-2 text-emerald-700 dark:text-emerald-400 font-bold"><DollarSign className="w-4 h-4" /><span>{t('Daily Cash & Security')}</span></div>
-            <p className="text-[11px] text-slate-600 dark:text-slate-400">{t('Driver collection reconciliation, Admin Password approvals, and Supervisor read-only lock.')}</p>
+            <p className="text-[11px] text-slate-600 dark:text-slate-400">{t('Daily cash closing reconciliation, Admin Password approvals, and role-based access control.')}</p>
           </div>
         </div>
       </div>
@@ -953,7 +953,7 @@ export const AboutMeView: React.FC<AboutMeViewProps> = ({
 
         const HELP_BY_LANG: Record<'en' | 'ar' | 'hi' | 'ne', LocalizedHelpGuide> = {
           en: {
-            heading: 'HELP & Learning Center — MY ERP SHOP Guide',
+            heading: 'HELP & Learning Center — Billing App Guide',
             subtitle: 'Select a topic below or search to understand any module or feature.',
             searchPlaceholder: 'Search help topic (e.g. ATM, Watch, Print, Return)...',
             topics: [
@@ -987,17 +987,17 @@ export const AboutMeView: React.FC<AboutMeViewProps> = ({
                   'Daily Cash Closing displays Cash Sale, Card (Net), Cash Return, Expenses, and Expected Cash for the day.',
                   'ATM CARD CASH CLOSE: When ATM funds arrive at the shop, deduct the amount from ATM Balance and add it to that branch Cash Drawer (never double-counted in Cash Closing or Profit).',
                   'ATM CARD CASH RECEIVE: When Branch A hands ATM cash to Branch B, enter the Bill Number and Amount — Sending Branch Cash decreases / ATM increases, and Receiving Branch ATM decreases / Cash increases.',
-                  'Both Supervisor and Super Admin can approve Daily Cash Closings for their branches.',
+                  'Super Admin can approve Daily Cash Closings for all branches.',
                 ],
               },
               {
                 id: 'staff_branch',
                 title: '4. Staff Creation, Roles & Multi-Branch Isolation',
-                summary: 'Strict multi-branch isolation for Super Admin, Branch Admin, Supervisor, Salesman, and Driver roles.',
+                summary: 'Strict multi-branch isolation for Super Admin, Branch Admin, and Salesman roles.',
                 steps: [
                   'When creating staff in Staff Management, enter Name, Username, Password, Role, and Permissions.',
                   'After creating staff, go to Branch Management → "Staff Branch Assignment" to assign branches.',
-                  'Salesmen are assigned to 1 branch; Supervisors and Drivers can be granted "ALL BRANCH" or specific branches.',
+                  'Salesmen are assigned to their designated branch.',
                   'Salesmen have direct access to Warranty Collection, Warranty Diary, and Warranty Paper Creator.',
                 ],
               },
@@ -1015,7 +1015,7 @@ export const AboutMeView: React.FC<AboutMeViewProps> = ({
             ],
           },
           hi: {
-            heading: 'हेल्प और लर्निंग सेंटर — MY ERP SHOP गाइड',
+            heading: 'हेल्प और लर्निंग सेंटर — Billing App गाइड',
             subtitle: 'किसी भी मॉड्यूल या फीचर को समझने के लिए नीचे विषय चुनें या खोजें।',
             searchPlaceholder: 'सहायता विषय खोजें (जैसे ATM, घड़ी, प्रिंट, रिटर्न)...',
             topics: [
@@ -1077,7 +1077,7 @@ export const AboutMeView: React.FC<AboutMeViewProps> = ({
             ],
           },
           ar: {
-            heading: 'مركز المساعدة والتعلم — دليل MY ERP SHOP',
+            heading: 'مركز المساعدة والتعلم — دليل Billing App',
             subtitle: 'اختر موضوعاً أدناه أو ابحث لفهم أي وحدة أو ميزة في النظام.',
             searchPlaceholder: 'ابحث في مواضيع المساعدة (مثل ATM، ساعة، طباعة، مرتجع)...',
             topics: [
@@ -1139,7 +1139,7 @@ export const AboutMeView: React.FC<AboutMeViewProps> = ({
             ],
           },
           ne: {
-            heading: 'हेल्प र लर्निङ सेन्टर — MY ERP SHOP गाइड',
+            heading: 'हेल्प र लर्निङ सेन्टर — Billing App गाइड',
             subtitle: 'कुनै पनि मोड्युल वा सुविधा बुझ्न तलको विषय छान्नुहोस् वा खोज्नुहोस्।',
             searchPlaceholder: 'सहायता विषय खोज्नुहोस् (जस्तै ATM, घडी, प्रिन्ट, रिटर्न)...',
             topics: [
@@ -1225,7 +1225,7 @@ export const AboutMeView: React.FC<AboutMeViewProps> = ({
             <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 dark:border-slate-800 pb-3">
               <div>
                 <h3 className="text-base font-black text-slate-900 dark:text-white flex items-center gap-2">
-                  <HelpCircle className="w-5 h-5 text-[#7D1747] dark:text-[#E9B7C8]" />
+                  <HelpCircle className="w-5 h-5 text-[#0F766E] dark:text-[#99F6E4]" />
                   <span>{activeGuide.heading}</span>
                 </h3>
                 <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
@@ -1250,8 +1250,8 @@ export const AboutMeView: React.FC<AboutMeViewProps> = ({
                     onClick={() => setActiveHelpTopic(topic.id)}
                     className={`w-full ${isRtl ? 'text-right' : 'text-left'} px-3 py-2.5 rounded-xl border text-xs font-bold transition flex items-center gap-2 ${
                       selectedTopic.id === topic.id
-                        ? 'bg-[#7D1747] text-white border-[#7D1747] shadow-sm'
-                        : 'bg-slate-50 dark:bg-slate-950/70 text-slate-800 dark:text-slate-200 border-slate-200 dark:border-slate-800 hover:border-[#7D1747]/50'
+                        ? 'bg-[#0F766E] text-white border-[#0F766E] shadow-sm'
+                        : 'bg-slate-50 dark:bg-slate-950/70 text-slate-800 dark:text-slate-200 border-slate-200 dark:border-slate-800 hover:border-[#0F766E]/50'
                     }`}
                   >
                     <BookOpen className="w-3.5 h-3.5 shrink-0" />

@@ -1623,22 +1623,11 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                   <label className="text-slate-600 dark:text-slate-400 block mb-1 font-semibold">{t('Shop Address')}</label>
                   <input type="text" disabled={!canEditCurrentSection} value={settings.addressEn} onChange={(e) => setSettings({ ...settings, addressEn: e.target.value })} className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-base md:text-xs text-slate-900 dark:text-white" />
                 </div>
-                <div className="sm:col-span-2">
-                  <label className="text-slate-600 dark:text-slate-400 block mb-1 font-semibold">{t('Supervisor Bill Address')}</label>
-                  <input
-                    type="text"
-                    disabled={!canEditCurrentSection}
-                    value={settings.supervisorBillAddress || ''}
-                    placeholder={t('Optional — leave empty to use each branch address')}
-                    onChange={(e) => setSettings({ ...settings, supervisorBillAddress: e.target.value })}
-                    className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-base md:text-xs text-slate-900 dark:text-white"
-                  />
-                </div>
                 <div className="sm:col-span-2 p-3 rounded-xl bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 space-y-2">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div>
                       <div className="font-semibold text-slate-900 dark:text-white text-xs">{t('Company / Default Shop Logo (Printed on Top of Bills)')}</div>
-                      <div className="text-[11px] text-slate-500">{t('Company-level logo for Thermal, A5, A4, and Warranty prints. Each branch can also upload its own isolated logo in Branch Management. Separate from the official MY ERP SHOP software logo.')}</div>
+                      <div className="text-[11px] text-slate-500">{t('Company-level logo for Thermal, A5, A4, and Warranty prints. Each branch can also upload its own isolated logo in Branch Management. Separate from the official Billing App software logo.')}</div>
                     </div>
                     <div className="flex items-center gap-2">
                       <label className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium border transition ${canEditCurrentSection ? 'bg-cyan-600 hover:bg-cyan-500 text-white border-cyan-600 cursor-pointer' : 'opacity-50 bg-slate-200 text-slate-500 border-slate-300'}`}>
@@ -3275,7 +3264,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                     className="px-3 py-2 rounded-lg bg-white dark:bg-slate-900 border border-indigo-200 dark:border-indigo-800 text-slate-900 dark:text-white text-xs"
                     style={{ fontFamily: PRINT_FONT_STACKS[selectedBillFont] }}
                   >
-                    <div className="font-bold">INVOICE #1024 · MY ERP SHOP</div>
+                    <div className="font-bold">INVOICE #1024 · Billing App</div>
                     <div className="text-[11px] opacity-80">Total Amount: QAR 1,250.00</div>
                   </div>
                 </div>
@@ -3595,7 +3584,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                       <div className="text-center text-[0.82em] border-t border-dashed border-black mt-2 pt-1 space-y-0.5">
                         <div>{footerTextVal}</div>
                         <div className="text-[0.7em] leading-tight opacity-80 pt-0.5">
-                          <div>Power by my ERP</div>
+                          <div>Power by Billing App</div>
                           <div>Create by Jahangir</div>
                         </div>
                       </div>
@@ -4429,9 +4418,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
               </div>
 
               <div className="pt-2 border-t border-slate-200 dark:border-slate-800 space-y-3">
-                <div className="font-bold text-slate-900 dark:text-white">{t('Driver Collection & Weekly Supplier Payment Vouchers')}</div>
-                <ToggleRow label={t('Automatic Weekly Supplier Payment Voucher')} desc={t('Allow generating verified Auto Weekly Supplier PV only from explicitly allocated Driver Cash Confirmation')} value={settings.autoWeeklySupplierVoucherEnabled !== false} onChange={(v) => setSettings({ ...settings, autoWeeklySupplierVoucherEnabled: v })} disabled={!isAdmin || isReadOnly} />
-                <ToggleRow label={t('Supervisor Driver Collection Confirmation (Received Money)')} desc={t('Allow Supervisor to confirm Received Money on Driver Collections (isolated from Sales/Supplier ledgers unless allocated)')} value={settings.supervisorCanConfirmDriverCollection !== false} onChange={(v) => setSettings({ ...settings, supervisorCanConfirmDriverCollection: v })} disabled={!isAdmin || isReadOnly} />
+                <div className="font-bold text-slate-900 dark:text-white">{t('Payment Vouchers')}</div>
                 <ToggleRow label={t('Saved Payment Voucher Edit Lock (Admin Only)')} desc={t('Staff have full operational access to create, settle bills, view, and print Payment Vouchers; editing or deleting saved vouchers is strictly restricted to Administrators')} value={true} onChange={() => {}} disabled={true} />
               </div>
 
@@ -5082,7 +5069,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                   </span>
                 </div>
                 <p>
-                  {t('Extracts all tables, column schemas, primary keys, and relationships from Microsoft Access (.mdb/.accdb) with zero row truncation, auto-classifies MY ERP SHOP modules, previews duplicates before import, supports atomic rollback, and verifies post-import financial totals.')}
+                  {t('Extracts all tables, column schemas, primary keys, and relationships from Microsoft Access (.mdb/.accdb) with zero row truncation, auto-classifies Billing App modules, previews duplicates before import, supports atomic rollback, and verifies post-import financial totals.')}
                 </p>
               </div>
 

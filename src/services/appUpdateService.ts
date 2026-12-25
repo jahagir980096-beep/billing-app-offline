@@ -732,17 +732,17 @@ export async function fetchHostedUpdateManifest(
               version: ghVersion,
               channel: 'stable',
               status: 'active',
-              title: String(ghData.name || `MY ERP SHOP v${ghVersion}`),
+              title: String(ghData.name || `Billing App v${ghVersion}`),
               releaseNotes:
                 String(ghData.body || '').trim() ||
-                `MY ERP SHOP v${ghVersion} verified release on GitHub.`,
+                `Billing App v${ghVersion} verified release on GitHub.`,
               feedUrl: base,
               downloadUrl: exeUrl,
               sha512: '',
               fileSizeBytes: Number(exeAsset?.size || 0),
               mandatory: false,
               signatureRequired: false,
-              publisherName: 'MY ERP SHOP',
+              publisherName: 'Billing App',
               minSupportedVersion: '1.0.0',
               publishedBy: 'GitHub Releases API',
               publishedByRole: 'super_admin',
@@ -857,17 +857,17 @@ export async function fetchHostedUpdateManifest(
     version: resolvedVersion,
     channel: 'stable',
     status: 'active',
-    title: `MY ERP SHOP v${resolvedVersion}`,
+    title: `Billing App v${resolvedVersion}`,
     releaseNotes:
       String(manifestJson?.releaseNotes || '').trim() ||
-      `MY ERP SHOP v${resolvedVersion} verified update from Firebase Hosting.`,
+      `Billing App v${resolvedVersion} verified update from Firebase Hosting.`,
     feedUrl: base,
     downloadUrl,
     sha512,
     fileSizeBytes: sizeBytes,
     mandatory: false,
     signatureRequired: String(manifestJson?.signingMode || '') === 'signed',
-    publisherName: 'MY ERP SHOP',
+    publisherName: 'Billing App',
     minSupportedVersion: '1.0.0',
     publishedBy: 'Firebase Hosting Release Feed',
     publishedByRole: 'super_admin',
@@ -934,7 +934,7 @@ function normalizeReleaseDoc(id: string, raw: Record<string, unknown>): AppRelea
     version,
     channel: raw.channel === 'beta' ? 'beta' : 'stable',
     status,
-    title: String(raw.title || `MY ERP SHOP v${version}`),
+    title: String(raw.title || `Billing App v${version}`),
     releaseNotes: String(raw.releaseNotes || ''),
     feedUrl,
     downloadUrl,
@@ -942,7 +942,7 @@ function normalizeReleaseDoc(id: string, raw: Record<string, unknown>): AppRelea
     fileSizeBytes: Number(raw.fileSizeBytes || 0),
     mandatory: Boolean(raw.mandatory),
     signatureRequired: raw.signatureRequired !== false,
-    publisherName: String(raw.publisherName || 'MY ERP SHOP'),
+    publisherName: String(raw.publisherName || 'Billing App'),
     minSupportedVersion: normalizeSemver(String(raw.minSupportedVersion || '1.0.0')),
     publishedBy: String(raw.publishedBy || 'Admin'),
     publishedByRole: (raw.publishedByRole as EmployeeUser['role']) || 'super_admin',
@@ -1331,7 +1331,7 @@ export async function downloadAndInstallOnlineZipUpdate(): Promise<{
       setState({
         verificationStatus: 'verified-sha256',
         restartRequired: true,
-        infoMessage: `Verified Online ZIP v${res.version || zipPkg.version} installed with automatic pre-update backup. Restart MY ERP SHOP when billing is idle.`,
+        infoMessage: `Verified Online ZIP v${res.version || zipPkg.version} installed with automatic pre-update backup. Restart Billing App when billing is idle.`,
       });
       return {
         ok: true,
@@ -1374,7 +1374,7 @@ export async function installAppUpdateAndRestart(options?: {
   }
   if (!options?.force && isActiveBillingInProgress()) {
     const msg =
-      'Active POS billing or unsaved transaction detected. Complete or save your current entry before installing & restarting MY ERP SHOP.';
+      'Active POS billing or unsaved transaction detected. Complete or save your current entry before installing & restarting Billing App.';
     setState({ infoMessage: msg });
     return { ok: false, blockedByActiveBilling: true, error: msg };
   }
@@ -1383,7 +1383,7 @@ export async function installAppUpdateAndRestart(options?: {
   if (!bridge?.isDesktop || !bridge.updater) {
     return {
       ok: false,
-      error: 'Automatic Install & Restart runs inside the installed MY ERP SHOP Windows Desktop App.',
+      error: 'Automatic Install & Restart runs inside the installed Billing App Windows Desktop App.',
     };
   }
   installInFlight = true;
@@ -1432,7 +1432,7 @@ export async function publishAppRelease(
     throw new Error(`Version must follow semantic format X.Y.Z (for example: ${APP_VERSION}).`);
   }
 
-  const title = String(input.title || `MY ERP SHOP v${cleanVersion}`).trim().slice(0, 120);
+  const title = String(input.title || `Billing App v${cleanVersion}`).trim().slice(0, 120);
   const releaseNotes = String(input.releaseNotes || '').trim().slice(0, 4000);
   if (!releaseNotes) {
     throw new Error('Release notes are required so branch computers see what changed.');
@@ -1468,7 +1468,7 @@ export async function publishAppRelease(
     fileSizeBytes: Math.max(0, Math.round(Number(input.fileSizeBytes || 0))),
     mandatory: Boolean(input.mandatory),
     signatureRequired: input.signatureRequired !== false,
-    publisherName: String(input.publisherName || 'MY ERP SHOP').trim().slice(0, 120),
+    publisherName: String(input.publisherName || 'Billing App').trim().slice(0, 120),
     minSupportedVersion: isValidSemver(input.minSupportedVersion || '1.0.0')
       ? normalizeSemver(input.minSupportedVersion || '1.0.0')
       : '1.0.0',
@@ -2004,7 +2004,7 @@ export async function validateOfflineExeUpdate(filePath: string): Promise<Offlin
     const webRes: OfflineExeValidationResult = {
       ok: false,
       error:
-        'Offline .EXE installation runs inside the installed MY ERP SHOP Windows Desktop App. Copy the .exe installer to your Windows PC and open Admin Settings -> Software Updates.',
+        'Offline .EXE installation runs inside the installed Billing App Windows Desktop App. Copy the .exe installer to your Windows PC and open Admin Settings -> Software Updates.',
       filePath,
       fileName: filePath,
       sizeBytes: 0,
@@ -2062,7 +2062,7 @@ export async function installOfflineExeUpdate(filePath: string): Promise<{
     return {
       ok: false,
       launched: false,
-      error: 'Offline .EXE installer launch requires the MY ERP SHOP Windows Desktop App.',
+      error: 'Offline .EXE installer launch requires the Billing App Windows Desktop App.',
     };
   }
 
@@ -2175,7 +2175,7 @@ export async function rollbackLastOfflineUpdate(
 }
 
 /**
- * Safely restarts MY ERP SHOP after an offline or rollback update.
+ * Safely restarts Billing App after an offline or rollback update.
  * Refuses to interrupt active POS billing unless `force: true` is passed.
  */
 export async function restartApplication(options?: {
@@ -2183,7 +2183,7 @@ export async function restartApplication(options?: {
 }): Promise<{ ok: boolean; blockedByActiveBilling?: boolean; error?: string }> {
   if (!options?.force && isActiveBillingInProgress()) {
     const msg =
-      'Active POS billing or unsaved transaction detected. Complete or save your current entry before restarting MY ERP SHOP.';
+      'Active POS billing or unsaved transaction detected. Complete or save your current entry before restarting Billing App.';
     setState({ infoMessage: msg });
     return { ok: false, blockedByActiveBilling: true, error: msg };
   }
@@ -2279,7 +2279,7 @@ export async function performOneClickDirectUpdate(options?: {
 
   if (!options?.forceRestart && isActiveBillingInProgress()) {
     const msg =
-      'Active POS billing or unsaved transaction detected. Complete or save your current entry before updating & restarting MY ERP SHOP.';
+      'Active POS billing or unsaved transaction detected. Complete or save your current entry before updating & restarting Billing App.';
     setState({ infoMessage: msg });
     return { ok: false, action: 'blocked-billing', blockedByActiveBilling: true, error: msg };
   }
@@ -2302,7 +2302,7 @@ export async function performOneClickDirectUpdate(options?: {
         ok: true,
         action: 'restarted',
         version: summary.latestAvailableVersion,
-        message: `Restarting MY ERP SHOP into v${summary.latestAvailableVersion}...`,
+        message: `Restarting Billing App into v${summary.latestAvailableVersion}...`,
       };
     }
     return {

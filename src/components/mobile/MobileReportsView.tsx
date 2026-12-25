@@ -126,7 +126,7 @@ export const MobileReportsView: React.FC<MobileReportsViewProps> = ({ currentUse
               type="button"
               onClick={() => setTab(item.id)}
               className={`shrink-0 px-3.5 py-2 rounded-full text-xs font-bold flex items-center gap-1.5 erp-m-tap ${
-                tab === item.id ? 'bg-[#7D1747] text-white shadow-sm' : 'erp-m-card text-slate-700 dark:text-slate-200'
+                tab === item.id ? 'bg-[#0F766E] text-white shadow-sm' : 'erp-m-card text-slate-700 dark:text-slate-200'
               }`}
             >
               <Icon className="w-3.5 h-3.5" />
@@ -176,7 +176,7 @@ export const MobileReportsView: React.FC<MobileReportsViewProps> = ({ currentUse
             <div className="erp-m-card p-3.5 flex items-center justify-between">
               <div>
                 <div className="text-[11px] font-bold text-slate-500">{t('Net Sales Revenue')}</div>
-                <div className="text-lg font-black font-mono text-[#7D1747] dark:text-[#E9B7C8] ltr-keep">
+                <div className="text-lg font-black font-mono text-[#0F766E] dark:text-[#99F6E4] ltr-keep">
                   {currency} {reportData.salesNetTotal.toFixed(2)}
                 </div>
               </div>
@@ -240,7 +240,7 @@ export const MobileReportsView: React.FC<MobileReportsViewProps> = ({ currentUse
               </div>
               <div className="erp-m-card p-4">
                 <div className="text-[11px] font-bold text-slate-500">{t('Stock Cost Value')}</div>
-                <div className="text-lg font-black font-mono text-[#7D1747] dark:text-[#E9B7C8] ltr-keep mt-1">
+                <div className="text-lg font-black font-mono text-[#0F766E] dark:text-[#99F6E4] ltr-keep mt-1">
                   {isCostRevealed ? `${currency} ${reportData.stockValue.toFixed(2)}` : MASKED_COST_TEXT}
                 </div>
               </div>
@@ -267,7 +267,7 @@ export const MobileReportsView: React.FC<MobileReportsViewProps> = ({ currentUse
               </div>
               <div className="flex justify-between text-[11px] font-mono ltr-keep pt-1 border-t border-slate-200/70 dark:border-slate-700/70">
                 <span className="font-sans text-slate-500">{t('Mobile Stock Cost Value')}:</span>
-                <strong className="text-[#7D1747] dark:text-[#E9B7C8]">
+                <strong className="text-[#0F766E] dark:text-[#99F6E4]">
                   {isCostRevealed ? `${currency} ${reportData.mobileCalc.totalCostValuation.toFixed(2)}` : MASKED_COST_TEXT}
                 </strong>
               </div>
@@ -278,7 +278,7 @@ export const MobileReportsView: React.FC<MobileReportsViewProps> = ({ currentUse
         {tab === 'profit' && (
           <div className="erp-m-card p-4 space-y-2 text-xs font-mono ltr-keep">
             <div className="flex items-center gap-1.5 font-sans font-extrabold text-sm text-slate-900 dark:text-white mb-1">
-              <BarChart3 className="w-4 h-4 text-[#7D1747]" />
+              <BarChart3 className="w-4 h-4 text-[#0F766E]" />
               {t('Monthly Profit Summary')} ({monthKey})
             </div>
             <div className="flex justify-between"><span>{t('Net Sales Revenue')}:</span><strong>{currency} {reportData.monthlyProfit.salesNetRevenue.toFixed(2)}</strong></div>

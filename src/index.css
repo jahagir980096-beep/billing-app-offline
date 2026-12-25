@@ -7,114 +7,124 @@
 @layer base {
   html {
     color-scheme: light;
-    background-color: #F7F0EB;
-    color: #251923;
+    background-color: #EDF5F5;
+    color: #0F1F24;
     font-size: 14px;
   }
   @media screen {
-    /* Unified MY ERP SHOP Pink & White Light Theme across all screens & toolbars
+    /* Unified Billing App Offline — Ocean Teal & Crisp White Light Theme across all screens & toolbars
        (semantic emerald/green, amber/yellow/orange, rose/red remain distinct; print media untouched) */
     html:not(.dark) {
-      --color-cyan-50: #fff0f7;
-      --color-cyan-100: #ffd6ea;
-      --color-cyan-200: #e89ec0;
-      --color-cyan-300: #d86ea1;
-      --color-cyan-400: #cf2f7e;
-      --color-cyan-500: #cc0064;
-      --color-cyan-600: #b8005a;
-      --color-cyan-700: #910048;
-      --color-cyan-800: #6e0037;
-      --color-cyan-900: #520029;
-      --color-cyan-950: #380921;
+      --color-cyan-50: #f0fdfa;
+      --color-cyan-100: #ccfbf1;
+      --color-cyan-200: #99f6e4;
+      --color-cyan-300: #5eead4;
+      --color-cyan-400: #2dd4bf;
+      --color-cyan-500: #14b8a6;
+      --color-cyan-600: #0d9488;
+      --color-cyan-700: #0f766e;
+      --color-cyan-800: #115e59;
+      --color-cyan-900: #134e4a;
+      --color-cyan-950: #042f2e;
 
-      --color-sky-50: #fff0f7;
-      --color-sky-100: #ffd6ea;
-      --color-sky-200: #e89ec0;
-      --color-sky-300: #d86ea1;
-      --color-sky-400: #cf2f7e;
-      --color-sky-500: #cc0064;
-      --color-sky-600: #b8005a;
-      --color-sky-700: #910048;
-      --color-sky-800: #6e0037;
-      --color-sky-900: #520029;
-      --color-sky-950: #380921;
+      --color-sky-50: #f0f9ff;
+      --color-sky-100: #e0f2fe;
+      --color-sky-200: #bae6fd;
+      --color-sky-300: #7dd3fc;
+      --color-sky-400: #38bdf8;
+      --color-sky-500: #0ea5e9;
+      --color-sky-600: #0284c7;
+      --color-sky-700: #0369a1;
+      --color-sky-800: #075985;
+      --color-sky-900: #0c4a6e;
+      --color-sky-950: #082f49;
 
-      --color-blue-50: #fff0f7;
-      --color-blue-100: #ffd6ea;
-      --color-blue-200: #e89ec0;
-      --color-blue-300: #d86ea1;
-      --color-blue-400: #cf2f7e;
-      --color-blue-500: #cc0064;
-      --color-blue-600: #b8005a;
-      --color-blue-700: #910048;
-      --color-blue-800: #6e0037;
-      --color-blue-900: #520029;
-      --color-blue-950: #380921;
+      --color-blue-50: #eff6ff;
+      --color-blue-100: #dbeafe;
+      --color-blue-200: #bfdbfe;
+      --color-blue-300: #93c5fd;
+      --color-blue-400: #60a5fa;
+      --color-blue-500: #2563eb;
+      --color-blue-600: #1d4ed8;
+      --color-blue-700: #1e40af;
+      --color-blue-800: #1e3a8a;
+      --color-blue-900: #172554;
+      --color-blue-950: #0f172a;
 
-      --color-indigo-50: #fdf0f7;
-      --color-indigo-100: #f9d5e8;
-      --color-indigo-200: #e497be;
-      --color-indigo-300: #d1659a;
-      --color-indigo-400: #bd2d72;
-      --color-indigo-500: #a80f58;
-      --color-indigo-600: #8f0047;
-      --color-indigo-700: #700037;
-      --color-indigo-800: #57002b;
-      --color-indigo-900: #420020;
-      --color-indigo-950: #2e071a;
+      --color-indigo-50: #f0fdfa;
+      --color-indigo-100: #ccfbf1;
+      --color-indigo-200: #99f6e4;
+      --color-indigo-300: #5eead4;
+      --color-indigo-400: #2dd4bf;
+      --color-indigo-500: #0d9488;
+      --color-indigo-600: #0f766e;
+      --color-indigo-700: #115e59;
+      --color-indigo-800: #134e4a;
+      --color-indigo-900: #0d3d3a;
+      --color-indigo-950: #042f2e;
 
-      --color-violet-50: #fdf0f7;
-      --color-violet-100: #f9d5e8;
-      --color-violet-200: #e497be;
-      --color-violet-300: #d1659a;
-      --color-violet-400: #bd2d72;
-      --color-violet-500: #a80f58;
-      --color-violet-600: #8f0047;
-      --color-violet-700: #700037;
-      --color-violet-800: #57002b;
-      --color-violet-900: #420020;
-      --color-violet-950: #2e071a;
+      --color-violet-50: #f0f9ff;
+      --color-violet-100: #e0f2fe;
+      --color-violet-200: #bae6fd;
+      --color-violet-300: #7dd3fc;
+      --color-violet-400: #38bdf8;
+      --color-violet-500: #0284c7;
+      --color-violet-600: #0369a1;
+      --color-violet-700: #075985;
+      --color-violet-800: #0c4a6e;
+      --color-violet-900: #0a3652;
+      --color-violet-950: #082f49;
 
-      --color-purple-50: #fdf0f7;
-      --color-purple-100: #f9d5e8;
-      --color-purple-200: #e497be;
-      --color-purple-300: #d1659a;
-      --color-purple-400: #bd2d72;
-      --color-purple-500: #a80f58;
-      --color-purple-600: #8f0047;
-      --color-purple-700: #700037;
-      --color-purple-800: #57002b;
-      --color-purple-900: #420020;
-      --color-purple-950: #2e071a;
+      --color-purple-50: #f0fdfa;
+      --color-purple-100: #ccfbf1;
+      --color-purple-200: #99f6e4;
+      --color-purple-300: #5eead4;
+      --color-purple-400: #2dd4bf;
+      --color-purple-500: #0d9488;
+      --color-purple-600: #0f766e;
+      --color-purple-700: #115e59;
+      --color-purple-800: #134e4a;
+      --color-purple-900: #0d3d3a;
+      --color-purple-950: #042f2e;
 
-      --color-fuchsia-50: #fff0f7;
-      --color-fuchsia-100: #ffd6ea;
-      --color-fuchsia-200: #e89ec0;
-      --color-fuchsia-300: #d86ea1;
-      --color-fuchsia-400: #cf2f7e;
-      --color-fuchsia-500: #cc0064;
-      --color-fuchsia-600: #b8005a;
-      --color-fuchsia-700: #910048;
-      --color-fuchsia-800: #6e0037;
-      --color-fuchsia-900: #520029;
-      --color-fuchsia-950: #380921;
+      --color-fuchsia-50: #f0fdfa;
+      --color-fuchsia-100: #ccfbf1;
+      --color-fuchsia-200: #99f6e4;
+      --color-fuchsia-300: #5eead4;
+      --color-fuchsia-400: #2dd4bf;
+      --color-fuchsia-500: #14b8a6;
+      --color-fuchsia-600: #0d9488;
+      --color-fuchsia-700: #0f766e;
+      --color-fuchsia-800: #115e59;
+      --color-fuchsia-900: #134e4a;
+      --color-fuchsia-950: #042f2e;
 
-      /* LCD-safe crisp light-mode neutral text & border contrast (sharp on both TN/LCD & LED/IPS) */
-      --color-pink-200: #e5a3c2;
-      --color-pink-300: #d474a1;
-      --color-slate-200: #cfbfc8;
-      --color-slate-300: #b39fa9;
-      --color-slate-400: #6e5b67;
-      --color-slate-500: #4f3d49;
-      --color-slate-600: #382732;
-      --color-slate-700: #281a23;
-      --color-slate-800: #1e121a;
-      --color-slate-900: #140a11;
-      --color-gray-200: #cfbfc8;
-      --color-gray-300: #b39fa9;
-      --color-gray-400: #6e5b67;
-      --color-gray-500: #4f3d49;
-      --color-gray-600: #382732;
+      --color-pink-50: #f0fdfa;
+      --color-pink-100: #ccfbf1;
+      --color-pink-200: #99f6e4;
+      --color-pink-300: #5eead4;
+      --color-pink-400: #2dd4bf;
+      --color-pink-500: #14b8a6;
+      --color-pink-600: #0d9488;
+      --color-pink-700: #0f766e;
+      --color-pink-800: #115e59;
+      --color-pink-900: #134e4a;
+      --color-pink-950: #042f2e;
+
+      /* LCD-safe crisp light-mode cool ocean-slate neutral text & border contrast */
+      --color-slate-200: #c4d6da;
+      --color-slate-300: #9db7be;
+      --color-slate-400: #546e76;
+      --color-slate-500: #3d565e;
+      --color-slate-600: #2a4047;
+      --color-slate-700: #1c2e34;
+      --color-slate-800: #122126;
+      --color-slate-900: #0b161a;
+      --color-gray-200: #c4d6da;
+      --color-gray-300: #9db7be;
+      --color-gray-400: #546e76;
+      --color-gray-500: #3d565e;
+      --color-gray-600: #2a4047;
     }
   }
   html, body, #root {
@@ -124,137 +134,137 @@
   }
   html.dark {
     color-scheme: dark;
-    background-color: #18202c;
-    color: #eef2f7;
-    /* Balanced, uniform dark-slate surface elevation (no pitch-black voids on PC monitors) */
-    --color-black: #0f1520;
-    --color-slate-950: #1d2635;
-    --color-slate-900: #232e40;
-    --color-slate-800: #2c384c;
-    --color-slate-700: #3d4c63;
-    --color-slate-600: #5b6c85;
-    --color-slate-500: #99a8be;
-    --color-slate-400: #b8c4d5;
-    --color-slate-300: #d6dfeb;
-    --color-slate-200: #e7edf5;
-    --color-slate-100: #f3f6fa;
+    background-color: #0F1C22;
+    color: #eef5f7;
+    /* Balanced, uniform deep ocean-slate surface elevation */
+    --color-black: #081217;
+    --color-slate-950: #0F1C22;
+    --color-slate-900: #14252D;
+    --color-slate-800: #1B303A;
+    --color-slate-700: #294552;
+    --color-slate-600: #456573;
+    --color-slate-500: #87A7B3;
+    --color-slate-400: #A8C4CE;
+    --color-slate-300: #CCE0E6;
+    --color-slate-200: #E2EFF2;
+    --color-slate-100: #F0F7F9;
 
-    /* Keep gray/zinc/neutral aligned with the same uniform dark-slate hierarchy */
-    --color-gray-950: #1d2635;
-    --color-gray-900: #232e40;
-    --color-gray-800: #2c384c;
-    --color-gray-700: #3d4c63;
-    --color-gray-600: #5b6c85;
-    --color-gray-500: #99a8be;
-    --color-gray-400: #b8c4d5;
-    --color-gray-300: #d6dfeb;
-    --color-zinc-950: #1d2635;
-    --color-zinc-900: #232e40;
-    --color-zinc-800: #2c384c;
-    --color-zinc-700: #3d4c63;
-    --color-neutral-950: #1d2635;
-    --color-neutral-900: #232e40;
-    --color-neutral-800: #2c384c;
-    --color-neutral-700: #3d4c63;
+    /* Keep gray/zinc/neutral aligned with the same uniform ocean-slate hierarchy */
+    --color-gray-950: #0F1C22;
+    --color-gray-900: #14252D;
+    --color-gray-800: #1B303A;
+    --color-gray-700: #294552;
+    --color-gray-600: #456573;
+    --color-gray-500: #87A7B3;
+    --color-gray-400: #A8C4CE;
+    --color-gray-300: #CCE0E6;
+    --color-zinc-950: #0F1C22;
+    --color-zinc-900: #14252D;
+    --color-zinc-800: #1B303A;
+    --color-zinc-700: #294552;
+    --color-neutral-950: #0F1C22;
+    --color-neutral-900: #14252D;
+    --color-neutral-800: #1B303A;
+    --color-neutral-700: #294552;
 
-    /* Calm, eye-friendly tinted dark surfaces (uniform with slate cards, never pitch-black) */
-    --color-cyan-950: #202d3b;
-    --color-cyan-900: #263647;
-    --color-sky-950: #202d3c;
-    --color-sky-900: #263648;
-    --color-blue-950: #212c3f;
-    --color-blue-900: #27354c;
-    --color-indigo-950: #242a3e;
-    --color-indigo-900: #2c334c;
-    --color-violet-950: #27273c;
-    --color-violet-900: #30304a;
-    --color-purple-950: #29263c;
-    --color-purple-900: #322f4a;
-    --color-fuchsia-950: #2d2539;
-    --color-fuchsia-900: #372d46;
-    --color-pink-950: #2f2532;
-    --color-pink-900: #3a2d3d;
-    --color-teal-950: #1f2e31;
-    --color-teal-900: #25383c;
-    --color-emerald-950: #1f2f2c;
-    --color-emerald-900: #253a35;
-    --color-green-950: #202f29;
-    --color-green-900: #273a32;
-    --color-lime-950: #272f24;
-    --color-lime-900: #303a2c;
-    --color-amber-950: #302b22;
-    --color-amber-900: #3b3428;
-    --color-yellow-950: #302d22;
-    --color-yellow-900: #3b3728;
-    --color-orange-950: #312822;
-    --color-orange-900: #3c3129;
-    --color-rose-950: #32242a;
-    --color-rose-900: #3e2c34;
-    --color-red-950: #322425;
-    --color-red-900: #3e2c2e;
+    /* Calm, eye-friendly tinted dark surfaces (uniform with ocean-slate cards) */
+    --color-cyan-950: #11292E;
+    --color-cyan-900: #15353C;
+    --color-sky-950: #112734;
+    --color-sky-900: #163345;
+    --color-blue-950: #132538;
+    --color-blue-900: #19314A;
+    --color-indigo-950: #142933;
+    --color-indigo-900: #1A3542;
+    --color-violet-950: #162635;
+    --color-violet-900: #1D3245;
+    --color-purple-950: #142830;
+    --color-purple-900: #1A343E;
+    --color-fuchsia-950: #13292D;
+    --color-fuchsia-900: #18363B;
+    --color-pink-950: #112A2A;
+    --color-pink-900: #153838;
+    --color-teal-950: #102B2B;
+    --color-teal-900: #143A39;
+    --color-emerald-950: #112C27;
+    --color-emerald-900: #163B34;
+    --color-green-950: #132C25;
+    --color-green-900: #183B31;
+    --color-lime-950: #1E2B22;
+    --color-lime-900: #27382C;
+    --color-amber-950: #2D271E;
+    --color-amber-900: #3A3224;
+    --color-yellow-950: #2D2A1E;
+    --color-yellow-900: #3A3624;
+    --color-orange-950: #2E241E;
+    --color-orange-900: #3B2E25;
+    --color-rose-950: #302126;
+    --color-rose-900: #3E2A31;
+    --color-red-950: #302122;
+    --color-red-900: #3E2A2B;
 
-    /* Replace overly bright / neon rainbow text colors with calm, plain, high-contrast shades */
-    --color-cyan-200: #dce5ef;
-    --color-cyan-300: #cbd8e6;
-    --color-cyan-400: #b7c8db;
-    --color-sky-200: #dce5f0;
-    --color-sky-300: #cbd8e8;
-    --color-sky-400: #b7c8dc;
-    --color-blue-200: #dde5f2;
-    --color-blue-300: #ccd8ea;
-    --color-blue-400: #b8c8df;
-    --color-indigo-200: #e0e3f2;
-    --color-indigo-300: #cfd4e9;
-    --color-indigo-400: #bcc3de;
-    --color-violet-200: #e2e0f0;
-    --color-violet-300: #d3d0e6;
-    --color-violet-400: #c1bdd8;
-    --color-purple-200: #e3e0f0;
-    --color-purple-300: #d4d0e6;
-    --color-purple-400: #c3bed9;
-    --color-fuchsia-200: #e7dfec;
-    --color-fuchsia-300: #d8cde0;
-    --color-fuchsia-400: #c7b9d2;
-    --color-pink-200: #eadfe5;
-    --color-pink-300: #dcccd5;
-    --color-pink-400: #ccb7c3;
-    --color-teal-200: #d7e6e4;
-    --color-teal-300: #c3dad7;
-    --color-teal-400: #acc9c5;
-    --color-emerald-200: #d5e6dc;
-    --color-emerald-300: #bfd8ca;
-    --color-emerald-400: #a5c7b4;
-    --color-green-200: #d6e6da;
-    --color-green-300: #c1d8c7;
-    --color-green-400: #a8c7b0;
+    /* Calm, plain, high-contrast dark-mode text shades */
+    --color-cyan-200: #ccf2ee;
+    --color-cyan-300: #99e5dd;
+    --color-cyan-400: #5ed6ca;
+    --color-sky-200: #d5eaf7;
+    --color-sky-300: #b3daf2;
+    --color-sky-400: #82c6ec;
+    --color-blue-200: #d6e4f7;
+    --color-blue-300: #b5cff0;
+    --color-blue-400: #8cb4e6;
+    --color-indigo-200: #d1ece9;
+    --color-indigo-300: #a8dcd6;
+    --color-indigo-400: #7cc9c0;
+    --color-violet-200: #d5e6f2;
+    --color-violet-300: #b2d1e6;
+    --color-violet-400: #8ab8d8;
+    --color-purple-200: #d1ece9;
+    --color-purple-300: #a8dcd6;
+    --color-purple-400: #7cc9c0;
+    --color-fuchsia-200: #d0eeea;
+    --color-fuchsia-300: #a5dfd8;
+    --color-fuchsia-400: #76ccc2;
+    --color-pink-200: #ccf2ee;
+    --color-pink-300: #99e5dd;
+    --color-pink-400: #5ed6ca;
+    --color-teal-200: #ccf2ee;
+    --color-teal-300: #99e5dd;
+    --color-teal-400: #5ed6ca;
+    --color-emerald-200: #d1f0e2;
+    --color-emerald-300: #a6e2c7;
+    --color-emerald-400: #75cfa7;
+    --color-green-200: #d4f0dc;
+    --color-green-300: #ade2bc;
+    --color-green-400: #7ecf96;
     --color-lime-200: #dfe6d4;
     --color-lime-300: #cdd8bc;
     --color-lime-400: #b8c7a3;
-    --color-amber-200: #e8dec8;
-    --color-amber-300: #d9caa8;
-    --color-amber-400: #c8b68e;
-    --color-yellow-200: #e8e1c8;
-    --color-yellow-300: #d9cfa8;
-    --color-yellow-400: #c8bc8e;
-    --color-orange-200: #e8d9cc;
-    --color-orange-300: #d9c3b0;
-    --color-orange-400: #c8ad96;
-    --color-rose-200: #ebd0d5;
-    --color-rose-300: #ddb5bd;
-    --color-rose-400: #cf9ca6;
-    --color-red-200: #ebd0d0;
-    --color-red-300: #ddb5b5;
-    --color-red-400: #cf9c9c;
+    --color-amber-200: #f2e2c4;
+    --color-amber-300: #e8cc98;
+    --color-amber-400: #dcb26a;
+    --color-yellow-200: #f2e7c4;
+    --color-yellow-300: #e8d698;
+    --color-yellow-400: #dcc26a;
+    --color-orange-200: #f0dac8;
+    --color-orange-300: #e4bf9e;
+    --color-orange-400: #d6a174;
+    --color-rose-200: #f0d0d6;
+    --color-rose-300: #e4aeb9;
+    --color-rose-400: #d68b9b;
+    --color-red-200: #f0d0d0;
+    --color-red-300: #e4aeae;
+    --color-red-400: #d68b8b;
   }
   body {
-    background-color: #F7F0EB;
+    background-color: #EDF5F5;
     background-image:
-      radial-gradient(960px circle at 6% -6%, rgba(125, 23, 71, 0.11), transparent 56%),
-      radial-gradient(840px circle at 94% 4%, rgba(233, 183, 200, 0.34), transparent 54%),
-      radial-gradient(720px circle at 50% 102%, rgba(248, 233, 239, 0.72), transparent 60%),
-      linear-gradient(155deg, #F7F0EB 0%, #F8E9EF 52%, #F5ECE7 100%);
+      radial-gradient(960px circle at 6% -6%, rgba(15, 118, 110, 0.12), transparent 56%),
+      radial-gradient(840px circle at 94% 4%, rgba(153, 246, 228, 0.36), transparent 54%),
+      radial-gradient(720px circle at 50% 102%, rgba(224, 242, 254, 0.65), transparent 60%),
+      linear-gradient(155deg, #EDF5F5 0%, #E6F4F1 52%, #EAF3F6 100%);
     background-attachment: fixed;
-    color: #251923;
+    color: #0F1F24;
     font-family: var(--erp-ui-font, 'Plus Jakarta Sans', 'Noto Sans Devanagari', 'Noto Sans Arabic', system-ui, -apple-system, sans-serif);
     font-weight: 400;
     line-height: 1.4;
@@ -267,36 +277,36 @@
     font-family: 'Noto Sans Arabic', var(--erp-ui-font, 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif);
   }
   html.dark body {
-    background-color: #18202c;
+    background-color: #0F1C22;
     background-image:
-      radial-gradient(940px circle at 10% -6%, rgba(125, 23, 71, 0.24), transparent 56%),
-      radial-gradient(820px circle at 90% 6%, rgba(74, 16, 45, 0.26), transparent 54%),
-      linear-gradient(180deg, #1b2230 0%, #161d29 100%);
+      radial-gradient(940px circle at 10% -6%, rgba(15, 118, 110, 0.28), transparent 56%),
+      radial-gradient(820px circle at 90% 6%, rgba(14, 116, 144, 0.24), transparent 54%),
+      linear-gradient(180deg, #0D1B22 0%, #0A151B 100%);
     background-attachment: fixed;
-    color: #eef2f7;
+    color: #eef5f7;
   }
   html[data-liquid-glass="off"] body {
     background-image: none;
-    background-color: #F7F0EB;
+    background-color: #EDF5F5;
   }
   html.dark[data-liquid-glass="off"] body {
     background-image: none;
-    background-color: #18202c;
+    background-color: #0F1C22;
   }
   /* Guarantee readable native PC dropdowns (<select>/<option>) in both Light & Dark modes */
   html:not(.dark) select option,
   html:not(.dark) select optgroup {
     background-color: #ffffff;
-    color: #251923;
+    color: #0F1F24;
   }
   html.dark select option,
   html.dark select optgroup {
-    background-color: #232e40;
-    color: #eef2f7;
+    background-color: #14252D;
+    color: #eef5f7;
   }
   html.dark input::placeholder,
   html.dark textarea::placeholder {
-    color: #99a8be;
+    color: #87A7B3;
   }
 
   /* Crisp, LCD-friendly readable text & table weights */
@@ -316,22 +326,22 @@
     font-weight: 500;
   }
   html:not(.dark) table thead th {
-    color: #3d0c24;
+    color: #115E59;
   }
   html:not(.dark) table tbody tr:nth-child(even) {
-    background-color: rgba(125, 23, 71, 0.032);
+    background-color: rgba(15, 118, 110, 0.036);
   }
   html:not(.dark) table tbody td {
-    color: #1c1019;
+    color: #0F1F24;
   }
   html.dark table thead th {
-    color: #eef2f7;
+    color: #e2f5f2;
   }
   html.dark table tbody tr:nth-child(even) {
     background-color: rgba(255, 255, 255, 0.035);
   }
   html.dark table tbody td {
-    color: #eef3f9;
+    color: #edf6f8;
   }
 
   /* Consistent mouse hover highlight across all table rows, list rows, and buttons */
@@ -339,21 +349,21 @@
     transition: background-color 110ms ease;
   }
   table tbody tr:hover {
-    background-color: rgba(125, 23, 71, 0.055);
+    background-color: rgba(15, 118, 110, 0.065);
   }
   html.dark table tbody tr:hover {
-    background-color: rgba(233, 183, 200, 0.095);
+    background-color: rgba(45, 212, 191, 0.10);
   }
   table tbody tr:focus-visible,
   [data-erp-nav-row="true"]:focus-visible {
-    outline: 2px solid #7D1747;
+    outline: 2px solid #0F766E;
     outline-offset: -2px;
-    background-color: rgba(125, 23, 71, 0.09);
+    background-color: rgba(15, 118, 110, 0.10);
   }
   html.dark table tbody tr:focus-visible,
   html.dark [data-erp-nav-row="true"]:focus-visible {
-    outline-color: #E9B7C8;
-    background-color: rgba(233, 183, 200, 0.14);
+    outline-color: #5EEAD4;
+    background-color: rgba(45, 212, 191, 0.15);
   }
   button:not(:disabled),
   [role="button"]:not([aria-disabled="true"]) {
@@ -500,11 +510,11 @@
   min-height: 520px;
   overflow: hidden;
   gap: 4px;
-  background: linear-gradient(135deg, #FFF8F8 0%, #FCE7EE 55%, rgba(255, 217, 225, 0.55) 100%);
+  background: linear-gradient(135deg, #F0FDFA 0%, #E6F4F1 55%, rgba(153, 246, 228, 0.45) 100%);
 }
 
 html.dark .purchase-workspace {
-  background: #0f172a;
+  background: #0F1C22;
 }
 
 .purchase-workspace--fullscreen {
@@ -567,7 +577,7 @@ html.dark .purchase-workspace {
 
 .purchase-grid-scroll::-webkit-scrollbar-thumb,
 .purchase-history-scroll::-webkit-scrollbar-thumb {
-  background: rgba(164, 53, 93, 0.28);
+  background: rgba(15, 118, 110, 0.30);
   border-radius: 9999px;
 }
 
@@ -737,14 +747,14 @@ html.dark .purchase-history-scroll::-webkit-scrollbar-thumb {
    ============================================================================ */
 
 :root {
-  --erp-burgundy: #7D1747;
-  --erp-wine: #4A102D;
-  --erp-rose: #E9B7C8;
-  --erp-soft-pink: #F8E9EF;
-  --erp-champagne: #F7F0EB;
+  --erp-burgundy: #0F766E;
+  --erp-wine: #134E4A;
+  --erp-rose: #99F6E4;
+  --erp-soft-pink: #E6F4F1;
+  --erp-champagne: #EDF5F5;
   --erp-glass-white: rgba(255, 255, 255, 0.94);
-  --erp-text: #251923;
-  --erp-muted: #81717B;
+  --erp-text: #0F1F24;
+  --erp-muted: #4E676E;
   --erp-success: #059669;
   --erp-warning: #D97706;
   --erp-danger: #DC2626;
@@ -752,19 +762,19 @@ html.dark .purchase-history-scroll::-webkit-scrollbar-thumb {
   /* High-clarity surfaces & crisp borders tuned for both LCD & LED monitors */
   --lg-surface-bg: rgba(255, 255, 255, 0.94);
   --lg-surface-bg-strong: rgba(255, 255, 255, 0.98);
-  --lg-subcard-bg: rgba(255, 252, 254, 0.96);
+  --lg-subcard-bg: rgba(247, 253, 252, 0.96);
   --lg-sidebar-bg: rgba(255, 255, 255, 0.96);
   --lg-topbar-bg: rgba(255, 255, 255, 0.97);
   --lg-control-bg: rgba(255, 255, 255, 0.96);
-  --lg-control-hover-bg: rgba(248, 224, 236, 0.98);
+  --lg-control-hover-bg: rgba(204, 251, 241, 0.92);
   --lg-dropdown-bg: #ffffff;
   --lg-modal-bg: #ffffff;
   --lg-border: rgba(255, 255, 255, 0.92);
-  --lg-border-outer: rgba(168, 36, 98, 0.30);
-  --lg-specular: inset 0 1px 0 rgba(255, 255, 255, 0.96), inset 0 -1px 0 rgba(74, 16, 45, 0.08);
-  --lg-shadow-sm: 0 3px 12px -4px rgba(74, 16, 45, 0.12), 0 1px 3px rgba(74, 16, 45, 0.07);
-  --lg-shadow-md: 0 10px 24px -8px rgba(74, 16, 45, 0.17), 0 2px 6px rgba(74, 16, 45, 0.09);
-  --lg-shadow-lg: 0 20px 42px -12px rgba(74, 16, 45, 0.26), 0 4px 14px rgba(74, 16, 45, 0.11);
+  --lg-border-outer: rgba(15, 118, 110, 0.28);
+  --lg-specular: inset 0 1px 0 rgba(255, 255, 255, 0.96), inset 0 -1px 0 rgba(19, 78, 74, 0.08);
+  --lg-shadow-sm: 0 3px 12px -4px rgba(19, 78, 74, 0.12), 0 1px 3px rgba(19, 78, 74, 0.07);
+  --lg-shadow-md: 0 10px 24px -8px rgba(19, 78, 74, 0.17), 0 2px 6px rgba(19, 78, 74, 0.09);
+  --lg-shadow-lg: 0 20px 42px -12px rgba(19, 78, 74, 0.24), 0 4px 14px rgba(19, 78, 74, 0.11);
   --lg-blur-sm: blur(4px) saturate(118%);
   --lg-blur-md: blur(6px) saturate(122%);
   --lg-blur-lg: blur(8px) saturate(125%);
@@ -772,30 +782,30 @@ html.dark .purchase-history-scroll::-webkit-scrollbar-thumb {
 }
 
 html.dark {
-  --erp-burgundy: #C43A78;
-  --erp-wine: #8F1C52;
-  --erp-rose: #E9B7C8;
-  --erp-soft-pink: rgba(168, 36, 98, 0.28);
-  --erp-champagne: #232e40;
-  --erp-glass-white: rgba(35, 46, 64, 0.94);
-  --erp-text: #F7F2F5;
-  --erp-muted: #CBD5E1;
+  --erp-burgundy: #14B8A6;
+  --erp-wine: #0F766E;
+  --erp-rose: #99F6E4;
+  --erp-soft-pink: rgba(20, 184, 166, 0.22);
+  --erp-champagne: #14252D;
+  --erp-glass-white: rgba(20, 37, 45, 0.94);
+  --erp-text: #F0F9F9;
+  --erp-muted: #A8C4CE;
 
-  --lg-surface-bg: rgba(35, 46, 64, 0.94);
-  --lg-surface-bg-strong: rgba(38, 50, 70, 0.98);
-  --lg-subcard-bg: rgba(29, 38, 53, 0.94);
-  --lg-sidebar-bg: rgba(29, 38, 53, 0.97);
-  --lg-topbar-bg: rgba(29, 38, 53, 0.98);
-  --lg-control-bg: rgba(44, 56, 76, 0.94);
-  --lg-control-hover-bg: rgba(125, 23, 71, 0.38);
-  --lg-dropdown-bg: #212c3d;
-  --lg-modal-bg: #212c3d;
-  --lg-border: rgba(233, 183, 200, 0.24);
-  --lg-border-outer: rgba(233, 183, 200, 0.32);
-  --lg-specular: inset 0 1px 0 rgba(255, 255, 255, 0.14), inset 0 -1px 0 rgba(10, 16, 26, 0.30);
-  --lg-shadow-sm: 0 6px 18px -4px rgba(10, 16, 26, 0.36), 0 1px 3px rgba(10, 16, 26, 0.22);
-  --lg-shadow-md: 0 12px 30px -8px rgba(10, 16, 26, 0.48), 0 2px 8px rgba(10, 16, 26, 0.28);
-  --lg-shadow-lg: 0 24px 48px -12px rgba(10, 16, 26, 0.62), 0 6px 18px rgba(10, 16, 26, 0.36);
+  --lg-surface-bg: rgba(20, 37, 45, 0.94);
+  --lg-surface-bg-strong: rgba(24, 44, 54, 0.98);
+  --lg-subcard-bg: rgba(15, 28, 34, 0.94);
+  --lg-sidebar-bg: rgba(15, 28, 34, 0.97);
+  --lg-topbar-bg: rgba(15, 28, 34, 0.98);
+  --lg-control-bg: rgba(27, 48, 58, 0.94);
+  --lg-control-hover-bg: rgba(15, 118, 110, 0.38);
+  --lg-dropdown-bg: #14252D;
+  --lg-modal-bg: #14252D;
+  --lg-border: rgba(94, 234, 212, 0.22);
+  --lg-border-outer: rgba(94, 234, 212, 0.28);
+  --lg-specular: inset 0 1px 0 rgba(255, 255, 255, 0.12), inset 0 -1px 0 rgba(6, 18, 24, 0.30);
+  --lg-shadow-sm: 0 6px 18px -4px rgba(6, 18, 24, 0.36), 0 1px 3px rgba(6, 18, 24, 0.22);
+  --lg-shadow-md: 0 12px 30px -8px rgba(6, 18, 24, 0.48), 0 2px 8px rgba(6, 18, 24, 0.28);
+  --lg-shadow-lg: 0 24px 48px -12px rgba(6, 18, 24, 0.62), 0 6px 18px rgba(6, 18, 24, 0.36);
 }
 
 /* Low-Spec PC Mode: Light Blur reduces GPU fill cost while keeping glass elegance */
@@ -809,9 +819,9 @@ html[data-liquid-glass="reduced"] {
 }
 
 html.dark[data-liquid-glass="reduced"] {
-  --lg-surface-bg: rgba(35, 46, 64, 0.94);
-  --lg-sidebar-bg: rgba(29, 38, 53, 0.95);
-  --lg-topbar-bg: rgba(29, 38, 53, 0.96);
+  --lg-surface-bg: rgba(20, 37, 45, 0.94);
+  --lg-sidebar-bg: rgba(15, 28, 34, 0.95);
+  --lg-topbar-bg: rgba(15, 28, 34, 0.96);
 }
 
 /* Classic Solid Mode: Zero backdrop blur for maximum speed on older hardware */
@@ -821,26 +831,26 @@ html[data-liquid-glass="off"] {
   --lg-blur-lg: none;
   --lg-surface-bg: #ffffff;
   --lg-surface-bg-strong: #ffffff;
-  --lg-subcard-bg: #F8E9EF;
+  --lg-subcard-bg: #E6F4F1;
   --lg-sidebar-bg: #ffffff;
   --lg-topbar-bg: #ffffff;
-  --lg-control-bg: #F7F0EB;
-  --lg-control-hover-bg: #F8E9EF;
+  --lg-control-bg: #EDF5F5;
+  --lg-control-hover-bg: #E6F4F1;
   --lg-dropdown-bg: #ffffff;
   --lg-modal-bg: #ffffff;
   --lg-specular: none;
 }
 
 html.dark[data-liquid-glass="off"] {
-  --lg-surface-bg: #232e40;
-  --lg-surface-bg-strong: #263245;
-  --lg-subcard-bg: #1d2635;
-  --lg-sidebar-bg: #1d2635;
-  --lg-topbar-bg: #1d2635;
-  --lg-control-bg: #2c384c;
-  --lg-control-hover-bg: #394860;
-  --lg-dropdown-bg: #232e40;
-  --lg-modal-bg: #232e40;
+  --lg-surface-bg: #14252D;
+  --lg-surface-bg-strong: #182C36;
+  --lg-subcard-bg: #0F1C22;
+  --lg-sidebar-bg: #0F1C22;
+  --lg-topbar-bg: #0F1C22;
+  --lg-control-bg: #1B303A;
+  --lg-control-hover-bg: #233E4B;
+  --lg-dropdown-bg: #14252D;
+  --lg-modal-bg: #14252D;
   --lg-specular: none;
 }
 
@@ -864,12 +874,12 @@ html.dark[data-liquid-glass="off"] {
 
 .liquid-glass-card:hover {
   transform: translateY(-1px);
-  border-color: rgba(125, 23, 71, 0.34);
+  border-color: rgba(15, 118, 110, 0.40);
   box-shadow: var(--lg-specular), var(--lg-shadow-md);
 }
 
 html.dark .liquid-glass-card:hover {
-  border-color: rgba(233, 183, 200, 0.34);
+  border-color: rgba(94, 234, 212, 0.38);
 }
 
 /* Nested sub-cards inside a blurred container skip double backdrop-filter for 60fps performance */
@@ -882,11 +892,11 @@ html.dark .liquid-glass-card:hover {
 
 .liquid-glass-subcard:hover {
   transform: translateY(-1px);
-  border-color: rgba(125, 23, 71, 0.30);
+  border-color: rgba(15, 118, 110, 0.35);
 }
 
 html.dark .liquid-glass-subcard:hover {
-  border-color: rgba(233, 183, 200, 0.30);
+  border-color: rgba(94, 234, 212, 0.32);
 }
 
 .liquid-glass-sidebar {
@@ -894,11 +904,11 @@ html.dark .liquid-glass-subcard:hover {
   -webkit-backdrop-filter: var(--lg-blur-lg);
   backdrop-filter: var(--lg-blur-lg);
   border-color: var(--lg-border-outer);
-  box-shadow: var(--lg-specular), 4px 0 24px -10px rgba(74, 16, 45, 0.10);
+  box-shadow: var(--lg-specular), 4px 0 24px -10px rgba(19, 78, 74, 0.12);
 }
 
 html.dark .liquid-glass-sidebar {
-  box-shadow: var(--lg-specular), 4px 0 28px -8px rgba(2, 6, 23, 0.48);
+  box-shadow: var(--lg-specular), 4px 0 28px -8px rgba(2, 12, 18, 0.48);
 }
 
 .liquid-glass-topbar {
@@ -906,11 +916,11 @@ html.dark .liquid-glass-sidebar {
   -webkit-backdrop-filter: var(--lg-blur-lg);
   backdrop-filter: var(--lg-blur-lg);
   border-color: var(--lg-border-outer);
-  box-shadow: var(--lg-specular), 0 4px 18px -6px rgba(74, 16, 45, 0.10);
+  box-shadow: var(--lg-specular), 0 4px 18px -6px rgba(19, 78, 74, 0.12);
 }
 
 html.dark .liquid-glass-topbar {
-  box-shadow: var(--lg-specular), 0 6px 22px -6px rgba(2, 6, 23, 0.48);
+  box-shadow: var(--lg-specular), 0 6px 22px -6px rgba(2, 12, 18, 0.48);
 }
 
 .liquid-glass-control {
@@ -922,11 +932,11 @@ html.dark .liquid-glass-topbar {
 
 .liquid-glass-control:hover:not(:disabled) {
   background-color: var(--lg-control-hover-bg);
-  border-color: rgba(125, 23, 71, 0.35);
+  border-color: rgba(15, 118, 110, 0.40);
 }
 
 html.dark .liquid-glass-control:hover:not(:disabled) {
-  border-color: rgba(233, 183, 200, 0.38);
+  border-color: rgba(94, 234, 212, 0.42);
 }
 
 .liquid-glass-btn-press {
@@ -946,22 +956,22 @@ html.dark .liquid-glass-control:hover:not(:disabled) {
 }
 
 .liquid-glass-nav-active {
-  background-image: linear-gradient(135deg, #7D1747 0%, #4A102D 100%);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28), 0 8px 18px -6px rgba(125, 23, 71, 0.48);
+  background-image: linear-gradient(135deg, #0F766E 0%, #134E4A 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28), 0 8px 18px -6px rgba(15, 118, 110, 0.48);
 }
 
-/* Primary Burgundy / Deep Wine Action Button & Global Back Button */
+/* Primary Ocean Teal Action Button & Global Back Button */
 .erp-btn-primary {
-  background-image: linear-gradient(135deg, #7D1747 0%, #4A102D 100%);
+  background-image: linear-gradient(135deg, #0F766E 0%, #134E4A 100%);
   color: #ffffff;
-  border: 1px solid rgba(125, 23, 71, 0.65);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25), 0 6px 16px -6px rgba(74, 16, 45, 0.45);
+  border: 1px solid rgba(15, 118, 110, 0.65);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25), 0 6px 16px -6px rgba(19, 78, 74, 0.45);
   transition: transform 120ms var(--lg-ease), box-shadow 130ms ease, filter 130ms ease;
 }
 
 .erp-btn-primary:hover:not(:disabled) {
   filter: brightness(1.08);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.30), 0 10px 22px -6px rgba(74, 16, 45, 0.52);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.30), 0 10px 22px -6px rgba(19, 78, 74, 0.52);
 }
 
 .erp-btn-primary:active:not(:disabled) {
@@ -969,27 +979,27 @@ html.dark .liquid-glass-control:hover:not(:disabled) {
 }
 
 .erp-btn-soft {
-  background-color: rgba(248, 233, 239, 0.82);
-  color: #7D1747;
-  border: 1px solid rgba(233, 183, 200, 0.85);
+  background-color: rgba(230, 244, 241, 0.88);
+  color: #0F766E;
+  border: 1px solid rgba(153, 246, 228, 0.85);
   box-shadow: var(--lg-specular);
   transition: transform 120ms var(--lg-ease), background-color 125ms ease, border-color 125ms ease;
 }
 
 .erp-btn-soft:hover:not(:disabled) {
-  background-color: rgba(233, 183, 200, 0.45);
-  border-color: rgba(125, 23, 71, 0.45);
+  background-color: rgba(153, 246, 228, 0.45);
+  border-color: rgba(15, 118, 110, 0.45);
 }
 
 html.dark .erp-btn-soft {
-  background-color: rgba(125, 23, 71, 0.26);
-  color: #F8E9EF;
-  border-color: rgba(233, 183, 200, 0.32);
+  background-color: rgba(15, 118, 110, 0.28);
+  color: #CCFBF1;
+  border-color: rgba(94, 234, 212, 0.32);
 }
 
 html.dark .erp-btn-soft:hover:not(:disabled) {
-  background-color: rgba(125, 23, 71, 0.42);
-  border-color: rgba(233, 183, 200, 0.50);
+  background-color: rgba(15, 118, 110, 0.45);
+  border-color: rgba(94, 234, 212, 0.50);
 }
 
 .erp-back-btn {
@@ -998,25 +1008,25 @@ html.dark .erp-btn-soft:hover:not(:disabled) {
   justify-content: center;
   gap: 0.375rem;
   background-color: var(--lg-control-bg);
-  color: #4A102D;
+  color: #134E4A;
   border: 1px solid var(--lg-border-outer);
   box-shadow: var(--lg-specular), var(--lg-shadow-sm);
   transition: transform 120ms var(--lg-ease), background-color 125ms ease, border-color 125ms ease, color 125ms ease;
 }
 
 .erp-back-btn:hover:not(:disabled) {
-  background-color: #F8E9EF;
-  border-color: rgba(125, 23, 71, 0.42);
-  color: #7D1747;
+  background-color: #E6F4F1;
+  border-color: rgba(15, 118, 110, 0.42);
+  color: #0F766E;
 }
 
 html.dark .erp-back-btn {
-  color: #F8E9EF;
+  color: #CCFBF1;
 }
 
 html.dark .erp-back-btn:hover:not(:disabled) {
-  background-color: rgba(125, 23, 71, 0.36);
-  border-color: rgba(233, 183, 200, 0.45);
+  background-color: rgba(15, 118, 110, 0.38);
+  border-color: rgba(94, 234, 212, 0.45);
   color: #ffffff;
 }
 
@@ -1031,24 +1041,24 @@ html.dark .erp-back-btn:hover:not(:disabled) {
   font-size: 10px;
   font-weight: 700;
   line-height: 1.25;
-  background-color: rgba(248, 233, 239, 0.9);
-  color: #4A102D;
-  border: 1px solid rgba(233, 183, 200, 0.95);
-  box-shadow: inset 0 -1px 0 rgba(74, 16, 45, 0.14);
+  background-color: rgba(230, 244, 241, 0.92);
+  color: #134E4A;
+  border: 1px solid rgba(153, 246, 228, 0.95);
+  box-shadow: inset 0 -1px 0 rgba(19, 78, 74, 0.14);
 }
 
 html.dark .erp-kbd {
-  background-color: rgba(44, 56, 76, 0.92);
-  color: #F8E9EF;
-  border-color: rgba(233, 183, 200, 0.30);
+  background-color: rgba(27, 48, 58, 0.92);
+  color: #CCFBF1;
+  border-color: rgba(94, 234, 212, 0.30);
   box-shadow: inset 0 -1px 0 rgba(0, 0, 0, 0.35);
 }
 
-/* Harmonize all existing ERP module cards in light mode with crisp high-clarity surfaces & visible Rose borders (LCD + LED clear) */
+/* Harmonize all existing ERP module cards in light mode with crisp high-clarity surfaces & visible Teal borders (LCD + LED clear) */
 html:not(.dark):not([data-liquid-glass="off"]) .erp-module-viewport .bg-white.rounded-2xl,
 html:not(.dark):not([data-liquid-glass="off"]) .erp-module-viewport .bg-white.rounded-xl {
   background-color: rgba(255, 255, 255, 0.97);
-  border-color: rgba(168, 36, 98, 0.28);
+  border-color: rgba(15, 118, 110, 0.26);
   box-shadow: var(--lg-specular), var(--lg-shadow-sm);
 }
 
@@ -1457,18 +1467,18 @@ html[data-ui-animations="off"] .liquid-glass-nav-item:active {
 
 .erp-liquid-page-stage {
   animation: erpPageSmoothOpen 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
-  background: linear-gradient(135deg, rgba(255, 255, 255, 0.72), rgba(248, 233, 239, 0.56));
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.78), rgba(230, 244, 241, 0.62));
   backdrop-filter: blur(16px) saturate(135%);
   -webkit-backdrop-filter: blur(16px) saturate(135%);
-  border: 1px solid rgba(233, 183, 200, 0.45);
+  border: 1px solid rgba(153, 246, 228, 0.55);
   border-radius: 1rem;
-  box-shadow: 0 8px 32px -12px rgba(74, 16, 45, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.65);
+  box-shadow: 0 8px 32px -12px rgba(19, 78, 74, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.65);
   padding: 0.65rem;
 }
 
 .dark .erp-liquid-page-stage {
-  background: linear-gradient(135deg, rgba(15, 23, 42, 0.78), rgba(30, 20, 38, 0.68));
-  border-color: rgba(233, 183, 200, 0.16);
+  background: linear-gradient(135deg, rgba(15, 28, 34, 0.82), rgba(16, 40, 46, 0.72));
+  border-color: rgba(94, 234, 212, 0.18);
   box-shadow: 0 10px 36px -12px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.06);
 }
 
@@ -1490,10 +1500,9 @@ html[data-ui-animations="off"] .liquid-glass-nav-item:active {
 }
 
 /* ============================================================================
-   MY ERP SHOP — PREMIUM APPLE-INSPIRED LIQUID GLASS LOGIN PORTAL
+   BILLING APP OFFLINE — OCEAN TEAL LIQUID GLASS LOGIN PORTAL
    - Pure CSS3 (zero external images/libs) — 100% Web, Electron EXE & Offline ZIP
-   - Smooth Blue / Cyan / Purple ambient fluid backdrop in Dark & Light Glass
-   - Compositor-only GPU transitions (<= 190ms), reduced mobile blur for low-RAM
+   - Smooth Ocean Teal / Emerald / Cyan ambient fluid backdrop in Dark & Light Glass
    ============================================================================ */
 
 .login-glass-canvas {
@@ -1506,14 +1515,14 @@ html[data-ui-animations="off"] .liquid-glass-nav-item:active {
   padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
   padding-left: max(0.85rem, env(safe-area-inset-left));
   padding-right: max(0.85rem, env(safe-area-inset-right));
-  /* Light Theme: Clean, high-contrast soft rose-slate backdrop matching MY ERP SHOP */
-  background-color: #f1f5f9;
+  /* Light Theme: Crisp Ocean Mint & Ice-Teal backdrop */
+  background-color: #EDF5F5;
   background-image:
-    radial-gradient(60rem circle at 8% 12%, rgba(125, 23, 71, 0.14), transparent 52%),
-    radial-gradient(52rem circle at 92% 14%, rgba(190, 24, 93, 0.10), transparent 50%),
-    radial-gradient(50rem circle at 82% 88%, rgba(148, 163, 184, 0.18), transparent 54%),
-    linear-gradient(145deg, #f8fafc 0%, #fdf2f8 46%, #f1f5f9 100%);
-  color: #0f172a;
+    radial-gradient(60rem circle at 8% 12%, rgba(15, 118, 110, 0.18), transparent 52%),
+    radial-gradient(52rem circle at 92% 14%, rgba(6, 182, 212, 0.14), transparent 50%),
+    radial-gradient(50rem circle at 82% 88%, rgba(16, 185, 129, 0.14), transparent 54%),
+    linear-gradient(145deg, #f0fdfa 0%, #e6f4f1 46%, #e0f2fe 100%);
+  color: #0F1F24;
 }
 
 /* Desktop Auto-Fit Full Display: entire Login Portal fits in ONE single screen without top/bottom clipping or scrolling */
@@ -1528,15 +1537,15 @@ html[data-ui-animations="off"] .liquid-glass-nav-item:active {
 }
 
 html.dark .login-glass-canvas {
-  /* Dark Glass Theme: Deep Apple Liquid Glass sapphire / cyan / indigo / violet fluid */
-  background-color: #07122b;
+  /* Dark Glass Theme: Deep Abyssal Ocean Teal & Emerald-Cyan Liquid Glass */
+  background-color: #05181D;
   background-image:
-    radial-gradient(68rem circle at 10% 18%, rgba(14, 165, 233, 0.56), transparent 50%),
-    radial-gradient(58rem circle at 88% 18%, rgba(124, 58, 237, 0.52), transparent 50%),
-    radial-gradient(54rem circle at 78% 72%, rgba(168, 85, 247, 0.36), transparent 52%),
-    radial-gradient(52rem circle at 22% 84%, rgba(37, 99, 235, 0.44), transparent 54%),
-    linear-gradient(135deg, #061433 0%, #0b2459 34%, #152160 66%, #1f174d 100%);
-  color: #f8fafc;
+    radial-gradient(68rem circle at 10% 18%, rgba(20, 184, 166, 0.44), transparent 50%),
+    radial-gradient(58rem circle at 88% 18%, rgba(16, 185, 129, 0.38), transparent 50%),
+    radial-gradient(54rem circle at 78% 72%, rgba(6, 182, 212, 0.34), transparent 52%),
+    radial-gradient(52rem circle at 22% 84%, rgba(15, 118, 110, 0.42), transparent 54%),
+    linear-gradient(135deg, #04191e 0%, #072c33 34%, #0b3a3c 66%, #062624 100%);
+  color: #f0fdfa;
 }
 
 /* Soft luminous ambient light ribbons (pure CSS, pointer-events: none) */
@@ -1553,7 +1562,7 @@ html.dark .login-glass-canvas {
   left: -8rem;
   width: 34rem;
   height: 24rem;
-  background: radial-gradient(ellipse at center, rgba(56, 189, 248, 0.38) 0%, transparent 70%);
+  background: radial-gradient(ellipse at center, rgba(45, 212, 191, 0.36) 0%, transparent 70%);
 }
 
 .login-glass-ribbon--right {
@@ -1561,7 +1570,7 @@ html.dark .login-glass-canvas {
   right: -10rem;
   width: 34rem;
   height: 26rem;
-  background: radial-gradient(ellipse at center, rgba(168, 85, 247, 0.34) 0%, transparent 70%);
+  background: radial-gradient(ellipse at center, rgba(16, 185, 129, 0.32) 0%, transparent 70%);
 }
 
 html:not(.dark) .login-glass-ribbon--top {
@@ -1569,19 +1578,19 @@ html:not(.dark) .login-glass-ribbon--top {
 }
 
 html:not(.dark) .login-glass-ribbon--right {
-  background: radial-gradient(ellipse at center, rgba(233, 0, 114, 0.10) 0%, transparent 70%);
+  background: radial-gradient(ellipse at center, rgba(15, 118, 110, 0.12) 0%, transparent 70%);
 }
 
 /* Main Frosted Liquid Glass Stage Container (crisp on both LCD & LED monitors) */
 .login-glass-stage {
   position: relative;
   border-radius: 1.75rem;
-  background: rgba(255, 255, 255, 0.97);
-  border: 1.5px solid rgba(125, 23, 71, 0.24);
+  background: rgba(255, 255, 255, 0.96);
+  border: 1.5px solid rgba(15, 118, 110, 0.28);
   box-shadow:
     inset 0 1px 0 #ffffff,
-    0 20px 44px -16px rgba(15, 23, 42, 0.18),
-    0 0 0 1px rgba(226, 232, 240, 0.9);
+    0 20px 44px -16px rgba(15, 58, 62, 0.20),
+    0 0 0 1px rgba(204, 251, 241, 0.9);
   -webkit-backdrop-filter: blur(8px) saturate(120%);
   backdrop-filter: blur(8px) saturate(120%);
 }
@@ -1589,67 +1598,67 @@ html:not(.dark) .login-glass-ribbon--right {
 html.dark .login-glass-stage {
   background: linear-gradient(
     180deg,
-    rgba(30, 64, 138, 0.32) 0%,
-    rgba(15, 28, 72, 0.44) 100%
+    rgba(13, 62, 68, 0.42) 0%,
+    rgba(8, 32, 38, 0.56) 100%
   );
-  border: 1px solid rgba(186, 230, 253, 0.34);
+  border: 1px solid rgba(94, 234, 212, 0.34);
   box-shadow:
-    inset 0 1.5px 0 rgba(255, 255, 255, 0.34),
-    inset 0 -1px 0 rgba(56, 189, 248, 0.16),
-    0 28px 64px -18px rgba(2, 6, 23, 0.68),
-    0 0 36px -12px rgba(56, 189, 248, 0.28);
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.28),
+    inset 0 -1px 0 rgba(45, 212, 191, 0.18),
+    0 28px 64px -18px rgba(2, 14, 18, 0.72),
+    0 0 36px -12px rgba(45, 212, 191, 0.28);
 }
 
 /* Overlapping Crest Badge ("Login Portal") */
 .login-glass-crest {
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.88) 0%, rgba(224, 242, 254, 0.78) 100%);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.92) 0%, rgba(204, 251, 241, 0.82) 100%);
   border: 1px solid rgba(255, 255, 255, 0.95);
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 1),
-    0 10px 24px -8px rgba(30, 64, 175, 0.26);
+    0 10px 24px -8px rgba(15, 118, 110, 0.28);
   -webkit-backdrop-filter: blur(14px) saturate(160%);
   backdrop-filter: blur(14px) saturate(160%);
 }
 
 html.dark .login-glass-crest {
-  background: linear-gradient(180deg, rgba(59, 130, 246, 0.42) 0%, rgba(67, 56, 202, 0.48) 100%);
-  border: 1px solid rgba(224, 242, 254, 0.46);
+  background: linear-gradient(180deg, rgba(15, 118, 110, 0.52) 0%, rgba(17, 94, 89, 0.58) 100%);
+  border: 1px solid rgba(153, 246, 228, 0.46);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.42),
-    0 12px 28px -8px rgba(2, 6, 23, 0.6);
+    inset 0 1px 0 rgba(255, 255, 255, 0.38),
+    0 12px 28px -8px rgba(2, 14, 18, 0.6);
 }
 
 /* Top Bar & Floating Glass Controls */
 .login-glass-chip {
-  background: rgba(255, 255, 255, 0.62);
-  border: 1px solid rgba(255, 255, 255, 0.85);
+  background: rgba(255, 255, 255, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.88);
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.92),
-    0 6px 18px -8px rgba(30, 58, 138, 0.22);
+    0 6px 18px -8px rgba(15, 118, 110, 0.22);
   -webkit-backdrop-filter: blur(12px) saturate(150%);
   backdrop-filter: blur(12px) saturate(150%);
   transition: transform 140ms var(--lg-ease), background-color 140ms ease, border-color 140ms ease, box-shadow 140ms ease;
 }
 
 .login-glass-chip:hover:not(:disabled) {
-  background: rgba(255, 255, 255, 0.82);
-  border-color: rgba(56, 189, 248, 0.55);
+  background: rgba(255, 255, 255, 0.90);
+  border-color: rgba(20, 184, 166, 0.55);
 }
 
 html.dark .login-glass-chip {
-  background: rgba(15, 29, 68, 0.46);
-  border: 1px solid rgba(191, 219, 254, 0.28);
+  background: rgba(10, 38, 44, 0.54);
+  border: 1px solid rgba(94, 234, 212, 0.28);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.22),
-    0 8px 20px -8px rgba(2, 6, 23, 0.48);
+    inset 0 1px 0 rgba(255, 255, 255, 0.20),
+    0 8px 20px -8px rgba(2, 14, 18, 0.48);
 }
 
 html.dark .login-glass-chip:hover:not(:disabled) {
-  background: rgba(30, 58, 122, 0.62);
-  border-color: rgba(186, 230, 253, 0.48);
+  background: rgba(15, 62, 68, 0.70);
+  border-color: rgba(153, 246, 228, 0.48);
 }
 
-/* Four Portal Glass Cards with Realistic Specular Reflections */
+/* Portal Glass Cards with Realistic Specular Reflections */
 .login-portal-card {
   position: relative;
   overflow: hidden;
@@ -1657,8 +1666,8 @@ html.dark .login-glass-chip:hover:not(:disabled) {
   border: 1px solid rgba(255, 255, 255, 0.86);
   box-shadow:
     inset 0 1.5px 0 rgba(255, 255, 255, 0.94),
-    inset 0 -1px 0 rgba(15, 23, 42, 0.05),
-    0 16px 34px -16px rgba(15, 23, 42, 0.22);
+    inset 0 -1px 0 rgba(15, 58, 62, 0.05),
+    0 16px 34px -16px rgba(15, 58, 62, 0.22);
   transition: transform 160ms var(--lg-ease), box-shadow 160ms var(--lg-ease), border-color 160ms ease;
 }
 
@@ -1680,7 +1689,7 @@ html.dark .login-glass-chip:hover:not(:disabled) {
   transform: translateY(-3px);
   box-shadow:
     inset 0 1.5px 0 rgba(255, 255, 255, 1),
-    0 22px 44px -16px rgba(30, 58, 138, 0.30);
+    0 22px 44px -16px rgba(15, 118, 110, 0.30);
 }
 
 .login-portal-card:active {
@@ -1688,17 +1697,17 @@ html.dark .login-glass-chip:hover:not(:disabled) {
 }
 
 html.dark .login-portal-card {
-  border: 1px solid rgba(224, 242, 254, 0.34);
+  border: 1px solid rgba(153, 246, 228, 0.34);
   box-shadow:
-    inset 0 1.5px 0 rgba(255, 255, 255, 0.36),
-    inset 0 -1px 0 rgba(2, 6, 23, 0.25),
-    0 18px 38px -16px rgba(2, 6, 23, 0.62);
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.32),
+    inset 0 -1px 0 rgba(2, 14, 18, 0.25),
+    0 18px 38px -16px rgba(2, 14, 18, 0.62);
 }
 
 html.dark .login-portal-card::before {
   background: linear-gradient(
     145deg,
-    rgba(255, 255, 255, 0.24) 0%,
+    rgba(255, 255, 255, 0.22) 0%,
     rgba(255, 255, 255, 0.05) 36%,
     transparent 55%,
     rgba(255, 255, 255, 0.08) 100%
@@ -1706,64 +1715,50 @@ html.dark .login-portal-card::before {
 }
 
 html.dark .login-portal-card:hover {
-  border-color: rgba(224, 242, 254, 0.62);
+  border-color: rgba(153, 246, 228, 0.62);
   box-shadow:
-    inset 0 1.5px 0 rgba(255, 255, 255, 0.52),
-    0 24px 48px -14px rgba(2, 6, 23, 0.72),
-    0 0 28px -8px rgba(125, 211, 252, 0.36);
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.48),
+    0 24px 48px -14px rgba(2, 14, 18, 0.72),
+    0 0 28px -8px rgba(45, 212, 191, 0.38);
 }
 
 /* Accent Tints for Each Portal Card */
 .login-portal-card--admin {
-  background: linear-gradient(165deg, rgba(245, 243, 255, 0.86) 0%, rgba(224, 231, 255, 0.72) 100%);
+  background: linear-gradient(165deg, rgba(240, 253, 250, 0.90) 0%, rgba(204, 251, 241, 0.78) 100%);
 }
 html.dark .login-portal-card--admin {
-  background: linear-gradient(165deg, rgba(129, 140, 248, 0.30) 0%, rgba(79, 70, 229, 0.24) 52%, rgba(55, 48, 163, 0.32) 100%);
+  background: linear-gradient(165deg, rgba(20, 184, 166, 0.30) 0%, rgba(15, 118, 110, 0.26) 52%, rgba(17, 94, 89, 0.34) 100%);
 }
 
 .login-portal-card--staff {
-  background: linear-gradient(165deg, rgba(236, 253, 245, 0.86) 0%, rgba(204, 251, 241, 0.72) 100%);
+  background: linear-gradient(165deg, rgba(255, 251, 235, 0.90) 0%, rgba(254, 243, 199, 0.78) 100%);
 }
 html.dark .login-portal-card--staff {
-  background: linear-gradient(165deg, rgba(45, 212, 191, 0.26) 0%, rgba(13, 148, 136, 0.24) 52%, rgba(6, 95, 70, 0.32) 100%);
-}
-
-.login-portal-card--supervisor {
-  background: linear-gradient(165deg, rgba(255, 251, 235, 0.88) 0%, rgba(254, 243, 199, 0.72) 100%);
-}
-html.dark .login-portal-card--supervisor {
-  background: linear-gradient(165deg, rgba(251, 191, 36, 0.24) 0%, rgba(180, 83, 9, 0.22) 52%, rgba(67, 56, 120, 0.34) 100%);
-}
-
-.login-portal-card--driver {
-  background: linear-gradient(165deg, rgba(239, 246, 255, 0.88) 0%, rgba(219, 234, 254, 0.72) 100%);
-}
-html.dark .login-portal-card--driver {
-  background: linear-gradient(165deg, rgba(56, 189, 248, 0.28) 0%, rgba(37, 99, 235, 0.26) 52%, rgba(30, 58, 138, 0.36) 100%);
+  background: linear-gradient(165deg, rgba(245, 158, 11, 0.26) 0%, rgba(217, 119, 6, 0.24) 52%, rgba(146, 64, 14, 0.32) 100%);
 }
 
 /* Glossy Liquid Glass Form Panel & Inputs (High Contrast & Large Readable Fields) */
 .login-glass-form-panel {
   border-radius: 1.35rem;
   background: #ffffff;
-  border: 1.5px solid #cbd5e1;
-  box-shadow: 0 12px 28px -12px rgba(15, 23, 42, 0.16);
+  border: 1.5px solid #9db7be;
+  box-shadow: 0 12px 28px -12px rgba(15, 58, 62, 0.16);
 }
 
 .login-glass-form-panel label {
   font-size: 0.875rem;
   font-weight: 700;
-  color: #1e293b;
+  color: #132c33;
 }
 
 html.dark .login-glass-form-panel {
-  background: rgba(15, 23, 42, 0.90);
-  border: 1.5px solid rgba(148, 163, 184, 0.32);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 14px 32px -12px rgba(2, 6, 23, 0.6);
+  background: rgba(11, 30, 36, 0.92);
+  border: 1.5px solid rgba(94, 234, 212, 0.32);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 14px 32px -12px rgba(2, 14, 18, 0.6);
 }
 
 html.dark .login-glass-form-panel label {
-  color: #e2e8f0;
+  color: #e2f5f2;
 }
 
 .login-glass-input {
@@ -1774,13 +1769,13 @@ html.dark .login-glass-form-panel label {
   line-height: 1.4;
   border-radius: 0.85rem;
   background: #ffffff;
-  border: 1.5px solid #94a3b8;
-  color: #0f172a;
+  border: 1.5px solid #7d9fa8;
+  color: #0F1F24;
   transition: border-color 140ms ease, box-shadow 140ms ease, background-color 140ms ease;
 }
 
 .login-glass-input::placeholder {
-  color: #64748b;
+  color: #546e76;
   font-weight: 500;
   opacity: 1;
 }
@@ -1788,24 +1783,24 @@ html.dark .login-glass-form-panel label {
 .login-glass-input:focus {
   outline: none;
   background: #ffffff;
-  border-color: #7d1747;
-  box-shadow: 0 0 0 3px rgba(125, 23, 71, 0.18);
+  border-color: #0F766E;
+  box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.20);
 }
 
 html.dark .login-glass-input {
-  background: rgba(15, 23, 42, 0.92);
-  border: 1.5px solid rgba(148, 163, 184, 0.42);
+  background: rgba(11, 30, 36, 0.94);
+  border: 1.5px solid rgba(94, 234, 212, 0.38);
   color: #ffffff;
 }
 
 html.dark .login-glass-input::placeholder {
-  color: #94a3b8;
+  color: #87A7B3;
 }
 
 html.dark .login-glass-input:focus {
-  background: #0f172a;
-  border-color: #38bdf8;
-  box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.24);
+  background: #0b1e24;
+  border-color: #2dd4bf;
+  box-shadow: 0 0 0 3px rgba(45, 212, 191, 0.26);
 }
 
 /* Smooth Login Stage Reveal */
@@ -1855,11 +1850,11 @@ html[data-liquid-glass="off"] .login-glass-chip {
 }
 
 html[data-liquid-glass="off"] .login-glass-stage {
-  background: #f8fafc;
+  background: #f0fdfa;
 }
 
 html.dark[data-liquid-glass="off"] .login-glass-stage {
-  background: #16223d;
+  background: #102a30;
 }
 
 html[data-ui-animations="off"] .login-flow-enter,

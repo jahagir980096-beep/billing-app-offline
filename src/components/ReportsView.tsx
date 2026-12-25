@@ -114,7 +114,6 @@ const REPORT_CATALOG: { group: string; items: { key: ReportKey; label: string; p
       { key: 'expense_summary', label: 'Expense Category Summary' },
       { key: 'cashbook_report', label: 'Cash Book Report' },
       { key: 'daily_cash_closing', label: 'Daily Cash Closing Report' },
-      { key: 'driver_collection', label: 'Driver Collection Report' },
       { key: 'payment_vouchers', label: 'Supplier Payment Vouchers (PV)' },
     ],
   },
@@ -1258,8 +1257,8 @@ export const ReportsView: React.FC<ReportsViewProps> = ({
       case 'daily_cash_closing':
         return {
           title: 'Daily Cash Closing Sheets Report',
-          columns: ['Date', 'Branch', 'Opening', 'Cash Sales', 'Driver Col.', 'Expected', 'Counted', 'Variance', 'Status'],
-          rows: dailyCash.map((r) => [r.date, erpStore.getBranchName(r.branchId), r.openingCash.toFixed(2), r.cashSales.toFixed(2), (r.driverCollections || 0).toFixed(2), r.expectedClosingCash.toFixed(2), (r.actualCountedCash ?? 0).toFixed(2), (r.cashDifference ?? 0).toFixed(2), r.status.toUpperCase()]),
+          columns: ['Date', 'Branch', 'Opening', 'Cash Sales', 'Expected', 'Counted', 'Variance', 'Status'],
+          rows: dailyCash.map((r) => [r.date, erpStore.getBranchName(r.branchId), r.openingCash.toFixed(2), r.cashSales.toFixed(2), r.expectedClosingCash.toFixed(2), (r.actualCountedCash ?? 0).toFixed(2), (r.cashDifference ?? 0).toFixed(2), r.status.toUpperCase()]),
         };
 
       case 'driver_collection':

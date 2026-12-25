@@ -227,7 +227,7 @@ export const StockHistoryView: React.FC<StockHistoryViewProps> = ({ currentUser,
                     {m.itemLabel}
                   </div>
                   <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 mt-0.5 text-[10.5px] text-slate-500 dark:text-slate-400">
-                    <span className="font-mono font-bold text-[#7D1747] dark:text-[#F8B4CB] ltr-keep">{m.ref}</span>
+                    <span className="font-mono font-bold text-[#0F766E] dark:text-[#F8B4CB] ltr-keep">{m.ref}</span>
                     <span>·</span>
                     <span className="font-mono ltr-keep">{m.date}</span>
                   </div>
@@ -247,7 +247,7 @@ export const StockHistoryView: React.FC<StockHistoryViewProps> = ({ currentUser,
 
               <div className="flex flex-wrap items-center justify-between gap-1.5 pt-1 border-t border-slate-100 dark:border-slate-800 text-[10.5px]">
                 <div className="min-w-0 flex flex-wrap items-center gap-1.5 text-slate-600 dark:text-slate-300">
-                  <span className="px-1.5 py-0.5 rounded bg-pink-50 dark:bg-pink-950/40 text-[#7D1747] dark:text-[#F8B4CB] font-bold uppercase text-[9.5px]">
+                  <span className="px-1.5 py-0.5 rounded bg-pink-50 dark:bg-pink-950/40 text-[#0F766E] dark:text-[#F8B4CB] font-bold uppercase text-[9.5px]">
                     {m.type}
                   </span>
                   <span className="font-mono ltr-keep text-slate-500 dark:text-slate-400">{m.imeiOrBarcode}</span>
@@ -259,7 +259,7 @@ export const StockHistoryView: React.FC<StockHistoryViewProps> = ({ currentUser,
                       e.stopPropagation();
                       setDetailsTarget(m.target!);
                     }}
-                    className="shrink-0 px-2.5 py-1 rounded-lg bg-pink-50 dark:bg-pink-950/50 text-[#7D1747] dark:text-[#F8B4CB] border border-pink-200 dark:border-pink-800 text-[10.5px] font-bold inline-flex items-center gap-1"
+                    className="shrink-0 px-2.5 py-1 rounded-lg bg-pink-50 dark:bg-pink-950/50 text-[#0F766E] dark:text-[#F8B4CB] border border-pink-200 dark:border-pink-800 text-[10.5px] font-bold inline-flex items-center gap-1"
                   >
                     <Eye className="w-3 h-3" /> {t('Details')}
                   </button>

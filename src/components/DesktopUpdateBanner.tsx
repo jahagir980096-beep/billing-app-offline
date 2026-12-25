@@ -114,11 +114,11 @@ export const DesktopUpdateBanner: React.FC<DesktopUpdateBannerProps> = ({
   }
 
   return (
-    <div className="no-print bg-gradient-to-r from-[#4A102D] via-[#7D1747] to-[#5E1236] text-white px-4 py-2 text-xs shadow-sm border-b border-[#E9B7C8]/25">
+    <div className="no-print bg-gradient-to-r from-[#134E4A] via-[#0F766E] to-[#5E1236] text-white px-4 py-2 text-xs shadow-sm border-b border-[#99F6E4]/25">
       <div className="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2.5 min-w-0">
           {updater.phase === 'downloading' || updater.phase === 'installing' ? (
-            <Loader2 className="w-4 h-4 animate-spin shrink-0 text-[#F8E9EF]" />
+            <Loader2 className="w-4 h-4 animate-spin shrink-0 text-[#E6F4F1]" />
           ) : updater.phase === 'downloaded' ? (
             <CheckCircle2 className="w-4 h-4 shrink-0 text-emerald-300" />
           ) : (
@@ -129,7 +129,7 @@ export const DesktopUpdateBanner: React.FC<DesktopUpdateBannerProps> = ({
             <div className="flex flex-wrap items-center gap-2 font-bold">
               {updater.phase === 'downloading' && (
                 <span>
-                  {t('Downloading MY ERP SHOP')} v{targetVersion} ({updater.progressPercent.toFixed(0)}%)
+                  {t('Downloading Billing App')} v{targetVersion} ({updater.progressPercent.toFixed(0)}%)
                 </span>
               )}
               {updater.phase === 'downloaded' && (
@@ -138,7 +138,7 @@ export const DesktopUpdateBanner: React.FC<DesktopUpdateBannerProps> = ({
                 </span>
               )}
               {updater.phase === 'installing' && (
-                <span>{t('Installing verified update and restarting MY ERP SHOP...')}</span>
+                <span>{t('Installing verified update and restarting Billing App...')}</span>
               )}
               {updater.phase === 'available' && (
                 <span>
@@ -165,7 +165,7 @@ export const DesktopUpdateBanner: React.FC<DesktopUpdateBannerProps> = ({
             ) : updater.infoMessage ? (
               <p className="text-[11px] text-amber-200 truncate">{updater.infoMessage}</p>
             ) : releaseNotesSnippet ? (
-              <p className="text-[11px] text-[#F8E9EF]/90 truncate">{releaseNotesSnippet}</p>
+              <p className="text-[11px] text-[#E6F4F1]/90 truncate">{releaseNotesSnippet}</p>
             ) : null}
           </div>
         </div>
@@ -206,7 +206,7 @@ export const DesktopUpdateBanner: React.FC<DesktopUpdateBannerProps> = ({
               type="button"
               onClick={() => dismissUpdateBanner(targetVersion)}
               title={t('Dismiss notification')}
-              className="p-1 rounded-lg hover:bg-white/15 text-[#F8E9EF] hover:text-white transition"
+              className="p-1 rounded-lg hover:bg-white/15 text-[#E6F4F1] hover:text-white transition"
             >
               <X className="w-3.5 h-3.5" />
             </button>

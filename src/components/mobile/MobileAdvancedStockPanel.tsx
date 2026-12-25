@@ -501,7 +501,7 @@ export const MobileAdvancedStockPanel: React.FC<MobileAdvancedStockPanelProps> =
         <button
           type="button"
           onClick={() => setIsScannerOpen(true)}
-          className="shrink-0 w-10 h-10 rounded-xl bg-[#7D1747] text-white flex items-center justify-center shadow-sm"
+          className="shrink-0 w-10 h-10 rounded-xl bg-[#0F766E] text-white flex items-center justify-center shadow-sm"
           title={t('Scan Barcode / IMEI')}
         >
           <Camera className="w-4 h-4" />
@@ -617,7 +617,7 @@ export const MobileAdvancedStockPanel: React.FC<MobileAdvancedStockPanelProps> =
               key={u.id}
               type="button"
               onClick={() => setSelectedUnit(u)}
-              className="w-full text-left erp-m-card p-3 space-y-1 hover:ring-1 hover:ring-[#7D1747] transition"
+              className="w-full text-left erp-m-card p-3 space-y-1 hover:ring-1 hover:ring-[#0F766E] transition"
             >
               <div className="flex items-start justify-between gap-2">
                 <div className="min-w-0">
@@ -638,7 +638,7 @@ export const MobileAdvancedStockPanel: React.FC<MobileAdvancedStockPanelProps> =
               </div>
               <div className="flex flex-wrap items-center justify-between gap-2 text-[10.5px] text-slate-600 dark:text-slate-300 tabular-nums">
                 <span>IMEI: <strong>{u.imei1 || '—'}</strong> · BC: <strong>{u.barcode || '—'}</strong></span>
-                <strong className="text-[#7D1747] dark:text-[#E9B7C8]">{currency} {u.sellingPrice.toFixed(2)}</strong>
+                <strong className="text-[#0F766E] dark:text-[#99F6E4]">{currency} {u.sellingPrice.toFixed(2)}</strong>
               </div>
             </button>
           ))}
@@ -651,7 +651,7 @@ export const MobileAdvancedStockPanel: React.FC<MobileAdvancedStockPanelProps> =
               key={v.variantKey}
               type="button"
               onClick={() => setSelectedUnit(v.units[0])}
-              className="w-full text-left erp-m-card p-3 space-y-1.5 hover:ring-1 hover:ring-[#7D1747] transition"
+              className="w-full text-left erp-m-card p-3 space-y-1.5 hover:ring-1 hover:ring-[#0F766E] transition"
             >
               <div className="flex items-start justify-between gap-2">
                 <div className="min-w-0">
@@ -674,7 +674,7 @@ export const MobileAdvancedStockPanel: React.FC<MobileAdvancedStockPanelProps> =
                 </span>
                 <span>
                   {isCostRevealed && <span className="mr-2 text-slate-500">Cost: {currency} {v.purchasePrice.toFixed(2)}</span>}
-                  <strong className="text-[#7D1747] dark:text-[#E9B7C8]">{currency} {v.sellingPrice.toFixed(2)}</strong>
+                  <strong className="text-[#0F766E] dark:text-[#99F6E4]">{currency} {v.sellingPrice.toFixed(2)}</strong>
                 </span>
               </div>
             </button>
@@ -726,7 +726,7 @@ export const MobileAdvancedStockPanel: React.FC<MobileAdvancedStockPanelProps> =
                 <div><span className="text-slate-500">Purchase Date:</span> <strong>{selectedUnit.purchaseDate || '—'}</strong></div>
                 <div><span className="text-slate-500">Branch:</span> <strong>{selectedUnit.branchName}</strong></div>
                 <div><span className="text-slate-500">Purchase Price:</span> <strong>{isCostRevealed ? `${currency} ${selectedUnit.purchasePrice.toFixed(2)}` : MASKED_COST_TEXT}</strong></div>
-                <div><span className="text-slate-500">Selling Price:</span> <strong className="text-[#7D1747] dark:text-[#E9B7C8]">{currency} {selectedUnit.sellingPrice.toFixed(2)}</strong></div>
+                <div><span className="text-slate-500">Selling Price:</span> <strong className="text-[#0F766E] dark:text-[#99F6E4]">{currency} {selectedUnit.sellingPrice.toFixed(2)}</strong></div>
               </div>
 
               {selectedUnit.barcode && (
@@ -746,7 +746,7 @@ export const MobileAdvancedStockPanel: React.FC<MobileAdvancedStockPanelProps> =
                         dir: 'ltr',
                       });
                     }}
-                    className="px-3 py-2 rounded-xl bg-[#7D1747] text-white text-xs font-black flex items-center gap-1.5"
+                    className="px-3 py-2 rounded-xl bg-[#0F766E] text-white text-xs font-black flex items-center gap-1.5"
                   >
                     <Barcode className="w-4 h-4" /> {t('Print Barcode')}
                   </button>

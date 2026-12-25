@@ -1228,7 +1228,7 @@ export const BarcodeSizeControlsBar: React.FC<BarcodeSizeControlsBarProps> = ({
 
       {/* Real Zebra GC420t Print Clarity & Calibration Controls (affects BOTH live preview & real printer output) */}
       <details className="rounded-xl border border-pink-100 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-900/60 p-2.5">
-        <summary className="cursor-pointer text-[11px] font-bold text-[#7D1747] dark:text-[#F8B4CB] flex items-center gap-1.5 select-none">
+        <summary className="cursor-pointer text-[11px] font-bold text-[#0F766E] dark:text-[#F8B4CB] flex items-center gap-1.5 select-none">
           <Sliders className="w-3.5 h-3.5" />
           {t('Print Clarity & Calibration (English / Arabic Fonts, Darkness, Density, Margins, Scale)')}
         </summary>
@@ -1551,7 +1551,7 @@ export const ZebraMediaSettingsPanel: React.FC<ZebraMediaSettingsPanelProps> = (
                 transport: hwRes.transport === 'windows_raw_usb' ? 'Windows EXE Raw USB' : hwRes.transport,
                 summary,
               })
-            : t('Saved setting ({summary}), but Web Browser cannot switch Zebra USB hardware directly. Open MY ERP SHOP Windows EXE app for 1-click Direct Thermal / Thermal Transfer switching (or download .ZPL).', {
+            : t('Saved setting ({summary}), but Web Browser cannot switch Zebra USB hardware directly. Open Billing App Windows EXE app for 1-click Direct Thermal / Thermal Transfer switching (or download .ZPL).', {
                 summary,
               }),
         });
@@ -1714,7 +1714,7 @@ export const ZebraMediaSettingsPanel: React.FC<ZebraMediaSettingsPanelProps> = (
         <div className="px-2.5 py-1.5 rounded-lg bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800/60 text-[10.5px] font-semibold text-amber-900 dark:text-amber-200 flex items-start gap-1.5">
           <AlertTriangle className="w-3.5 h-3.5 shrink-0 mt-0.5 text-amber-600 dark:text-amber-400" />
           <span>
-            {t('Web Browser Note: Chrome/Edge cannot directly switch Zebra USB hardware between Direct Thermal & Thermal Transfer. Use the MY ERP SHOP Windows EXE app for real 1-click USB hardware switching (or use Download .ZPL).')}
+            {t('Web Browser Note: Chrome/Edge cannot directly switch Zebra USB hardware between Direct Thermal & Thermal Transfer. Use the Billing App Windows EXE app for real 1-click USB hardware switching (or use Download .ZPL).')}
           </span>
         </div>
       )}

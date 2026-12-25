@@ -1759,7 +1759,7 @@ export const RechargeManagementView: React.FC<RechargeManagementViewProps> = ({
       {/* ==================================================================== */}
       <header className="shrink-0 z-30 shadow-md">
         {/* Top Executive Brand Bar */}
-        <div className="bg-gradient-to-r from-[#4A102D] via-[#6E1740] to-[#1E293B] text-white px-4 py-2.5 flex flex-wrap items-center justify-between gap-3 border-b border-white/15">
+        <div className="bg-gradient-to-r from-[#134E4A] via-[#6E1740] to-[#1E293B] text-white px-4 py-2.5 flex flex-wrap items-center justify-between gap-3 border-b border-white/15">
           <div className="flex items-center gap-3 min-w-0">
             {onBack && (
               <button

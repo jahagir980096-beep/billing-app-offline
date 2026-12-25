@@ -188,7 +188,7 @@ export const BranchSelectorBoxes: React.FC<BranchSelectorBoxesProps> = ({
           title="Previous branches"
           className={`shrink-0 w-6 sm:w-7 rounded-xl border flex items-center justify-center transition-colors shadow-sm ${
             canScrollLeft
-              ? 'bg-[#FCE7EF] hover:bg-[#8E335C] text-[#7D1747] hover:text-white border-[#DFACC0] cursor-pointer dark:bg-rose-950/60 dark:text-rose-200 dark:border-rose-700'
+              ? 'bg-[#FCE7EF] hover:bg-[#8E335C] text-[#0F766E] hover:text-white border-[#DFACC0] cursor-pointer dark:bg-rose-950/60 dark:text-rose-200 dark:border-rose-700'
               : hasOverflow
               ? 'bg-slate-50 text-slate-300 border-slate-200 cursor-not-allowed dark:bg-slate-900 dark:text-slate-600 dark:border-slate-800'
               : 'bg-slate-50/70 text-slate-300 border-slate-200/80 cursor-default dark:bg-slate-900/60 dark:text-slate-600 dark:border-slate-800'
@@ -297,7 +297,7 @@ export const BranchSelectorBoxes: React.FC<BranchSelectorBoxesProps> = ({
           title="More branches"
           className={`shrink-0 w-6 sm:w-7 rounded-xl border flex items-center justify-center transition-colors shadow-sm ${
             canScrollRight
-              ? 'bg-[#FCE7EF] hover:bg-[#8E335C] text-[#7D1747] hover:text-white border-[#DFACC0] cursor-pointer dark:bg-rose-950/60 dark:text-rose-200 dark:border-rose-700'
+              ? 'bg-[#FCE7EF] hover:bg-[#8E335C] text-[#0F766E] hover:text-white border-[#DFACC0] cursor-pointer dark:bg-rose-950/60 dark:text-rose-200 dark:border-rose-700'
               : hasOverflow
               ? 'bg-slate-50 text-slate-300 border-slate-200 cursor-not-allowed dark:bg-slate-900 dark:text-slate-600 dark:border-slate-800'
               : 'bg-slate-50/70 text-slate-300 border-slate-200/80 cursor-default dark:bg-slate-900/60 dark:text-slate-600 dark:border-slate-800'

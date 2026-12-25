@@ -1253,7 +1253,7 @@ export const DriverPortalView: React.FC<DriverPortalViewProps> = ({
   return (
     <div dir={isRtl ? 'rtl' : 'ltr'} className="h-full flex flex-col overflow-hidden bg-gradient-to-br from-[#FFFBFD] via-[#FDF5F8] to-[#F8EEF3] dark:bg-none dark:bg-slate-950 text-slate-900 dark:text-slate-100">
       {/* Top Pink-White Header Bar — cleanly aligned single-row on both mobile and desktop */}
-      <header className="shrink-0 z-40 h-14 bg-gradient-to-r from-white via-[#FFF7FA] to-[#FDF0F5] dark:from-slate-900 dark:via-slate-900 dark:to-slate-950 text-slate-900 dark:text-slate-100 border-b border-[#E9B7C8]/80 dark:border-slate-800 shadow-2xs flex items-center justify-between gap-1.5 sm:gap-3 px-2.5 sm:px-4">
+      <header className="shrink-0 z-40 h-14 bg-gradient-to-r from-white via-[#FFF7FA] to-[#FDF0F5] dark:from-slate-900 dark:via-slate-900 dark:to-slate-950 text-slate-900 dark:text-slate-100 border-b border-[#99F6E4]/80 dark:border-slate-800 shadow-2xs flex items-center justify-between gap-1.5 sm:gap-3 px-2.5 sm:px-4">
         <div className="flex items-center gap-1.5 sm:gap-2 min-w-0">
           <button
             type="button"
@@ -1264,7 +1264,7 @@ export const DriverPortalView: React.FC<DriverPortalViewProps> = ({
             {mobileMenuOpen ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
           </button>
           <div className="flex items-center gap-2 min-w-0">
-            <div className="w-8 h-8 sm:w-9 sm:h-9 shrink-0 rounded-xl bg-[#FCE7EF] dark:bg-rose-950/60 text-[#7D1747] dark:text-rose-200 border border-[#E2AFC3] dark:border-rose-800/70 flex items-center justify-center shadow-2xs">
+            <div className="w-8 h-8 sm:w-9 sm:h-9 shrink-0 rounded-xl bg-[#FCE7EF] dark:bg-rose-950/60 text-[#0F766E] dark:text-rose-200 border border-[#E2AFC3] dark:border-rose-800/70 flex items-center justify-center shadow-2xs">
               <Truck className="w-4 h-4 sm:w-5 sm:h-5" />
             </div>
             <div className="leading-tight min-w-0">
@@ -1272,7 +1272,7 @@ export const DriverPortalView: React.FC<DriverPortalViewProps> = ({
                 <span className="sm:hidden">{t('DRIVER PORTAL')}</span>
                 <span className="hidden sm:inline">MY ERP SHOP</span>
               </div>
-              <div className="text-[9.5px] sm:text-[10px] font-semibold text-[#7D1747] dark:text-rose-300 truncate">
+              <div className="text-[9.5px] sm:text-[10px] font-semibold text-[#0F766E] dark:text-rose-300 truncate">
                 <span className="sm:hidden">MY ERP SHOP</span>
                 <span className="hidden sm:inline">{pt('erp_management_system')}</span>
               </div>
@@ -1317,7 +1317,7 @@ export const DriverPortalView: React.FC<DriverPortalViewProps> = ({
               className={`inline-flex shrink-0 ml-1 items-center gap-1 px-2.5 py-1 rounded-lg border text-[11px] font-bold ${
                 newEntryMode
                   ? ERP_BACK_LOCKED_LIGHT_CLASS
-                  : 'bg-[#FCE7EF] hover:bg-[#F9D8E5] text-[#7D1747] border-[#E2AFC3] dark:bg-slate-800 dark:hover:bg-slate-700 dark:text-rose-200 dark:border-slate-700'
+                  : 'bg-[#FCE7EF] hover:bg-[#F9D8E5] text-[#0F766E] border-[#E2AFC3] dark:bg-slate-800 dark:hover:bg-slate-700 dark:text-rose-200 dark:border-slate-700'
               }`}
             >
               {newEntryMode ? <Lock className="w-3.5 h-3.5" /> : <ArrowLeft className="w-3.5 h-3.5" />} {pt('main_erp')}
@@ -1326,7 +1326,7 @@ export const DriverPortalView: React.FC<DriverPortalViewProps> = ({
         </div>
 
         {/* Center Portal Banner — soft Pink-White pill */}
-        <div className="hidden lg:flex px-4 py-1.5 rounded-xl bg-[#FDF2F6] dark:bg-slate-800/90 text-[#7D1747] dark:text-rose-200 border border-[#E6B8C8] dark:border-rose-800/60 shadow-2xs items-center gap-2 shrink-0">
+        <div className="hidden lg:flex px-4 py-1.5 rounded-xl bg-[#FDF2F6] dark:bg-slate-800/90 text-[#0F766E] dark:text-rose-200 border border-[#E6B8C8] dark:border-rose-800/60 shadow-2xs items-center gap-2 shrink-0">
           <Truck className="w-4 h-4 text-[#8E335C] dark:text-rose-300" />
           <h1 className="text-xs xl:text-sm font-extrabold tracking-wide uppercase whitespace-nowrap">
             {pt('drv_portal_title')}
@@ -1348,7 +1348,7 @@ export const DriverPortalView: React.FC<DriverPortalViewProps> = ({
               newEntryMode
                 ? ERP_BACK_LOCKED_LIGHT_CLASS
                 : activeNav === 'dashboard'
-                ? 'bg-[#FCE7EF] text-[#7D1747] border-[#DFACC0] shadow-2xs dark:bg-rose-950/60 dark:text-rose-200 dark:border-rose-700'
+                ? 'bg-[#FCE7EF] text-[#0F766E] border-[#DFACC0] shadow-2xs dark:bg-rose-950/60 dark:text-rose-200 dark:border-rose-700'
                 : 'bg-white/90 text-[#5E1D3C] border-[#E6B8C8] hover:bg-[#FDF0F5] dark:bg-slate-800 dark:text-slate-200 dark:border-slate-700 dark:hover:bg-slate-700'
             }`}
             title={newEntryMode ? ERP_ENTRY_LOCK_NOTICE : pt('drv_mod_dashboard')}
@@ -1372,7 +1372,7 @@ export const DriverPortalView: React.FC<DriverPortalViewProps> = ({
             aria-label={pt('notifications')}
             className={`relative w-8 h-8 rounded-lg border flex items-center justify-center touch-manipulation transition-colors ${
               notifPanelOpen
-                ? 'bg-[#FCE7EF] text-[#7D1747] border-[#DFACC0] ring-2 ring-[#E9B7C8] dark:bg-rose-950/60 dark:text-rose-200 dark:border-rose-700'
+                ? 'bg-[#FCE7EF] text-[#0F766E] border-[#DFACC0] ring-2 ring-[#99F6E4] dark:bg-rose-950/60 dark:text-rose-200 dark:border-rose-700'
                 : 'bg-white/90 hover:bg-[#FDF0F5] text-[#5E1D3C] border-[#E6B8C8]/90 dark:bg-slate-800 dark:hover:bg-slate-700 dark:text-slate-200 dark:border-slate-700'
             }`}
             title={pt('notifications')}
@@ -1409,7 +1409,7 @@ export const DriverPortalView: React.FC<DriverPortalViewProps> = ({
           <div className="flex items-center gap-1.5 sm:gap-2 pl-1 sm:pl-2 border-l border-[#E6B8C8]/80 dark:border-slate-700">
             <div className="hidden md:block text-right leading-tight">
               <div className="text-xs font-bold text-slate-900 dark:text-white">{currentUser.name}</div>
-              <div className="text-[10px] text-[#7D1747] dark:text-rose-300">{currentUser.employeeCode || 'DRIVER'} • {branchScope.mode.toUpperCase()}</div>
+              <div className="text-[10px] text-[#0F766E] dark:text-rose-300">{currentUser.employeeCode || 'DRIVER'} • {branchScope.mode.toUpperCase()}</div>
             </div>
             <button
               type="button"
@@ -1439,19 +1439,19 @@ export const DriverPortalView: React.FC<DriverPortalViewProps> = ({
 
         {/* GPU-Composited Zero-Lag Pink-White Sidebar Navigation (16 Modules) */}
         <aside
-          className={`fixed top-14 bottom-0 ${isRtl ? 'right-0' : 'left-0'} z-50 flex w-60 shrink-0 flex-col bg-gradient-to-b from-white via-[#FFF8FA] to-[#FDF1F5] dark:from-slate-900 dark:via-slate-900 dark:to-slate-950 text-slate-800 dark:text-slate-100 border-r border-[#E9B7C8]/80 dark:border-slate-800 overflow-y-auto overscroll-contain touch-pan-y shadow-2xl lg:shadow-none transform-gpu will-change-transform transition-transform duration-150 ease-out lg:static lg:h-full lg:translate-x-0 ${
+          className={`fixed top-14 bottom-0 ${isRtl ? 'right-0' : 'left-0'} z-50 flex w-60 shrink-0 flex-col bg-gradient-to-b from-white via-[#FFF8FA] to-[#FDF1F5] dark:from-slate-900 dark:via-slate-900 dark:to-slate-950 text-slate-800 dark:text-slate-100 border-r border-[#99F6E4]/80 dark:border-slate-800 overflow-y-auto overscroll-contain touch-pan-y shadow-2xl lg:shadow-none transform-gpu will-change-transform transition-transform duration-150 ease-out lg:static lg:h-full lg:translate-x-0 ${
             mobileMenuOpen ? 'translate-x-0 pointer-events-auto' : isRtl ? 'translate-x-full pointer-events-none lg:pointer-events-auto' : '-translate-x-full pointer-events-none lg:pointer-events-auto'
           }`}
         >
-          <div className="lg:hidden px-3 py-2.5 border-b border-[#E9B7C8]/70 dark:border-slate-800 bg-[#FFF5F9] dark:bg-slate-900/80 flex items-center justify-between gap-2">
+          <div className="lg:hidden px-3 py-2.5 border-b border-[#99F6E4]/70 dark:border-slate-800 bg-[#FFF5F9] dark:bg-slate-900/80 flex items-center justify-between gap-2">
             <div className="min-w-0">
               <div className="text-[11px] font-black uppercase tracking-wide text-slate-900 dark:text-white truncate">{pt('drv_portal_title')}</div>
-              <div className="text-[10px] text-[#7D1747] dark:text-rose-300 truncate">{currentUser.name} • {branchScope.mode}</div>
+              <div className="text-[10px] text-[#0F766E] dark:text-rose-300 truncate">{currentUser.name} • {branchScope.mode}</div>
             </div>
             <button
               type="button"
               onClick={() => setMobileMenuOpen(false)}
-              className="shrink-0 w-7 h-7 rounded-lg bg-[#FCE7EF] hover:bg-[#F9D8E5] text-[#7D1747] border border-[#E2AFC3] dark:bg-slate-800 dark:hover:bg-slate-700 dark:text-rose-200 dark:border-slate-700 flex items-center justify-center touch-manipulation"
+              className="shrink-0 w-7 h-7 rounded-lg bg-[#FCE7EF] hover:bg-[#F9D8E5] text-[#0F766E] border border-[#E2AFC3] dark:bg-slate-800 dark:hover:bg-slate-700 dark:text-rose-200 dark:border-slate-700 flex items-center justify-center touch-manipulation"
               aria-label="Close Menu"
             >
               <X className="w-3.5 h-3.5" />
@@ -1472,8 +1472,8 @@ export const DriverPortalView: React.FC<DriverPortalViewProps> = ({
                     }}
                     className={`w-full flex items-center justify-between gap-2 px-3 py-2 rounded-xl text-xs font-semibold border transition-colors touch-manipulation ${
                       active
-                        ? 'bg-[#FCE7EF] dark:bg-rose-950/60 text-[#7D1747] dark:text-rose-100 border-[#E2AFC3] dark:border-rose-700/70 font-extrabold shadow-2xs'
-                        : 'text-slate-700 dark:text-slate-300 border-transparent hover:bg-[#FDF1F5] dark:hover:bg-slate-800/80 hover:text-[#7D1747] dark:hover:text-white'
+                        ? 'bg-[#FCE7EF] dark:bg-rose-950/60 text-[#0F766E] dark:text-rose-100 border-[#E2AFC3] dark:border-rose-700/70 font-extrabold shadow-2xs'
+                        : 'text-slate-700 dark:text-slate-300 border-transparent hover:bg-[#FDF1F5] dark:hover:bg-slate-800/80 hover:text-[#0F766E] dark:hover:text-white'
                     }`}
                   >
                     <span className="flex items-center gap-2.5 truncate">
@@ -1490,14 +1490,14 @@ export const DriverPortalView: React.FC<DriverPortalViewProps> = ({
               })}
           </div>
 
-          <div className="p-3 border-t border-[#E9B7C8]/70 dark:border-slate-800 bg-white/75 dark:bg-slate-950/40 text-[11px] text-slate-600 dark:text-slate-300 space-y-1.5">
+          <div className="p-3 border-t border-[#99F6E4]/70 dark:border-slate-800 bg-white/75 dark:bg-slate-950/40 text-[11px] text-slate-600 dark:text-slate-300 space-y-1.5">
             <div className="flex items-center justify-between">
               <span>{t('Branch Access:')}</span>
-              <span className="font-bold uppercase text-[#7D1747] dark:text-white">{branchScope.mode}</span>
+              <span className="font-bold uppercase text-[#0F766E] dark:text-white">{branchScope.mode}</span>
             </div>
             <div className="flex items-center justify-between">
               <span>{t('Authorized Branches:')}</span>
-              <span className="font-bold text-[#7D1747] dark:text-white tabular-nums">{authorizedBranches.length}</span>
+              <span className="font-bold text-[#0F766E] dark:text-white tabular-nums">{authorizedBranches.length}</span>
             </div>
             <button
               type="button"
@@ -1546,7 +1546,7 @@ export const DriverPortalView: React.FC<DriverPortalViewProps> = ({
                       onClick={() => setBranchFilterMode('ALL')}
                       className={`px-2.5 py-1 rounded-md border transition-colors ${
                         branchFilterMode === 'ALL'
-                          ? 'bg-[#FCE7EF] text-[#7D1747] border-[#DFACC0] shadow-2xs dark:bg-rose-950/60 dark:text-rose-100 dark:border-rose-700'
+                          ? 'bg-[#FCE7EF] text-[#0F766E] border-[#DFACC0] shadow-2xs dark:bg-rose-950/60 dark:text-rose-100 dark:border-rose-700'
                           : 'border-transparent text-slate-600 dark:text-slate-300'
                       }`}
                     >
@@ -1563,7 +1563,7 @@ export const DriverPortalView: React.FC<DriverPortalViewProps> = ({
                     }}
                     className={`px-2.5 py-1 rounded-md border transition-colors ${
                       branchFilterMode === 'SINGLE'
-                        ? 'bg-[#FCE7EF] text-[#7D1747] border-[#DFACC0] shadow-2xs dark:bg-rose-950/60 dark:text-rose-100 dark:border-rose-700'
+                        ? 'bg-[#FCE7EF] text-[#0F766E] border-[#DFACC0] shadow-2xs dark:bg-rose-950/60 dark:text-rose-100 dark:border-rose-700'
                         : 'border-transparent text-slate-600 dark:text-slate-300'
                     }`}
                   >
@@ -1580,7 +1580,7 @@ export const DriverPortalView: React.FC<DriverPortalViewProps> = ({
                       }}
                       className={`px-2.5 py-1 rounded-md border inline-flex items-center gap-1 transition-colors ${
                         branchFilterMode === 'MULTIPLE'
-                          ? 'bg-[#FCE7EF] text-[#7D1747] border-[#DFACC0] shadow-2xs dark:bg-rose-950/60 dark:text-rose-100 dark:border-rose-700'
+                          ? 'bg-[#FCE7EF] text-[#0F766E] border-[#DFACC0] shadow-2xs dark:bg-rose-950/60 dark:text-rose-100 dark:border-rose-700'
                           : 'border-transparent text-slate-600 dark:text-slate-300'
                       }`}
                     >
@@ -1680,7 +1680,7 @@ export const DriverPortalView: React.FC<DriverPortalViewProps> = ({
                 {/* 4 Pastel KPI Cards */}
                 <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
                   <div className="rounded-2xl p-3.5 bg-gradient-to-br from-[#FFF9FB] to-[#FCEFF4] dark:from-rose-950/40 dark:to-rose-950/30 border border-[#E6B8C8] dark:border-rose-800/60">
-                    <div className="flex items-center gap-2 text-[#7D1747] dark:text-rose-300 text-xs font-bold">
+                    <div className="flex items-center gap-2 text-[#0F766E] dark:text-rose-300 text-xs font-bold">
                       <Building2 className="w-4 h-4" /> {t('Pending Collection')}
                     </div>
                     <div className="mt-2 text-lg sm:text-xl font-black text-[#5E1D3C] dark:text-rose-200 tabular-nums">
@@ -1745,7 +1745,7 @@ export const DriverPortalView: React.FC<DriverPortalViewProps> = ({
                         onClick={() => setDashboardTab(tab.id)}
                         className={`px-3 py-1.5 rounded-xl border text-xs font-bold transition-all ${
                           dashboardTab === tab.id
-                            ? 'bg-[#FCE7EF] text-[#7D1747] border-[#DFACC0] shadow-2xs dark:bg-rose-950/60 dark:text-rose-100 dark:border-rose-700'
+                            ? 'bg-[#FCE7EF] text-[#0F766E] border-[#DFACC0] shadow-2xs dark:bg-rose-950/60 dark:text-rose-100 dark:border-rose-700'
                             : 'border-transparent text-slate-600 dark:text-slate-300 hover:bg-slate-200/70 dark:hover:bg-slate-700'
                         }`}
                       >
@@ -1878,7 +1878,7 @@ export const DriverPortalView: React.FC<DriverPortalViewProps> = ({
                 {/* Bottom Row: My Cash Summary (Today) + Today's Collection Flow Chart */}
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 shadow-sm space-y-2.5">
-                    <h3 className="text-sm font-extrabold text-[#7D1747] dark:text-rose-300 flex items-center gap-2">
+                    <h3 className="text-sm font-extrabold text-[#0F766E] dark:text-rose-300 flex items-center gap-2">
                       <Wallet className="w-4 h-4" /> {t('My Cash Summary')} ({selectedDate})
                     </h3>
                     <div className="space-y-2 text-xs">
@@ -1895,14 +1895,14 @@ export const DriverPortalView: React.FC<DriverPortalViewProps> = ({
                         <span className="font-black text-blue-700 dark:text-blue-400 tabular-nums">QAR {metrics.handoverCompletedAmount.toFixed(2)}</span>
                       </div>
                       <div className="flex justify-between items-center px-3 py-2 rounded-xl bg-[#FDF2F6] dark:bg-rose-950/40 border border-[#E6B8C8] dark:border-rose-800">
-                        <span className="font-extrabold text-[#7D1747] dark:text-rose-200">{t('Cash in Hand')}</span>
+                        <span className="font-extrabold text-[#0F766E] dark:text-rose-200">{t('Cash in Hand')}</span>
                         <span className="text-sm font-black text-[#5E1D3C] dark:text-rose-100 tabular-nums">QAR {metrics.cashInHandAmount.toFixed(2)}</span>
                       </div>
                     </div>
                   </div>
 
                   <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 shadow-sm flex flex-col justify-between">
-                    <h3 className="text-sm font-extrabold text-[#7D1747] dark:text-rose-300 flex items-center gap-2 mb-3">
+                    <h3 className="text-sm font-extrabold text-[#0F766E] dark:text-rose-300 flex items-center gap-2 mb-3">
                       <BarChart3 className="w-4 h-4" /> {t("Today's Collection Flow")}
                     </h3>
                     <div className="grid grid-cols-4 gap-3 items-end h-36 pt-4">
@@ -1934,7 +1934,7 @@ export const DriverPortalView: React.FC<DriverPortalViewProps> = ({
               <div className="xl:col-span-4 space-y-4">
                 {/* 3-Step Workflow Stepper */}
                 <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
-                  <div className="bg-gradient-to-r from-[#FDF1F5] to-[#F8E2EB] dark:from-slate-800 dark:to-slate-900 text-[#7D1747] dark:text-rose-200 border-b border-[#E6B8C8] dark:border-slate-700 px-4 py-2.5 flex items-center justify-between">
+                  <div className="bg-gradient-to-r from-[#FDF1F5] to-[#F8E2EB] dark:from-slate-800 dark:to-slate-900 text-[#0F766E] dark:text-rose-200 border-b border-[#E6B8C8] dark:border-slate-700 px-4 py-2.5 flex items-center justify-between">
                     <span className="text-sm font-extrabold flex items-center gap-2">
                       <HandCoins className="w-4 h-4" /> {t('Cash Collection Workflow')}
                     </span>
@@ -1973,7 +1973,7 @@ export const DriverPortalView: React.FC<DriverPortalViewProps> = ({
 
                 {/* Current Collection Details Card */}
                 <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
-                  <div className="bg-gradient-to-r from-[#FDF1F5] to-[#F8E2EB] dark:from-slate-800 dark:to-slate-900 text-[#7D1747] dark:text-rose-200 border-b border-[#E6B8C8] dark:border-slate-700 px-4 py-2.5 text-sm font-extrabold">
+                  <div className="bg-gradient-to-r from-[#FDF1F5] to-[#F8E2EB] dark:from-slate-800 dark:to-slate-900 text-[#0F766E] dark:text-rose-200 border-b border-[#E6B8C8] dark:border-slate-700 px-4 py-2.5 text-sm font-extrabold">
                     {t('Current Collection Details')}
                   </div>
                   {!activeCollection ? (
@@ -2133,7 +2133,7 @@ export const DriverPortalView: React.FC<DriverPortalViewProps> = ({
                       {roundMoney(activeCollection.driverReceivedAmount - activeCollection.supervisorReceivedAmount) > 0.009 &&
                         (activeCollection.status === 'driver_received' || activeCollection.status === 'partial_collected') && (
                           <div className="pt-3 border-t border-slate-200 dark:border-slate-800 space-y-2.5">
-                            <div className="rounded-lg bg-[#FDF2F6] dark:bg-rose-950/30 border border-[#E6B8C8] dark:border-rose-800 px-3 py-2 font-bold text-[#7D1747] dark:text-rose-200">
+                            <div className="rounded-lg bg-[#FDF2F6] dark:bg-rose-950/30 border border-[#E6B8C8] dark:border-rose-800 px-3 py-2 font-bold text-[#0F766E] dark:text-rose-200">
                               {t('Next: Handover to Supervisor')} (QAR {roundMoney(activeCollection.driverReceivedAmount - activeCollection.supervisorReceivedAmount).toFixed(2)})
                             </div>
                             <select
@@ -2211,7 +2211,7 @@ export const DriverPortalView: React.FC<DriverPortalViewProps> = ({
                     {activeNav === 'all_branches' ? t('All Authorized Branches') : t('My Assigned Branches')}
                   </h2>
                   <p className="text-xs text-slate-500">
-                    {t('Branch Access Mode:')} <strong className="uppercase text-[#7D1747] dark:text-rose-300">{branchScope.mode}</strong>
+                    {t('Branch Access Mode:')} <strong className="uppercase text-[#0F766E] dark:text-rose-300">{branchScope.mode}</strong>
                   </p>
                 </div>
               </div>
@@ -2432,7 +2432,7 @@ export const DriverPortalView: React.FC<DriverPortalViewProps> = ({
                   {/* Handover to Supervisor controls bar */}
                   {activeNav === 'handover_to_supervisor' && (
                     <div className="px-4 py-3 bg-[#FDF2F6] dark:bg-rose-950/25 border-b border-[#E6B8C8] dark:border-rose-800 flex flex-wrap items-center gap-2 text-xs">
-                      <div className="font-bold text-[#7D1747] dark:text-rose-200">
+                      <div className="font-bold text-[#0F766E] dark:text-rose-200">
                         {t('Select Supervisor')}:
                       </div>
                       <select
@@ -2769,7 +2769,7 @@ export const DriverPortalView: React.FC<DriverPortalViewProps> = ({
                   <div className="bg-white dark:bg-slate-900 rounded-2xl border-2 border-[#C06C92] dark:border-rose-700 shadow-sm overflow-hidden">
                     <div className="px-4 py-3 bg-[#FDF2F6] dark:bg-rose-950/30 border-b border-[#E6B8C8] dark:border-rose-800 flex flex-wrap items-center justify-between gap-2">
                       <div>
-                        <h3 className="text-sm font-extrabold text-[#7D1747] dark:text-rose-200">
+                        <h3 className="text-sm font-extrabold text-[#0F766E] dark:text-rose-200">
                           {activeBranchRow.branch.shopName || activeBranchRow.branch.name} — {t('Cash Pickup & Voucher Ledger')} ({activeBranchRow.list.length})
                         </h3>
                         <p className="text-[11px] text-slate-600 dark:text-slate-300">
@@ -3326,7 +3326,7 @@ export const DriverPortalView: React.FC<DriverPortalViewProps> = ({
                     <div className="flex justify-between"><span>{t('Name:')}</span><strong>{currentUser.name}</strong></div>
                     <div className="flex justify-between"><span>{t('Employee Code:')}</span><strong>{currentUser.employeeCode || '—'}</strong></div>
                     <div className="flex justify-between"><span>{t('Role:')}</span><strong className="uppercase">{currentUser.role}</strong></div>
-                    <div className="flex justify-between"><span>{t('Branch Access Mode:')}</span><strong className="uppercase text-[#7D1747] dark:text-rose-300">{branchScope.mode}</strong></div>
+                    <div className="flex justify-between"><span>{t('Branch Access Mode:')}</span><strong className="uppercase text-[#0F766E] dark:text-rose-300">{branchScope.mode}</strong></div>
                     <div className="flex justify-between"><span>{t('Authorized Branches:')}</span><strong>{authorizedBranches.map((b) => b.name).join(', ') || '—'}</strong></div>
                     <div className="flex justify-between"><span>{t('Collect Cash Permission:')}</span><strong>{canCollectCash ? t('Allowed') : t('Restricted')}</strong></div>
                     <div className="flex justify-between"><span>{t('Handover Permission:')}</span><strong>{canSubmitHandover ? t('Allowed') : t('Restricted')}</strong></div>
@@ -3354,7 +3354,7 @@ export const DriverPortalView: React.FC<DriverPortalViewProps> = ({
                           onClick={() => handleSelectLanguage(item.id)}
                           className={`px-3 py-2 rounded-lg text-xs font-extrabold border transition-colors ${
                             activeLang === item.id
-                              ? 'bg-[#FCE7EF] text-[#7D1747] border-[#DFACC0] shadow-2xs dark:bg-rose-950/60 dark:text-rose-100 dark:border-rose-700'
+                              ? 'bg-[#FCE7EF] text-[#0F766E] border-[#DFACC0] shadow-2xs dark:bg-rose-950/60 dark:text-rose-100 dark:border-rose-700'
                               : 'bg-slate-50 dark:bg-slate-800 text-slate-800 dark:text-slate-200 border-slate-200 dark:border-slate-700 hover:border-[#DFACC0]'
                           }`}
                         >
@@ -3439,7 +3439,7 @@ export const DriverPortalView: React.FC<DriverPortalViewProps> = ({
             aria-label={t('Real-Time Notifications')}
             className="fixed top-14 right-2 sm:right-4 z-[55] w-[calc(100vw-1rem)] max-w-md max-h-[78vh] flex flex-col rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 shadow-2xl overflow-hidden"
           >
-            <div className="px-3.5 py-2.5 bg-gradient-to-r from-[#FDF1F5] to-[#F8E2EB] dark:from-slate-800 dark:to-slate-900 text-[#7D1747] dark:text-rose-200 border-b border-[#E6B8C8] dark:border-slate-700 flex items-center justify-between gap-2 shrink-0">
+            <div className="px-3.5 py-2.5 bg-gradient-to-r from-[#FDF1F5] to-[#F8E2EB] dark:from-slate-800 dark:to-slate-900 text-[#0F766E] dark:text-rose-200 border-b border-[#E6B8C8] dark:border-slate-700 flex items-center justify-between gap-2 shrink-0">
               <div className="flex items-center gap-2 min-w-0">
                 <Bell className="w-4 h-4 text-[#8E335C] dark:text-rose-300 shrink-0" />
                 <span className="text-xs font-extrabold truncate">
@@ -3456,7 +3456,7 @@ export const DriverPortalView: React.FC<DriverPortalViewProps> = ({
                   <button
                     type="button"
                     onClick={() => void erpStore.markAllNotificationsReadForUser(currentUser)}
-                    className="px-2 py-1 rounded-md bg-white/90 hover:bg-white text-[#7D1747] border border-[#E2AFC3] dark:bg-slate-700 dark:hover:bg-slate-600 dark:text-slate-100 dark:border-slate-600 text-[10.5px] font-bold"
+                    className="px-2 py-1 rounded-md bg-white/90 hover:bg-white text-[#0F766E] border border-[#E2AFC3] dark:bg-slate-700 dark:hover:bg-slate-600 dark:text-slate-100 dark:border-slate-600 text-[10.5px] font-bold"
                   >
                     {t('Mark All Read')}
                   </button>
@@ -3466,7 +3466,7 @@ export const DriverPortalView: React.FC<DriverPortalViewProps> = ({
                   onClick={() => setNotifPanelOpen(false)}
                   aria-label={t('Close')}
                   title={t('Close')}
-                  className="w-7 h-7 rounded-lg bg-white/90 hover:bg-rose-100 text-[#7D1747] hover:text-rose-700 border border-[#E2AFC3] dark:bg-slate-700 dark:hover:bg-rose-900/60 dark:text-slate-100 dark:border-slate-600 flex items-center justify-center transition-colors"
+                  className="w-7 h-7 rounded-lg bg-white/90 hover:bg-rose-100 text-[#0F766E] hover:text-rose-700 border border-[#E2AFC3] dark:bg-slate-700 dark:hover:bg-rose-900/60 dark:text-slate-100 dark:border-slate-600 flex items-center justify-center transition-colors"
                 >
                   <X className="w-4 h-4" />
                 </button>
@@ -3622,7 +3622,7 @@ export const DriverPortalView: React.FC<DriverPortalViewProps> = ({
                   setNotifPanelOpen(false);
                   setActiveNav('notifications');
                 }}
-                className="text-[#7D1747] dark:text-rose-300 font-bold hover:underline"
+                className="text-[#0F766E] dark:text-rose-300 font-bold hover:underline"
               >
                 {t('View All')} ({myNotifications.length})
               </button>

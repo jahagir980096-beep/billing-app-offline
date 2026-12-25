@@ -224,12 +224,18 @@ export function resolveNotificationNavigationTarget(
     };
   }
 
-  // Standard ERP workspace (Super Admin / Owner / Branch Admin / Salesman / Cashier)
+  // Standard workspace (Super Admin / Owner / Branch Admin / Salesman / Cashier)
   if (!n.targetModule) return null;
-  if (!isModuleNavigationAuthorized(n.targetModule, user)) return null;
+  const safeTargetModule: ModuleId =
+    n.targetModule === 'driver_collection' ||
+    n.targetModule === 'supervisor_portal' ||
+    n.targetModule === 'driver_portal'
+      ? 'daily_cash'
+      : n.targetModule;
+  if (!isModuleNavigationAuthorized(safeTargetModule, user)) return null;
 
   return {
-    moduleId: n.targetModule,
+    moduleId: safeTargetModule,
     recordId: deepLinkId,
   };
 }

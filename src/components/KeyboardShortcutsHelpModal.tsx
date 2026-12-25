@@ -51,7 +51,7 @@ export const KeyboardShortcutsHelpModal: React.FC<KeyboardShortcutsHelpModalProp
   return (
     <div
       data-erp-shortcuts-help-modal="true"
-      className="fixed inset-0 z-[95] flex items-center justify-center bg-[#251923]/55 liquid-glass-backdrop p-3 sm:p-4 no-print"
+      className="fixed inset-0 z-[95] flex items-center justify-center bg-[#0F1F24]/55 liquid-glass-backdrop p-3 sm:p-4 no-print"
       dir={dir}
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
@@ -59,16 +59,16 @@ export const KeyboardShortcutsHelpModal: React.FC<KeyboardShortcutsHelpModalProp
     >
       <div className="liquid-glass-modal border rounded-2xl w-full max-w-3xl max-h-[88dvh] flex flex-col overflow-hidden text-xs">
         {/* Header */}
-        <div className="px-4 sm:px-5 py-3.5 border-b border-[#E9B7C8]/60 dark:border-slate-700/70 flex items-center justify-between gap-3 bg-[#F8E9EF]/60 dark:bg-[#4A102D]/25">
+        <div className="px-4 sm:px-5 py-3.5 border-b border-[#99F6E4]/60 dark:border-slate-700/70 flex items-center justify-between gap-3 bg-[#E6F4F1]/60 dark:bg-[#134E4A]/25">
           <div className="flex items-center gap-2.5 min-w-0">
             <div className="w-9 h-9 rounded-xl erp-btn-primary flex items-center justify-center shrink-0">
               <Keyboard className="w-4 h-4 text-white" />
             </div>
             <div className="min-w-0">
-              <h2 className="text-sm sm:text-base font-black text-[#251923] dark:text-white tracking-tight truncate">
+              <h2 className="text-sm sm:text-base font-black text-[#0F1F24] dark:text-white tracking-tight truncate">
                 {t('Keyboard Shortcuts')}
               </h2>
-              <p className="text-[11px] text-[#81717B] dark:text-slate-300 truncate">
+              <p className="text-[11px] text-[#4E676E] dark:text-slate-300 truncate">
                 {effective.enabled
                   ? t('Global shortcuts active — preserved function keys F2–F11 protected')
                   : t('Global shortcuts are currently paused in Settings')}
@@ -93,7 +93,7 @@ export const KeyboardShortcutsHelpModal: React.FC<KeyboardShortcutsHelpModalProp
               type="button"
               onClick={onClose}
               aria-label={t('Close')}
-              className="w-8 h-8 rounded-xl liquid-glass-control border flex items-center justify-center text-[#251923] dark:text-slate-200 liquid-glass-btn-press"
+              className="w-8 h-8 rounded-xl liquid-glass-control border flex items-center justify-center text-[#0F1F24] dark:text-slate-200 liquid-glass-btn-press"
             >
               <X className="w-4 h-4" />
             </button>
@@ -119,7 +119,7 @@ export const KeyboardShortcutsHelpModal: React.FC<KeyboardShortcutsHelpModalProp
                   key={cat.id}
                   className="p-3.5 rounded-2xl liquid-glass-subcard border space-y-2.5"
                 >
-                  <h3 className="text-[11px] font-black uppercase tracking-wider text-[#7D1747] dark:text-[#E9B7C8]">
+                  <h3 className="text-[11px] font-black uppercase tracking-wider text-[#0F766E] dark:text-[#99F6E4]">
                     {t(cat.title)}
                   </h3>
                   <div className="space-y-2">
@@ -129,25 +129,25 @@ export const KeyboardShortcutsHelpModal: React.FC<KeyboardShortcutsHelpModalProp
                       return (
                         <div
                           key={item.id}
-                          className="flex items-start justify-between gap-2.5 py-1.5 border-b last:border-b-0 border-[#E9B7C8]/35 dark:border-slate-700/50"
+                          className="flex items-start justify-between gap-2.5 py-1.5 border-b last:border-b-0 border-[#99F6E4]/35 dark:border-slate-700/50"
                         >
                           <div className="min-w-0">
-                            <div className="font-bold text-[#251923] dark:text-white flex items-center gap-1.5 flex-wrap">
+                            <div className="font-bold text-[#0F1F24] dark:text-white flex items-center gap-1.5 flex-wrap">
                               <span>{t(item.label)}</span>
                               {item.posOnly && (
-                                <span className="px-1.5 py-0.5 rounded bg-[#F8E9EF] dark:bg-[#7D1747]/35 text-[#7D1747] dark:text-[#E9B7C8] text-[9px] font-black uppercase">
+                                <span className="px-1.5 py-0.5 rounded bg-[#E6F4F1] dark:bg-[#0F766E]/35 text-[#0F766E] dark:text-[#99F6E4] text-[9px] font-black uppercase">
                                   {t('POS Only')}
                                 </span>
                               )}
                             </div>
-                            <p className="text-[10.5px] text-[#81717B] dark:text-slate-400 leading-snug mt-0.5">
+                            <p className="text-[10.5px] text-[#4E676E] dark:text-slate-400 leading-snug mt-0.5">
                               {t(item.description)}
                             </p>
                           </div>
                           <div className="flex items-center gap-1 shrink-0 ltr-keep pt-0.5">
                             {tokens.map((tok, i) => (
                               <React.Fragment key={`${item.id}-${tok}-${i}`}>
-                                {i > 0 && <span className="text-[10px] text-[#81717B]">+</span>}
+                                {i > 0 && <span className="text-[10px] text-[#4E676E]">+</span>}
                                 <kbd className="erp-kbd">{tok}</kbd>
                               </React.Fragment>
                             ))}
@@ -168,7 +168,7 @@ export const KeyboardShortcutsHelpModal: React.FC<KeyboardShortcutsHelpModalProp
                 <ShieldCheck className="w-3.5 h-3.5" />
                 {t('Preserved ERP Function Keys (Protected — Never Overwritten)')}
               </h3>
-              <span className="text-[10px] text-[#81717B] dark:text-slate-400">
+              <span className="text-[10px] text-[#4E676E] dark:text-slate-400">
                 {t('F2, F3, F5, F7, F8, F9, F10, F11')}
               </span>
             </div>
@@ -176,16 +176,16 @@ export const KeyboardShortcutsHelpModal: React.FC<KeyboardShortcutsHelpModalProp
               {PRESERVED_FUNCTION_KEYS.map((fk) => (
                 <div
                   key={fk.combo}
-                  className="p-2.5 rounded-xl bg-white/65 dark:bg-slate-900/55 border border-[#E9B7C8]/45 dark:border-slate-700/60 space-y-1"
+                  className="p-2.5 rounded-xl bg-white/65 dark:bg-slate-900/55 border border-[#99F6E4]/45 dark:border-slate-700/60 space-y-1"
                 >
                   <div className="flex items-center justify-between gap-1.5">
                     <kbd className="erp-kbd ltr-keep">{fk.combo}</kbd>
-                    <span className="text-[9.5px] font-semibold text-[#81717B] dark:text-slate-400 truncate">
+                    <span className="text-[9.5px] font-semibold text-[#4E676E] dark:text-slate-400 truncate">
                       {t(fk.scope)}
                     </span>
                   </div>
-                  <div className="font-bold text-[#251923] dark:text-white text-[11px]">{t(fk.label)}</div>
-                  <p className="text-[10px] text-[#81717B] dark:text-slate-400 leading-tight">
+                  <div className="font-bold text-[#0F1F24] dark:text-white text-[11px]">{t(fk.label)}</div>
+                  <p className="text-[10px] text-[#4E676E] dark:text-slate-400 leading-tight">
                     {t(fk.description)}
                   </p>
                 </div>
@@ -195,7 +195,7 @@ export const KeyboardShortcutsHelpModal: React.FC<KeyboardShortcutsHelpModalProp
         </div>
 
         {/* Footer */}
-        <div className="px-4 sm:px-5 py-2.5 border-t border-[#E9B7C8]/50 dark:border-slate-700/70 bg-white/45 dark:bg-slate-900/50 flex flex-wrap items-center justify-between gap-2 text-[10.5px] text-[#81717B] dark:text-slate-400">
+        <div className="px-4 sm:px-5 py-2.5 border-t border-[#99F6E4]/50 dark:border-slate-700/70 bg-white/45 dark:bg-slate-900/50 flex flex-wrap items-center justify-between gap-2 text-[10.5px] text-[#4E676E] dark:text-slate-400">
           <span>
             {t('Safety: Shortcuts ignore held-key repeats, protect input typing, and require confirmation before completing any sale.')}
           </span>

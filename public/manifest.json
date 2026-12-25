@@ -7,19 +7,13 @@
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
-  "background_color": "#020617",
-  "theme_color": "#0f172a",
+  "background_color": "#0F1C22",
+  "theme_color": "#0f766e",
   "icons": [
     {
-      "src": "/brand/my-erp-shop-icon-192.png",
-      "sizes": "192x192",
-      "type": "image/png",
-      "purpose": "any"
-    },
-    {
-      "src": "/brand/my-erp-shop-icon-512.png",
-      "sizes": "512x512",
-      "type": "image/png",
+      "src": "/brand/billing-app-logo.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
       "purpose": "any"
     }
   ]

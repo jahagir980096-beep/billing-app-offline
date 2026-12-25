@@ -447,7 +447,7 @@ export const DailyExcelBackupPanel: React.FC<DailyExcelBackupPanelProps> = ({
             type="button"
             onClick={() => setSubTab('restore')}
             className={`px-3 py-1 rounded-lg ${
-              subTab === 'restore' ? 'bg-[#7D1747] text-white' : 'text-slate-600 dark:text-slate-300'
+              subTab === 'restore' ? 'bg-[#0F766E] text-white' : 'text-slate-600 dark:text-slate-300'
             }`}
           >
             Restore Center
@@ -526,7 +526,7 @@ export const DailyExcelBackupPanel: React.FC<DailyExcelBackupPanelProps> = ({
               type="button"
               disabled={busy}
               onClick={() => void handleRunBackupNow(true)}
-              className="px-3 py-1.5 rounded-xl bg-[#7D1747] hover:bg-[#66123a] text-white text-xs font-extrabold flex items-center gap-1.5 disabled:opacity-60"
+              className="px-3 py-1.5 rounded-xl bg-[#0F766E] hover:bg-[#66123a] text-white text-xs font-extrabold flex items-center gap-1.5 disabled:opacity-60"
             >
               <Download className="w-3.5 h-3.5" />
               Download Protected .xlsx
@@ -706,7 +706,7 @@ export const DailyExcelBackupPanel: React.FC<DailyExcelBackupPanelProps> = ({
 
           {/* Pre-Restore Verification & Preview Card */}
           {restorePreview && restorePreview.valid && (
-            <div className="p-4 rounded-xl border-2 border-[#7D1747]/40 bg-slate-50 dark:bg-slate-800/70 space-y-3">
+            <div className="p-4 rounded-xl border-2 border-[#0F766E]/40 bg-slate-50 dark:bg-slate-800/70 space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>
                   <div className="text-xs font-black text-slate-900 dark:text-white">
@@ -728,7 +728,7 @@ export const DailyExcelBackupPanel: React.FC<DailyExcelBackupPanelProps> = ({
                     type="button"
                     disabled={busy}
                     onClick={() => void handleConfirmRestore()}
-                    className="px-4 py-1.5 rounded-lg bg-[#7D1747] hover:bg-[#66123a] text-white text-xs font-extrabold flex items-center gap-1.5"
+                    className="px-4 py-1.5 rounded-lg bg-[#0F766E] hover:bg-[#66123a] text-white text-xs font-extrabold flex items-center gap-1.5"
                   >
                     <RotateCcw className="w-3.5 h-3.5" />
                     Confirm Safe Restore (Auto Pre-Backup + Rollback)

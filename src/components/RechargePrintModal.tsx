@@ -444,7 +444,7 @@ export const RechargePrintModal: React.FC<RechargePrintModalProps> = ({
                 <div className="mt-3 text-center text-[10px] text-slate-600">
                   <div>Thank you for your business!</div>
                   <div className="mt-1 text-[8.5px] leading-tight text-slate-500">
-                    <div>Power by my ERP</div>
+                    <div>Power by Billing App</div>
                     <div>Create by Jahangir</div>
                   </div>
                 </div>
