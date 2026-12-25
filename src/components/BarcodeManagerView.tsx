@@ -1972,7 +1972,7 @@ export const BarcodeManagerView: React.FC<BarcodeManagerViewProps> = ({ currentU
                         <td className="px-1.5 py-1 border border-slate-200 dark:border-slate-800 min-w-[145px] max-w-[235px]">
                           <div className="flex items-center gap-1 flex-wrap leading-tight">
                             <span className="font-medium text-slate-900 dark:text-white">
-                              {formatProductDisplayName(item.nameEn, item.ram, item.storage)}
+                              {formatProductDisplayName(item.nameEn, item.ram, item.storage, undefined, ' / ', item.model)}
                             </span>
                             {item.nameSecondary && (
                               <span

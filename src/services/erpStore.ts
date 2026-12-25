@@ -25767,7 +25767,9 @@ class ErpDataStore {
           m.nameEn || `${m.brand} ${m.model}`,
           parsedSpec.ram,
           parsedSpec.storage,
-          m.storageRam
+          m.storageRam,
+          ' / ',
+          m.model
         );
         const bc = m.barcode && !this.isLikelyImei(m.barcode, m.imei1, m.imei2, true) ? m.barcode : '';
         const pc = m.productCode || bc;

@@ -7,6 +7,7 @@ import {
   ClipboardCheck,
   History,
   Package,
+  Plus,
   Search,
   SlidersHorizontal,
   X,
@@ -15,7 +16,9 @@ import { erpStore } from '../../services/erpStore';
 import { EmployeeUser, ModuleId } from '../../types/erp';
 import { useLanguage } from '../../i18n/LanguageContext';
 import { useCostVisibility, MASKED_COST_TEXT } from '../../contexts/CostVisibilityContext';
+import { isReadOnlySupervisor } from '../../services/security';
 import { BarcodeScannerModal } from '../BarcodeScannerModal';
+import { UnifiedAddProductModal } from '../UnifiedAddProductModal';
 import { MobileAdvancedStockPanel } from './MobileAdvancedStockPanel';
 import {
   getMobileUnitsForBranch,
@@ -52,12 +55,14 @@ export const MobileInventoryView: React.FC<MobileInventoryViewProps> = ({
   const { isCostRevealed } = useCostVisibility();
   const currency = erpStore.settings.currency || 'QAR';
   const activeBranchId = erpStore.activeBranchId;
+  const canAddProduct = !isReadOnlySupervisor(currentUser.role);
 
   const [subTab, setSubTab] = useState<'mobile_stock' | 'stock' | 'checking' | 'history' | 'adjustments'>('mobile_stock');
   const [query, setQuery] = useState('');
   const [filterKind, setFilterKind] = useState<'all' | 'mobile' | 'watch' | 'accessory' | 'low'>('all');
   const [selectedItem, setSelectedItem] = useState<UnifiedStockCardItem | null>(null);
   const [isScannerOpen, setIsScannerOpen] = useState(false);
+  const [isAddProductOpen, setIsAddProductOpen] = useState(false);
   const [storeTick, setStoreTick] = useState(0);
   useEffect(() => erpStore.subscribe(() => setStoreTick((n) => n + 1)), []);
 
@@ -234,6 +239,19 @@ export const MobileInventoryView: React.FC<MobileInventoryViewProps> = ({
           );
         })}
       </div>
+
+      {canAddProduct && (
+        <div className="flex justify-end">
+          <button
+            type="button"
+            onClick={() => setIsAddProductOpen(true)}
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-gradient-to-r from-[#0F766E] to-[#0D9488] text-white text-xs font-black shadow-sm erp-m-tap"
+          >
+            <Plus className="w-4 h-4" />
+            <span>{t('Add Product')}</span>
+          </button>
+        </div>
+      )}
 
       {subTab === 'mobile_stock' && <MobileAdvancedStockPanel currentUser={currentUser} />}
 
@@ -547,6 +565,18 @@ export const MobileInventoryView: React.FC<MobileInventoryViewProps> = ({
           setIsScannerOpen(false);
         }}
       />
+
+      {canAddProduct && isAddProductOpen && (
+        <UnifiedAddProductModal
+          isOpen={isAddProductOpen}
+          currentUser={currentUser}
+          onClose={() => setIsAddProductOpen(false)}
+          onProductSaved={() => {
+            setIsAddProductOpen(false);
+            setStoreTick((n) => n + 1);
+          }}
+        />
+      )}
     </div>
   );
 };
