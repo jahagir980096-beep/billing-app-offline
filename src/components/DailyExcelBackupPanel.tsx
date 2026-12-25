@@ -228,7 +228,7 @@ export const DailyExcelBackupPanel: React.FC<DailyExcelBackupPanelProps> = ({
       const url = URL.createObjectURL(new Blob([zip as unknown as BlobPart], { type: 'application/zip' }));
       const a = document.createElement('a');
       a.href = url;
-      a.download = `MY-ERP-FULL-BACKUP-${excel.backupDate}-${Date.now()}.zip`;
+      a.download = `BILLING-APP-FULL-BACKUP-${excel.backupDate}-${Date.now()}.zip`;
       document.body.appendChild(a);
       a.click();
       a.remove();
@@ -547,7 +547,7 @@ export const DailyExcelBackupPanel: React.FC<DailyExcelBackupPanelProps> = ({
                 className="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 text-xs font-bold flex items-center gap-1.5"
               >
                 <FolderOpen className="w-3.5 h-3.5" />
-                Open MY_ERP_BACKUPS Folder
+                Open BILLING_APP_BACKUPS Folder
               </button>
             )}
           </div>

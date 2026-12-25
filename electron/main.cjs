@@ -42,8 +42,8 @@ const {
   scanAndListDailyExcelHistory,
 } = require('./dailyExcelBackupDisk.cjs');
 
-const APP_ID = 'com.myshoperp.desktop';
-const APP_DISPLAY_NAME = 'MY ERP SHOP';
+const APP_ID = 'com.billingapp.offline';
+const APP_DISPLAY_NAME = 'Billing App';
 
 /**
  * Reads centralized release metadata directly from root version-meta.json & package.json

@@ -595,7 +595,7 @@ export const DesktopAdminPortalView: React.FC<DesktopAdminPortalViewProps> = ({
               className={`px-3 py-2 rounded-xl text-xs font-extrabold flex items-center gap-1.5 transition ${
                 isWorkingMode
                   ? 'bg-white/15 hover:bg-white/25 text-white border border-white/25'
-                  : 'bg-[#0F766E] hover:bg-[#5E1438] text-white shadow-sm'
+                  : 'bg-[#0F766E] hover:bg-[#115E59] text-white shadow-sm'
               }`}
             >
               <Barcode className="w-3.5 h-3.5" />
@@ -608,7 +608,7 @@ export const DesktopAdminPortalView: React.FC<DesktopAdminPortalViewProps> = ({
       {/* ALL BRANCHES – TOTAL SALES Dashboard + Dynamic Branch Cards (Shown in Overview Mode) */}
       {!isWorkingMode && activeTab === 'overview' && (
         <div className="space-y-4" data-erp-all-branches-overview="true">
-          <div className="rounded-2xl p-4 bg-gradient-to-br from-[#134E4A] via-[#0F766E] to-[#5E1438] text-white shadow-lg space-y-3">
+          <div className="rounded-2xl p-4 bg-gradient-to-br from-[#134E4A] via-[#0F766E] to-[#115E59] text-white shadow-lg space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
                 <div className="text-[11px] font-extrabold uppercase tracking-wider text-[#99F6E4]">

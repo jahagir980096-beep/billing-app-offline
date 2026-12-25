@@ -19,6 +19,7 @@ import {
 } from 'lucide-react';
 import { erpStore } from '../../services/erpStore';
 import { CurrencyCode, EmployeeUser, Language, SettingsSectionId } from '../../types/erp';
+import { getCountryRulesForCurrency } from '../../utils/phoneCountryCode';
 import { useLanguage } from '../../i18n/LanguageContext';
 import { useCostVisibility } from '../../contexts/CostVisibilityContext';
 import { isAdminRole } from '../../services/security';
@@ -402,7 +403,19 @@ export const MobileSettingsView: React.FC<MobileSettingsViewProps> = ({
               <button
                 key={cur}
                 type="button"
-                onClick={() => handleUpdateSetting({ currency: cur }, `${t('Currency')}: ${cur}`)}
+                onClick={() => {
+                  const rules = getCountryRulesForCurrency(cur);
+                  handleUpdateSetting(
+                    {
+                      currency: cur,
+                      defaultWhatsappCountryCode: rules.countryCode,
+                      vatEnabled: rules.defaultVatEnabled,
+                      taxRatePercent: rules.defaultTaxRatePercent,
+                      invoicePrefix: rules.defaultInvoicePrefix,
+                    },
+                    `${rules.countryName} (${cur} · ${rules.countryCode})`
+                  );
+                }}
                 className={`py-2 rounded-xl text-xs font-extrabold font-mono ltr-keep erp-m-tap ${
                   settings.currency === cur
                     ? 'bg-[#0F766E] text-white'

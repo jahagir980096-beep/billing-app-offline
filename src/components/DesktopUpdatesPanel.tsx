@@ -175,7 +175,7 @@ export const DesktopUpdatesPanel: React.FC<DesktopUpdatesPanelProps> = ({ curren
     const clean = newVersion.trim().replace(/^v/i, '');
     if (!isValidSemver(clean)) return;
     const base = (newFeedUrl || DEFAULT_UPDATE_FEED_URL).replace(/\/+$/, '');
-    const suggested = `${base}/MY-ERP-SHOP-Setup-${clean}-x64.exe`;
+    const suggested = `${base}/BILLING-APP-Setup-${clean}-x64.exe`;
     if (!newDownloadUrl.trim() || newDownloadUrl === lastAutoSuggestedUrlRef.current) {
       lastAutoSuggestedUrlRef.current = suggested;
       setNewDownloadUrl(suggested);
@@ -1325,7 +1325,7 @@ export const DesktopUpdatesPanel: React.FC<DesktopUpdatesPanelProps> = ({ curren
 
               <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-900/50 border border-slate-200 dark:border-slate-800 text-[11px] text-slate-600 dark:text-slate-400">
                 <strong className="text-slate-800 dark:text-slate-200">{t('Tip for USB EXE distribution')}:</strong>{' '}
-                {t('Copy both MY-ERP-SHOP-Setup-X.Y.Z-x64.exe and latest.yml onto your pen drive so the validator can verify the exact SHA-512 hash completely offline.')}
+                {t('Copy both BILLING-APP-Setup-X.Y.Z-x64.exe and latest.yml onto your pen drive so the validator can verify the exact SHA-512 hash completely offline.')}
               </div>
             </>
           )}
@@ -1717,7 +1717,7 @@ export const DesktopUpdatesPanel: React.FC<DesktopUpdatesPanelProps> = ({ curren
                 <input
                   type="url"
                   required
-                  placeholder={`${DEFAULT_UPDATE_FEED_URL}/MY-ERP-SHOP-Setup-${nextSuggestedVersion}-x64.exe`}
+                  placeholder={`${DEFAULT_UPDATE_FEED_URL}/BILLING-APP-Setup-${nextSuggestedVersion}-x64.exe`}
                   value={newDownloadUrl}
                   onChange={(e) => setNewDownloadUrl(e.target.value)}
                   className="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 font-mono text-slate-900 dark:text-white ltr-keep"

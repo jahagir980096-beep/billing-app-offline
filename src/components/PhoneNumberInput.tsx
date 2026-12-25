@@ -3,9 +3,11 @@ import {
   COUNTRY_CODE_OPTIONS,
   DEFAULT_PHONE_COUNTRY_CODE,
   combinePhoneWithCountryCode,
+  getCountryRulesForCurrency,
   normalizeCountryCode,
   splitPhoneCountryCode,
 } from '../utils/phoneCountryCode';
+import { erpStore } from '../services/erpStore';
 
 export interface PhoneNumberInputProps {
   value: string;
@@ -21,16 +23,15 @@ export interface PhoneNumberInputProps {
 }
 
 /**
- * Clean, compact phone number field with an inline country code selector (defaulting to +977).
- * - Never duplicates country prefixes when typing, pasting, or editing existing numbers.
- * - Preserves existing international numbers (including non-default codes like +974).
- * - Keeps empty optional phone fields cleanly empty ('').
+ * Clean, compact phone number field with an inline country code selector.
+ * Automatically tracks the active currency's country code (+974 Qatar, +977 Nepal, +91 India)
+ * and placeholder when no explicit override is provided.
  */
 export const PhoneNumberInput: React.FC<PhoneNumberInputProps> = ({
   value,
   onChange,
-  defaultCountryCode = DEFAULT_PHONE_COUNTRY_CODE,
-  placeholder = '9800961009',
+  defaultCountryCode,
+  placeholder,
   disabled = false,
   required = false,
   compact = false,
@@ -38,9 +39,21 @@ export const PhoneNumberInput: React.FC<PhoneNumberInputProps> = ({
   className = '',
   ariaLabel = 'Phone number',
 }) => {
+  const activeCurrency = erpStore.settings?.currency || 'QAR';
+  const activeCountryRules = getCountryRulesForCurrency(activeCurrency);
+  const resolvedDefaultCode =
+    defaultCountryCode ||
+    erpStore.settings?.defaultWhatsappCountryCode ||
+    activeCountryRules.countryCode ||
+    DEFAULT_PHONE_COUNTRY_CODE;
+  const resolvedPlaceholder =
+    placeholder && placeholder !== '9800961009'
+      ? placeholder
+      : activeCountryRules.phonePlaceholder;
+
   const normalizedDefault = normalizeCountryCode(
-    defaultCountryCode,
-    DEFAULT_PHONE_COUNTRY_CODE
+    resolvedDefaultCode,
+    activeCountryRules.countryCode
   );
 
   const parsed = useMemo(
@@ -119,7 +132,7 @@ export const PhoneNumberInput: React.FC<PhoneNumberInputProps> = ({
           disabled={disabled}
           required={required}
           onChange={(e) => handleLocalChange(e.target.value)}
-          placeholder={placeholder}
+          placeholder={resolvedPlaceholder}
           aria-label={ariaLabel}
           className="flex-1 min-w-0 h-full bg-transparent px-1.5 text-[11px] font-mono text-slate-900 dark:text-white outline-none"
         />
@@ -155,7 +168,7 @@ export const PhoneNumberInput: React.FC<PhoneNumberInputProps> = ({
         disabled={disabled}
         required={required}
         onChange={(e) => handleLocalChange(e.target.value)}
-        placeholder={placeholder}
+        placeholder={resolvedPlaceholder}
         aria-label={ariaLabel}
         className="flex-1 min-w-0 bg-transparent px-3 py-2 text-base md:text-xs font-mono text-slate-900 dark:text-white outline-none"
       />

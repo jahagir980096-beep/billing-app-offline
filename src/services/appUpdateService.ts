@@ -2410,7 +2410,7 @@ export async function performOneClickDirectUpdate(options?: {
   if (isAndroidNativeRuntime()) {
     const rawApkUrl =
       state.hostedAndroidApk?.downloadUrl ||
-      `${DEFAULT_UPDATE_FEED_URL}/MY-ERP-SHOP-v${targetVer}.apk`;
+      `${DEFAULT_UPDATE_FEED_URL}/BILLING-APP-v${targetVer}.apk`;
     const urlCheck = validateSecureUpdateUrl(rawApkUrl);
     if (!urlCheck.ok) {
       setState({ phase: 'error', errorMessage: urlCheck.error, diagnosticCode: 'INVALID_URL' });
@@ -2420,7 +2420,7 @@ export async function performOneClickDirectUpdate(options?: {
       const anchor = document.createElement('a');
       anchor.href = urlCheck.url;
       anchor.rel = 'noopener noreferrer';
-      anchor.download = state.hostedAndroidApk?.fileName || `MY-ERP-SHOP-v${targetVer}.apk`;
+      anchor.download = state.hostedAndroidApk?.fileName || `BILLING-APP-v${targetVer}.apk`;
       document.body.appendChild(anchor);
       anchor.click();
       document.body.removeChild(anchor);

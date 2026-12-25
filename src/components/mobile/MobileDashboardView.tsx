@@ -401,7 +401,7 @@ export const MobileDashboardView: React.FC<MobileDashboardViewProps> = ({
   return (
     <div className="erp-m-page-enter px-3 pt-3 pb-4 space-y-4" data-erp-mobile-dashboard="true">
       {/* Welcome Hero Card */}
-      <div className="rounded-3xl p-4 bg-gradient-to-br from-[#134E4A] via-[#0F766E] to-[#5E1438] text-white shadow-lg relative overflow-hidden">
+      <div className="rounded-3xl p-4 bg-gradient-to-br from-[#134E4A] via-[#0F766E] to-[#115E59] text-white shadow-lg relative overflow-hidden">
         <div className="flex items-start justify-between gap-2">
           <div className="min-w-0">
             <p className="text-[11px] font-semibold text-[#E6F4F1]/85 uppercase tracking-wider">

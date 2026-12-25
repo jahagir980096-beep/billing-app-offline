@@ -29,7 +29,7 @@ import {
   writeBinaryFileToLocalFolder,
 } from './localFolderBackup';
 
-export const DAILY_EXCEL_BACKUP_FOLDER = 'MY_ERP_BACKUPS';
+export const DAILY_EXCEL_BACKUP_FOLDER = 'BILLING_APP_BACKUPS';
 export const DAILY_EXCEL_HISTORY_STORAGE_KEY = 'my_erp_daily_excel_backup_history_v1';
 export const DAILY_EXCEL_LAST_HASH_STORAGE_KEY = 'my_erp_daily_excel_last_payload_hash_v1';
 const DEFAULT_EXCEL_SHEET_PROTECTION_KEY = 'MYERP-LOCKED-BACKUP-2026';

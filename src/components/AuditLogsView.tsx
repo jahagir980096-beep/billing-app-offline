@@ -30,6 +30,7 @@ import {
   RecoverableModuleKey,
 } from '../types/erp';
 import { erpStore } from '../services/erpStore';
+import { OFFLINE_ONLY_MODE } from '../config/offlineAppConfig';
 import { isAdminRole, isReadOnlySupervisor, isSuperAdmin } from '../services/security';
 import {
   isPopupBlockedError,
@@ -988,8 +989,8 @@ export const AuditLogsView: React.FC<AuditLogsViewProps> = ({
       {tab === 'backup' && (
         <div className="space-y-5 text-xs">
           <DailyExcelBackupPanel currentUser={currentUser} />
-          {/* Cloud Auth Guard Notice */}
-          {(!erpStore.cloudConnected && (!erpStore.firebaseUser || (!erpStore.firebaseUser.email && !erpStore.isAdminCloudActive()))) && (
+          {/* Cloud Auth Guard Notice (Hidden in Offline-Only Mode) */}
+          {!OFFLINE_ONLY_MODE && (!erpStore.cloudConnected && (!erpStore.firebaseUser || (!erpStore.firebaseUser.email && !erpStore.isAdminCloudActive()))) && (
             <div className="p-4 rounded-2xl bg-amber-50 dark:bg-amber-950/60 border border-amber-300 dark:border-amber-700 space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div className="flex items-center gap-3">
@@ -1066,7 +1067,7 @@ export const AuditLogsView: React.FC<AuditLogsViewProps> = ({
             </div>
           )}
 
-          {statusSummary.error && !isPopupBlockedError(statusSummary.error) && (
+          {!OFFLINE_ONLY_MODE && statusSummary.error && !isPopupBlockedError(statusSummary.error) && (
             <div className="p-3.5 rounded-xl bg-rose-50 dark:bg-rose-950/60 border border-rose-300 dark:border-rose-700 text-rose-900 dark:text-rose-200 flex items-center gap-2 font-semibold">
               <AlertTriangle className="w-4 h-4 text-rose-600 dark:text-rose-400 shrink-0" />
               <span>{statusSummary.error}</span>
@@ -1078,21 +1079,29 @@ export const AuditLogsView: React.FC<AuditLogsViewProps> = ({
             <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 space-y-3 shadow-sm">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div className="flex items-center gap-2">
-                  <HardDrive className="w-4 h-4 text-cyan-600 dark:text-cyan-400" />
+                  <HardDrive className="w-4 h-4 text-teal-600 dark:text-teal-400" />
                   <h3 className="text-sm font-black text-slate-900 dark:text-white">
-                    {t('Offline Storage Quota & Live Synchronization Health')}
+                    {OFFLINE_ONLY_MODE
+                      ? t('Local Offline Storage & Database Health')
+                      : t('Offline Storage Quota & Live Synchronization Health')}
                   </h3>
                 </div>
                 <div className="flex flex-wrap items-center gap-2">
-                  <span
-                    className={`px-2.5 py-1 rounded-lg font-mono font-bold text-[10.5px] ${
-                      health.firestoreConnected
-                        ? 'bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300'
-                        : 'bg-amber-100 dark:bg-amber-950 text-amber-800 dark:text-amber-300'
-                    }`}
-                  >
-                    Firestore: {health.firestoreConnected ? t('ONLINE') : t('OFFLINE / AUTH NEEDED')}
-                  </span>
+                  {OFFLINE_ONLY_MODE ? (
+                    <span className="px-2.5 py-1 rounded-lg font-mono font-bold text-[10.5px] bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300">
+                      {t('100% OFFLINE LOCAL DB')}
+                    </span>
+                  ) : (
+                    <span
+                      className={`px-2.5 py-1 rounded-lg font-mono font-bold text-[10.5px] ${
+                        health.firestoreConnected
+                          ? 'bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300'
+                          : 'bg-amber-100 dark:bg-amber-950 text-amber-800 dark:text-amber-300'
+                      }`}
+                    >
+                      Firestore: {health.firestoreConnected ? t('ONLINE') : t('OFFLINE / AUTH NEEDED')}
+                    </span>
+                  )}
                   <span
                     className={`px-2.5 py-1 rounded-lg font-mono font-bold text-[10.5px] ${
                       localFolderStatus.hasHandle
@@ -1102,55 +1111,61 @@ export const AuditLogsView: React.FC<AuditLogsViewProps> = ({
                   >
                     {t('Local Folder')}: {localFolderStatus.folderName || t('NOT SELECTED')}
                   </span>
-                  <button
-                    type="button"
-                    disabled={verifyingCloud}
-                    onClick={handleVerifyCloud}
-                    className="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 disabled:opacity-50 text-white font-bold flex items-center gap-1.5 transition"
-                  >
-                    <ShieldCheck className={`w-3.5 h-3.5 ${verifyingCloud ? 'animate-pulse' : ''}`} />
-                    {verifyingCloud ? t('Verifying...') : t('Verify Cloud Connection')}
-                  </button>
-                  <button
-                    type="button"
-                    disabled={syncingNow}
-                    onClick={handleSynchronizeNow}
-                    className="px-3 py-1.5 rounded-xl bg-cyan-600 hover:bg-cyan-500 disabled:opacity-50 text-white font-bold flex items-center gap-1.5 transition"
-                  >
-                    <RefreshCw className={`w-3.5 h-3.5 ${syncingNow ? 'animate-spin' : ''}`} />
-                    {t('Synchronize Now')} {health.pendingQueueCount > 0 ? <span className="ltr-keep">({health.pendingQueueCount})</span> : ''}
-                  </button>
-                  {health.pendingQueueCount > 0 && (
-                    <button
-                      type="button"
-                      onClick={handleDownloadPendingQueueJson}
-                      className="px-3 py-1.5 rounded-xl bg-amber-600 hover:bg-amber-500 text-white font-bold flex items-center gap-1.5 transition"
-                    >
-                      <Database className="w-3.5 h-3.5" />
-                      {t('Copy Pending Queue JSON')}
-                    </button>
+                  {!OFFLINE_ONLY_MODE && (
+                    <>
+                      <button
+                        type="button"
+                        disabled={verifyingCloud}
+                        onClick={handleVerifyCloud}
+                        className="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 disabled:opacity-50 text-white font-bold flex items-center gap-1.5 transition"
+                      >
+                        <ShieldCheck className={`w-3.5 h-3.5 ${verifyingCloud ? 'animate-pulse' : ''}`} />
+                        {verifyingCloud ? t('Verifying...') : t('Verify Cloud Connection')}
+                      </button>
+                      <button
+                        type="button"
+                        disabled={syncingNow}
+                        onClick={handleSynchronizeNow}
+                        className="px-3 py-1.5 rounded-xl bg-cyan-600 hover:bg-cyan-500 disabled:opacity-50 text-white font-bold flex items-center gap-1.5 transition"
+                      >
+                        <RefreshCw className={`w-3.5 h-3.5 ${syncingNow ? 'animate-spin' : ''}`} />
+                        {t('Synchronize Now')} {health.pendingQueueCount > 0 ? <span className="ltr-keep">({health.pendingQueueCount})</span> : ''}
+                      </button>
+                      {health.pendingQueueCount > 0 && (
+                        <button
+                          type="button"
+                          onClick={handleDownloadPendingQueueJson}
+                          className="px-3 py-1.5 rounded-xl bg-amber-600 hover:bg-amber-500 text-white font-bold flex items-center gap-1.5 transition"
+                        >
+                          <Database className="w-3.5 h-3.5" />
+                          {t('Copy Pending Queue JSON')}
+                        </button>
+                      )}
+                    </>
                   )}
                 </div>
               </div>
 
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-[11px]">
+              <div className={`grid grid-cols-2 ${OFFLINE_ONLY_MODE ? 'sm:grid-cols-3' : 'sm:grid-cols-4'} gap-3 text-[11px]`}>
                 <div className="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800">
-                  <div className="text-slate-500 uppercase font-bold text-[9.5px]">{t('ERP Snapshot Payload')}</div>
+                  <div className="text-slate-500 uppercase font-bold text-[9.5px]">{t('Local Snapshot Payload')}</div>
                   <div className="font-mono font-black text-slate-900 dark:text-white mt-0.5 ltr-keep">
                     {(health.databaseSizeBytes / 1024).toFixed(1)} KB ({health.totalRecords.toLocaleString()} recs)
                   </div>
                 </div>
-                <div className="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800">
-                  <div className="text-slate-500 uppercase font-bold text-[9.5px]">{t('Pending Offline Queue')}</div>
-                  <div className={`font-mono font-black mt-0.5 ${health.pendingQueueCount > 0 ? 'text-amber-600' : 'text-emerald-600'}`}>
-                    <span className="ltr-keep">{health.pendingQueueCount}</span> {t('pending')}
-                    {health.failedQueueCount > 0 && (
-                      <span className="text-rose-600 dark:text-rose-400 ml-1.5 ltr-keep">
-                        · {health.failedQueueCount} {t('failed')}
-                      </span>
-                    )}
+                {!OFFLINE_ONLY_MODE && (
+                  <div className="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800">
+                    <div className="text-slate-500 uppercase font-bold text-[9.5px]">{t('Pending Offline Queue')}</div>
+                    <div className={`font-mono font-black mt-0.5 ${health.pendingQueueCount > 0 ? 'text-amber-600' : 'text-emerald-600'}`}>
+                      <span className="ltr-keep">{health.pendingQueueCount}</span> {t('pending')}
+                      {health.failedQueueCount > 0 && (
+                        <span className="text-rose-600 dark:text-rose-400 ml-1.5 ltr-keep">
+                          · {health.failedQueueCount} {t('failed')}
+                        </span>
+                      )}
+                    </div>
                   </div>
-                </div>
+                )}
                 <div className="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800">
                   <div className="text-slate-500 uppercase font-bold text-[9.5px]">{t('Auto Local Recovery')}</div>
                   <div className="font-mono font-black text-emerald-700 dark:text-emerald-400 mt-0.5 ltr-keep">
@@ -1287,40 +1302,54 @@ export const AuditLogsView: React.FC<AuditLogsViewProps> = ({
           )}
 
           {/* Backup Status Dashboard KPIs */}
-          <div className="grid grid-cols-2 lg:grid-cols-6 gap-3">
+          <div className={`grid grid-cols-2 ${OFFLINE_ONLY_MODE ? 'lg:grid-cols-4' : 'lg:grid-cols-6'} gap-3`}>
             <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4">
-              <span className="text-[10px] uppercase font-bold text-slate-500 dark:text-slate-400 block">{t('Last Backup (Qatar)')}</span>
+              <span className="text-[10px] uppercase font-bold text-slate-500 dark:text-slate-400 block">
+                {OFFLINE_ONLY_MODE ? t('Last Local Backup') : t('Last Backup (Qatar)')}
+              </span>
               <div className="text-xs font-black text-slate-900 dark:text-white font-mono mt-1 ltr-keep">
-                {statusSummary.lastBackupAt ? formatQatarDateTime(statusSummary.lastBackupAt) : t('Never Verified')}
+                {OFFLINE_ONLY_MODE
+                  ? localFolderStatus.lastBackupAt
+                    ? formatQatarDateTime(localFolderStatus.lastBackupAt)
+                    : t('Ready')
+                  : statusSummary.lastBackupAt
+                  ? formatQatarDateTime(statusSummary.lastBackupAt)
+                  : t('Never Verified')}
               </div>
               <span className="text-[10px] text-slate-500 dark:text-slate-400 uppercase font-mono">
-                {statusSummary.lastBackupType ? `${t('Type')}: ${statusSummary.lastBackupType}` : t('Awaiting first cloud run')}
+                {OFFLINE_ONLY_MODE
+                  ? t('Local PC / IndexedDB')
+                  : statusSummary.lastBackupType
+                  ? `${t('Type')}: ${statusSummary.lastBackupType}`
+                  : t('Awaiting first cloud run')}
               </span>
             </div>
 
-            <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4">
-              <span className="text-[10px] uppercase font-bold text-slate-500 dark:text-slate-400 block">{t('Pending Sync Status')}</span>
-              <div className="mt-1">
-                <span
-                  className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-lg font-mono font-black text-xs ${
-                    statusSummary.pendingSyncCount > 0 || statusSummary.syncStatus === 'pending'
-                      ? 'bg-amber-100 dark:bg-amber-950 text-amber-800 dark:text-amber-300'
+            {!OFFLINE_ONLY_MODE && (
+              <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4">
+                <span className="text-[10px] uppercase font-bold text-slate-500 dark:text-slate-400 block">{t('Pending Sync Status')}</span>
+                <div className="mt-1">
+                  <span
+                    className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-lg font-mono font-black text-xs ${
+                      statusSummary.pendingSyncCount > 0 || statusSummary.syncStatus === 'pending'
+                        ? 'bg-amber-100 dark:bg-amber-950 text-amber-800 dark:text-amber-300'
+                        : !erpStore.isOnline
+                        ? 'bg-rose-100 dark:bg-rose-950 text-rose-700 dark:text-rose-300'
+                        : 'bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300'
+                    }`}
+                  >
+                    {statusSummary.pendingSyncCount > 0
+                      ? `${statusSummary.pendingSyncCount} ${t('Pending')}`
                       : !erpStore.isOnline
-                      ? 'bg-rose-100 dark:bg-rose-950 text-rose-700 dark:text-rose-300'
-                      : 'bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300'
-                  }`}
-                >
-                  {statusSummary.pendingSyncCount > 0
-                    ? `${statusSummary.pendingSyncCount} ${t('Pending')}`
-                    : !erpStore.isOnline
-                    ? t('Offline')
-                    : t('Synced')}
+                      ? t('Offline')
+                      : t('Synced')}
+                  </span>
+                </div>
+                <span className="text-[10px] text-slate-500 dark:text-slate-400 block mt-0.5">
+                  {statusSummary.pendingSyncCount > 0 ? t('Auto-syncs when online') : t('All changes synced')}
                 </span>
               </div>
-              <span className="text-[10px] text-slate-500 dark:text-slate-400 block mt-0.5">
-                {statusSummary.pendingSyncCount > 0 ? t('Auto-syncs when online') : t('All changes synced')}
-              </span>
-            </div>
+            )}
 
             <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4">
               <span className="text-[10px] uppercase font-bold text-slate-500 dark:text-slate-400 block">{t('Local PC Backup Folder')}</span>
@@ -1330,35 +1359,39 @@ export const AuditLogsView: React.FC<AuditLogsViewProps> = ({
               <span className="text-[10px] text-slate-500 dark:text-slate-400 truncate block">
                 {localFolderStatus.lastBackupAt
                   ? formatQatarDateTime(localFolderStatus.lastBackupAt)
+                  : OFFLINE_ONLY_MODE
+                  ? t('Choose folder or download ZIP')
                   : `${t('Cloud Snapshots')}: ${statusSummary.totalCloudBackups}`}
               </span>
             </div>
 
-            <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4">
-              <span className="text-[10px] uppercase font-bold text-slate-500 dark:text-slate-400 block">{t('Backup Status')}</span>
-              <div className="mt-1">
-                <span
-                  className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-lg font-mono font-black text-xs ${
-                    statusSummary.status === 'VERIFIED'
-                      ? 'bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300'
-                      : statusSummary.status === 'CONNECTED'
-                      ? 'bg-cyan-100 dark:bg-cyan-950 text-cyan-700 dark:text-cyan-300'
-                      : statusSummary.status === 'FAILED'
-                      ? 'bg-rose-100 dark:bg-rose-950 text-rose-700 dark:text-rose-300'
-                      : 'bg-amber-100 dark:bg-amber-950 text-amber-800 dark:text-amber-300'
-                  }`}
-                >
-                  {t(statusSummary.status)}
-                </span>
+            {!OFFLINE_ONLY_MODE && (
+              <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4">
+                <span className="text-[10px] uppercase font-bold text-slate-500 dark:text-slate-400 block">{t('Backup Status')}</span>
+                <div className="mt-1">
+                  <span
+                    className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-lg font-mono font-black text-xs ${
+                      statusSummary.status === 'VERIFIED'
+                        ? 'bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300'
+                        : statusSummary.status === 'CONNECTED'
+                        ? 'bg-cyan-100 dark:bg-cyan-950 text-cyan-700 dark:text-cyan-300'
+                        : statusSummary.status === 'FAILED'
+                        ? 'bg-rose-100 dark:bg-rose-950 text-rose-700 dark:text-rose-300'
+                        : 'bg-amber-100 dark:bg-amber-950 text-amber-800 dark:text-amber-300'
+                    }`}
+                  >
+                    {t(statusSummary.status)}
+                  </span>
+                </div>
               </div>
-            </div>
+            )}
 
             <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4">
               <span className="text-[10px] uppercase font-bold text-slate-500 dark:text-slate-400 block">{t('Total Database Records')}</span>
-              <div className="text-lg font-black text-cyan-700 dark:text-cyan-400 font-mono tabular-nums mt-0.5 ltr-keep">
+              <div className="text-lg font-black text-teal-700 dark:text-teal-400 font-mono tabular-nums mt-0.5 ltr-keep">
                 {statusSummary.totalDatabaseRecords.toLocaleString()}
               </div>
-              <span className="text-[10px] text-slate-500 dark:text-slate-400">{t('Live across all branches')}</span>
+              <span className="text-[10px] text-slate-500 dark:text-slate-400">{t('Stored locally on this PC')}</span>
             </div>
 
             <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4">
@@ -1375,46 +1408,50 @@ export const AuditLogsView: React.FC<AuditLogsViewProps> = ({
             <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 space-y-4">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <h3 className="text-sm font-black text-slate-900 dark:text-white flex items-center gap-2">
-                  <Database className="w-4 h-4 text-cyan-600 dark:text-cyan-400" />
-                  {t('Firestore Cloud Backup & Automatic Schedule')}
+                  <Database className="w-4 h-4 text-teal-600 dark:text-teal-400" />
+                  {OFFLINE_ONLY_MODE
+                    ? t('Local Backup & Automatic Schedule')
+                    : t('Firestore Cloud Backup & Automatic Schedule')}
                 </h3>
-                <div className="flex flex-wrap items-center gap-1.5">
-                  {(erpStore.adminCloudStatus.email || erpStore.firebaseUser?.email || erpStore.settings.adminCloudEmail) && (
-                    <span className="px-2 py-0.5 rounded-lg bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800 text-[10px] font-mono text-emerald-700 dark:text-emerald-300 font-bold ltr-keep">
-                      {erpStore.adminCloudStatus.email || erpStore.firebaseUser?.email || erpStore.settings.adminCloudEmail}
-                    </span>
-                  )}
-                  {isOwner && !isReadOnly ? (
-                    <>
-                      <button
-                        type="button"
-                        disabled={cloudConnecting}
-                        onClick={handleConnectCloud}
-                        className="px-2.5 py-1 rounded-lg bg-cyan-600 hover:bg-cyan-500 disabled:opacity-50 text-white text-[10.5px] font-bold inline-flex items-center gap-1"
-                      >
-                        <Cloud className="w-3 h-3" /> {t('Reconnect')}
-                      </button>
-                      {(erpStore.isAdminCloudActive() || erpStore.firebaseUser?.email) && (
+                {!OFFLINE_ONLY_MODE && (
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    {(erpStore.adminCloudStatus.email || erpStore.firebaseUser?.email || erpStore.settings.adminCloudEmail) && (
+                      <span className="px-2 py-0.5 rounded-lg bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800 text-[10px] font-mono text-emerald-700 dark:text-emerald-300 font-bold ltr-keep">
+                        {erpStore.adminCloudStatus.email || erpStore.firebaseUser?.email || erpStore.settings.adminCloudEmail}
+                      </span>
+                    )}
+                    {isOwner && !isReadOnly ? (
+                      <>
                         <button
                           type="button"
                           disabled={cloudConnecting}
-                          onClick={handleDisconnectCloud}
-                          className="px-2.5 py-1 rounded-lg bg-slate-200 dark:bg-slate-800 hover:bg-rose-100 dark:hover:bg-rose-950/60 text-slate-700 dark:text-slate-200 hover:text-rose-700 text-[10.5px] font-bold inline-flex items-center gap-1"
+                          onClick={handleConnectCloud}
+                          className="px-2.5 py-1 rounded-lg bg-cyan-600 hover:bg-cyan-500 disabled:opacity-50 text-white text-[10.5px] font-bold inline-flex items-center gap-1"
                         >
-                          <LogOut className="w-3 h-3" /> {t('Disconnect Gmail')}
+                          <Cloud className="w-3 h-3" /> {t('Reconnect')}
                         </button>
-                      )}
-                    </>
-                  ) : (
-                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 text-[10px] font-bold">
-                      <Lock className="w-3 h-3" /> {t('Account Settings: Admin Only')}
-                    </span>
-                  )}
-                </div>
+                        {(erpStore.isAdminCloudActive() || erpStore.firebaseUser?.email) && (
+                          <button
+                            type="button"
+                            disabled={cloudConnecting}
+                            onClick={handleDisconnectCloud}
+                            className="px-2.5 py-1 rounded-lg bg-slate-200 dark:bg-slate-800 hover:bg-rose-100 dark:hover:bg-rose-950/60 text-slate-700 dark:text-slate-200 hover:text-rose-700 text-[10.5px] font-bold inline-flex items-center gap-1"
+                          >
+                            <LogOut className="w-3 h-3" /> {t('Disconnect Gmail')}
+                          </button>
+                        )}
+                      </>
+                    ) : (
+                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 text-[10px] font-bold">
+                        <Lock className="w-3 h-3" /> {t('Account Settings: Admin Only')}
+                      </span>
+                    )}
+                  </div>
+                )}
               </div>
 
-              {/* Admin-Only Backup Account ID & Global Auto-Schedule */}
-              {isOwner && !isReadOnly ? (
+              {/* Admin-Only Backup Account ID & Global Auto-Schedule (Hidden in Offline-Only Mode) */}
+              {!OFFLINE_ONLY_MODE && (isOwner && !isReadOnly ? (
                 <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 space-y-2">
                   <label className="text-[10.5px] font-bold text-slate-600 dark:text-slate-300 flex items-center gap-1.5">
                     <Mail className="w-3.5 h-3.5 text-cyan-600" /> {t('Admin Backup Account ID (Gmail)')}
@@ -1449,14 +1486,14 @@ export const AuditLogsView: React.FC<AuditLogsViewProps> = ({
                     {t('Admin Only')}
                   </span>
                 </div>
-              )}
+              ))}
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                 <label className={`flex items-center justify-between p-3 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 ${isOwner && !isReadOnly ? 'cursor-pointer' : 'opacity-80 cursor-not-allowed'}`}>
                   <div>
                     <div className="font-bold text-slate-900 dark:text-white">{t('Auto Daily Backup')}</div>
                     <div className="text-[10px] text-slate-500 dark:text-slate-400">
-                      {isOwner ? t('Independent Firestore daily archive') : t('Global schedule (Admin Only)')}
+                      {OFFLINE_ONLY_MODE ? t('Automatic local daily archive') : isOwner ? t('Independent Firestore daily archive') : t('Global schedule (Admin Only)')}
                     </div>
                   </div>
                   {isOwner && !isReadOnly ? (
@@ -1464,7 +1501,7 @@ export const AuditLogsView: React.FC<AuditLogsViewProps> = ({
                       type="checkbox"
                       checked={erpStore.settings.autoDailyBackupEnabled !== false}
                       onChange={(e) => handleToggleAutoBackup('autoDailyBackupEnabled', e.target.checked)}
-                      className="w-4 h-4 accent-cyan-600"
+                      className="w-4 h-4 accent-teal-600"
                     />
                   ) : (
                     <span className="px-2 py-0.5 rounded bg-slate-200 dark:bg-slate-800 text-[10px] font-bold text-slate-700 dark:text-slate-300">
@@ -1477,7 +1514,7 @@ export const AuditLogsView: React.FC<AuditLogsViewProps> = ({
                   <div>
                     <div className="font-bold text-slate-900 dark:text-white">{t('Auto Weekly Backup')}</div>
                     <div className="text-[10px] text-slate-500 dark:text-slate-400">
-                      {isOwner ? t('Weekly verified immutable copy') : t('Global schedule (Admin Only)')}
+                      {OFFLINE_ONLY_MODE ? t('Weekly local backup copy') : isOwner ? t('Weekly verified immutable copy') : t('Global schedule (Admin Only)')}
                     </div>
                   </div>
                   {isOwner && !isReadOnly ? (
@@ -1496,20 +1533,22 @@ export const AuditLogsView: React.FC<AuditLogsViewProps> = ({
               </div>
 
               <div className="flex flex-wrap gap-2.5">
-                <button
-                  type="button"
-                  disabled={isReadOnly || erpStore.backupInProgress}
-                  onClick={handleManualCloudBackup}
-                  className="px-4 py-2.5 bg-cyan-600 hover:bg-cyan-500 disabled:opacity-50 text-white rounded-xl font-bold flex items-center gap-2 shadow transition"
-                >
-                  <RefreshCw className={`w-4 h-4 ${erpStore.backupInProgress ? 'animate-spin' : ''}`} />
-                  {erpStore.backupInProgress ? t('Saving to Cloud...') : t('Create Verified Cloud Backup')}
-                </button>
+                {!OFFLINE_ONLY_MODE && (
+                  <button
+                    type="button"
+                    disabled={isReadOnly || erpStore.backupInProgress}
+                    onClick={handleManualCloudBackup}
+                    className="px-4 py-2.5 bg-cyan-600 hover:bg-cyan-500 disabled:opacity-50 text-white rounded-xl font-bold flex items-center gap-2 shadow transition"
+                  >
+                    <RefreshCw className={`w-4 h-4 ${erpStore.backupInProgress ? 'animate-spin' : ''}`} />
+                    {erpStore.backupInProgress ? t('Saving to Cloud...') : t('Create Verified Cloud Backup')}
+                  </button>
+                )}
                 <button
                   type="button"
                   disabled={isReadOnly || localFolderBusy}
                   onClick={handleDownloadBackup}
-                  className="px-4 py-2.5 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 disabled:opacity-50 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white rounded-xl font-bold flex items-center gap-2 transition"
+                  className="px-4 py-2.5 bg-teal-600 hover:bg-teal-500 disabled:opacity-50 text-white rounded-xl font-bold flex items-center gap-2 shadow transition"
                 >
                   <Download className="w-4 h-4" /> {localFolderBusy ? t('Saving Backup...') : t('Save Backup to Local Folder / PC')}
                 </button>
@@ -1518,7 +1557,7 @@ export const AuditLogsView: React.FC<AuditLogsViewProps> = ({
                     isReadOnly ? 'opacity-50 pointer-events-none' : 'cursor-pointer'
                   }`}
                 >
-                  <Upload className="w-4 h-4" /> {isOwner ? t('Restore JSON Archive') : t('Restore Branch JSON')}
+                  <Upload className="w-4 h-4" /> {isOwner ? t('Restore ZIP / JSON Backup') : t('Restore Branch JSON')}
                   <input type="file" accept=".zip,.json" disabled={isReadOnly} onChange={handleRestoreSelectFile} className="hidden" />
                 </label>
               </div>

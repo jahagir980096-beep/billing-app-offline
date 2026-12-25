@@ -2023,7 +2023,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
           </span>
           <span aria-hidden="true" className="opacity-45 hidden sm:inline">·</span>
           <span className="text-slate-600 dark:text-sky-100/75">
-            {t('Secure System')} · {OFFICIAL_SOFTWARE_AUTHOR} (<span className="font-mono ltr-keep">+9779800961009</span>)
+            {t('Secure System')} · {OFFICIAL_SOFTWARE_AUTHOR}
           </span>
         </div>
 

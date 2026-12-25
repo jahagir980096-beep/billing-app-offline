@@ -2,6 +2,8 @@ import React from 'react';
 import { getQatarTodayYmd } from '../utils/qatarDate';
 import { resolveCommonPrintHeaderData } from '../utils/commonPrintHeader';
 import { getPrintFontStack, UNIFIED_PRINT_THEME } from '../services/unifiedPrintStyleService';
+import { erpStore } from '../services/erpStore';
+import { getCountryRulesForCurrency } from '../utils/phoneCountryCode';
 
 export interface UnifiedPrintHeaderProps {
   /** Module-specific document title (e.g., "Advanced Stock Master", "Cash Book & Expenses", "Sales Report") */
@@ -42,6 +44,8 @@ export const UnifiedPrintHeader: React.FC<UnifiedPrintHeaderProps> = ({
   className = '',
 }) => {
   const header = resolveCommonPrintHeaderData(branchId);
+  const countryRules = getCountryRulesForCurrency(erpStore.settings?.currency);
+  const vatNumber = String(erpStore.settings?.vatNumber || '').trim();
   const printedDate = getQatarTodayYmd();
   const unifiedFont = getPrintFontStack();
   const arabicFont = `'Noto Sans Arabic', ${unifiedFont}`;
@@ -53,7 +57,8 @@ export const UnifiedPrintHeader: React.FC<UnifiedPrintHeaderProps> = ({
       : '',
     header.address,
     header.phone ? `Tel: ${header.phone}` : '',
-    header.crNumber ? `CR: ${header.crNumber}` : '',
+    header.crNumber ? `${countryRules.registrationShortLabel}: ${header.crNumber}` : '',
+    vatNumber ? `${countryRules.taxShortLabel}: ${vatNumber}` : '',
   ].filter(Boolean);
 
   if (layout === 'thermal') {
@@ -106,7 +111,12 @@ export const UnifiedPrintHeader: React.FC<UnifiedPrintHeaderProps> = ({
         )}
         {header.crNumber && (
           <div className="text-[9px] text-black tabular-nums" dir="ltr">
-            CR: {header.crNumber}
+            {countryRules.registrationShortLabel}: {header.crNumber}
+          </div>
+        )}
+        {vatNumber && (
+          <div className="text-[9px] text-black tabular-nums" dir="ltr">
+            {countryRules.taxShortLabel}: {vatNumber}
           </div>
         )}
         <div className="mt-1.5 pt-1.5 border-t border-dashed border-black">

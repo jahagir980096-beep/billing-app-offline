@@ -251,7 +251,7 @@ export const MobileAdminPortalView: React.FC<MobileAdminPortalViewProps> = ({
   return (
     <div className="erp-m-page-enter px-3 pt-3 pb-6 space-y-3" data-erp-mobile-admin-portal="true">
       {/* Top Admin Hero: Branch Working Mode OR All Branches Overview */}
-      <div className="rounded-3xl p-3.5 bg-gradient-to-br from-[#134E4A] via-[#0F766E] to-[#5E1438] text-white shadow-lg space-y-2.5">
+      <div className="rounded-3xl p-3.5 bg-gradient-to-br from-[#134E4A] via-[#0F766E] to-[#115E59] text-white shadow-lg space-y-2.5">
         <div className="flex items-start justify-between gap-2">
           <div className="min-w-0">
             <span className="text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full bg-white/15 inline-flex items-center gap-1">

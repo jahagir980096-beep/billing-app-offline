@@ -4,15 +4,94 @@ export interface CountryCodeOption {
   label: string;
 }
 
-export const DEFAULT_PHONE_COUNTRY_CODE = '+977';
-export const OWNER_DEFAULT_PHONE = '+9779800961009';
+export type SupportedCurrencyCode = 'QAR' | 'NPR' | 'INR';
+
+export interface CountryBusinessRules {
+  currency: SupportedCurrencyCode;
+  countryName: string;
+  countryCode: string;
+  phonePlaceholder: string;
+  registrationLabel: string;
+  registrationShortLabel: string;
+  registrationPlaceholder: string;
+  taxLabel: string;
+  taxShortLabel: string;
+  taxPlaceholder: string;
+  branchTaxFieldLabel: string;
+  branchTaxPlaceholder: string;
+  defaultVatEnabled: boolean;
+  defaultTaxRatePercent: number;
+  defaultInvoicePrefix: string;
+}
+
+export const COUNTRY_RULES_BY_CURRENCY: Record<SupportedCurrencyCode, CountryBusinessRules> = {
+  QAR: {
+    currency: 'QAR',
+    countryName: 'Qatar',
+    countryCode: '+974',
+    phonePlaceholder: '55123456',
+    registrationLabel: 'Commercial Registration (CR #)',
+    registrationShortLabel: 'CR',
+    registrationPlaceholder: 'e.g. CR-123456',
+    taxLabel: 'Tax Card / VAT ID (Optional — Qatar 0% VAT)',
+    taxShortLabel: 'Tax ID',
+    taxPlaceholder: 'Optional (0% VAT in Qatar)',
+    branchTaxFieldLabel: 'CR / Tax Card Number (Qatar)',
+    branchTaxPlaceholder: 'e.g. CR-123456',
+    defaultVatEnabled: false,
+    defaultTaxRatePercent: 0,
+    defaultInvoicePrefix: 'INV-QA',
+  },
+  NPR: {
+    currency: 'NPR',
+    countryName: 'Nepal',
+    countryCode: '+977',
+    phonePlaceholder: '98XXXXXXXX',
+    registrationLabel: 'PAN Number (Nepal)',
+    registrationShortLabel: 'PAN',
+    registrationPlaceholder: 'e.g. 601234567 (9-digit PAN)',
+    taxLabel: 'VAT Number (Nepal — 13%)',
+    taxShortLabel: 'VAT',
+    taxPlaceholder: 'e.g. 301234567 (9-digit VAT)',
+    branchTaxFieldLabel: 'PAN / VAT Number (Nepal)',
+    branchTaxPlaceholder: 'e.g. PAN 601234567 / VAT 301234567',
+    defaultVatEnabled: true,
+    defaultTaxRatePercent: 13,
+    defaultInvoicePrefix: 'INV-NP',
+  },
+  INR: {
+    currency: 'INR',
+    countryName: 'India',
+    countryCode: '+91',
+    phonePlaceholder: '98XXXXXXXX',
+    registrationLabel: 'PAN Number (India)',
+    registrationShortLabel: 'PAN',
+    registrationPlaceholder: 'e.g. ABCDE1234F (10-char PAN)',
+    taxLabel: 'GSTIN / VAT Number (India)',
+    taxShortLabel: 'GSTIN',
+    taxPlaceholder: 'e.g. 27ABCDE1234F1Z5 (15-char GSTIN)',
+    branchTaxFieldLabel: 'GSTIN / PAN Number (India)',
+    branchTaxPlaceholder: 'e.g. 27ABCDE1234F1Z5',
+    defaultVatEnabled: true,
+    defaultTaxRatePercent: 18,
+    defaultInvoicePrefix: 'INV-IN',
+  },
+};
+
+export function getCountryRulesForCurrency(currency?: string | null): CountryBusinessRules {
+  const code = String(currency || 'QAR').toUpperCase() as SupportedCurrencyCode;
+  return COUNTRY_RULES_BY_CURRENCY[code] || COUNTRY_RULES_BY_CURRENCY.QAR;
+}
+
+export const DEFAULT_PHONE_COUNTRY_CODE = '+974';
+export const OWNER_DEFAULT_PHONE = '';
 
 export const COUNTRY_CODE_OPTIONS: CountryCodeOption[] = [
-  { code: '+977', iso: 'NP', label: 'Nepal (+977)' },
   { code: '+974', iso: 'QA', label: 'Qatar (+974)' },
+  { code: '+977', iso: 'NP', label: 'Nepal (+977)' },
+  { code: '+91', iso: 'IN', label: 'India (+91)' },
   { code: '+971', iso: 'AE', label: 'UAE (+971)' },
   { code: '+966', iso: 'SA', label: 'Saudi Arabia (+966)' },
-  { code: '+91', iso: 'IN', label: 'India (+91)' },
   { code: '+965', iso: 'KW', label: 'Kuwait (+965)' },
   { code: '+968', iso: 'OM', label: 'Oman (+968)' },
   { code: '+973', iso: 'BH', label: 'Bahrain (+973)' },
@@ -29,7 +108,7 @@ const SORTED_KNOWN_CODES = [...COUNTRY_CODE_OPTIONS]
   .sort((a, b) => b.length - a.length);
 
 /**
- * Normalizes a country calling code string to `+<digits>`, falling back to `+977`.
+ * Normalizes a country calling code string to `+<digits>`, falling back to the active default code.
  */
 export function normalizeCountryCode(
   code?: string | null,
@@ -39,28 +118,16 @@ export function normalizeCountryCode(
   const digits = cleaned.replace(/\D/g, '');
   if (!digits || digits.length > 4) {
     const fbDigits = String(fallback || DEFAULT_PHONE_COUNTRY_CODE).replace(/\D/g, '');
-    return `+${fbDigits || '977'}`;
+    return `+${fbDigits || '974'}`;
   }
   return `+${digits}`;
 }
 
 /**
- * Formats the owner's known phone number (`9800961009`) to `+9779800961009`
- * without altering any other existing phone numbers or duplicating `+977`.
+ * Returns the trimmed phone string without forcing any hardcoded personal number.
  */
 export function formatKnownOwnerPhone(raw?: string | null): string {
-  const value = String(raw ?? '').trim();
-  if (!value) return '';
-  const digits = value.replace(/\D/g, '');
-  if (
-    digits === '9800961009' ||
-    digits === '09800961009' ||
-    digits === '9779800961009' ||
-    digits === '009779800961009'
-  ) {
-    return OWNER_DEFAULT_PHONE;
-  }
-  return value;
+  return String(raw ?? '').trim();
 }
 
 /**
@@ -87,7 +154,6 @@ export function splitPhoneCountryCode(
         return { countryCode: known, localNumber: rest };
       }
     }
-    // Generic custom country code separated by space/dash (e.g. "+61 412345678")
     const genericMatch = compact.match(/^(\+\d{1,4})[\s\-]+(.*)$/);
     if (genericMatch) {
       return {
@@ -95,7 +161,6 @@ export function splitPhoneCountryCode(
         localNumber: genericMatch[2].trim(),
       };
     }
-    // Generic unseparated unknown code: keep fallback and strip leading '+' only if not matchable
     const unseparatedMatch = compact.match(/^(\+\d{1,3})(\d{6,})$/);
     if (unseparatedMatch) {
       return {
@@ -106,16 +171,8 @@ export function splitPhoneCountryCode(
     return { countryCode: fallback, localNumber: compact.replace(/^\+/, '') };
   }
 
-  // Handle known owner number entered without '+'
+  // Handle bare number already starting with known country code + local digits (e.g. "97455112233" or "9779812345678")
   const digitsOnly = raw.replace(/\D/g, '');
-  if (digitsOnly === '9800961009' || digitsOnly === '09800961009') {
-    return { countryCode: '+977', localNumber: '9800961009' };
-  }
-  if (digitsOnly === '9779800961009') {
-    return { countryCode: '+977', localNumber: '9800961009' };
-  }
-
-  // Handle bare number already starting with known 3-digit country code + local digits (e.g. "9779800961009" or "97455112233")
   for (const known of SORTED_KNOWN_CODES) {
     const codeDigits = known.slice(1);
     if (codeDigits.length >= 2 && digitsOnly.startsWith(codeDigits) && digitsOnly.length >= codeDigits.length + 7) {
@@ -141,7 +198,6 @@ export function combinePhoneWithCountryCode(
   const normalizedCode = normalizeCountryCode(countryCode, DEFAULT_PHONE_COUNTRY_CODE);
   const codeDigits = normalizedCode.slice(1);
 
-  // If the user pasted a full international number into the local box, parse it cleanly
   if (trimmedLocal.startsWith('+') || trimmedLocal.startsWith('00')) {
     const parsed = splitPhoneCountryCode(trimmedLocal, normalizedCode);
     const cleanRest = parsed.localNumber.replace(/^0+(?=\d{7,})/, '').trim();
@@ -149,7 +205,6 @@ export function combinePhoneWithCountryCode(
     return `${parsed.countryCode}${cleanRest}`;
   }
 
-  // Strip duplicate leading country code digits if already present (e.g. "9779800961009" with "+977")
   const rawDigits = trimmedLocal.replace(/\D/g, '');
   if (
     codeDigits.length >= 2 &&
@@ -159,7 +214,6 @@ export function combinePhoneWithCountryCode(
     return `${normalizedCode}${rawDigits.slice(codeDigits.length)}`;
   }
 
-  // Strip leading trunk '0' when combining with a country code (e.g. "09800961009" -> "+9779800961009")
   const cleanedLocal = trimmedLocal.replace(/^0+(?=\d{7,})/, '').replace(/\s+/g, '');
   if (!cleanedLocal) return '';
   return `${normalizedCode}${cleanedLocal}`;
@@ -187,12 +241,6 @@ export function formatWhatsAppDigits(
   const digits = raw.replace(/\D/g, '');
   if (!digits) return '';
 
-  // Known Nepal number without country code
-  if (digits === '9800961009' || digits === '09800961009') {
-    return '9779800961009';
-  }
-
-  // Already prefixed with fallback or known country code
   if (digits.startsWith(fallbackDigits) && digits.length >= fallbackDigits.length + 7) {
     return digits;
   }
