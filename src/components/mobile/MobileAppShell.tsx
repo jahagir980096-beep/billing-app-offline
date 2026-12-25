@@ -30,7 +30,7 @@ import { erpStore } from '../../services/erpStore';
 import { EmployeeUser, ModuleId, SettingsSectionId } from '../../types/erp';
 import { useLanguage } from '../../i18n/LanguageContext';
 import { useCostVisibility } from '../../contexts/CostVisibilityContext';
-import { NotificationBell } from '../NotificationBell';
+import { SINGLE_BRANCH_MODE } from '../../config/offlineAppConfig';
 import { SoftwareBrandLogo } from '../SoftwareBrandLogo';
 import { DesktopUpdateBanner } from '../DesktopUpdateBanner';
 import { APP_VERSION } from '../../config/appVersion';
@@ -222,7 +222,7 @@ export const MobileAppShell: React.FC<MobileAppShellProps> = ({
       label: t('Sales'),
       icon: ShoppingBag,
       active: isSales,
-      disabled: isAdminViewOnly,
+      disabled: isAdminViewOnly || !canAccess('sales_billing'),
       onClick: () => {
         setIsMoreOpen(false);
         if (isAdminViewOnly) {
@@ -237,7 +237,7 @@ export const MobileAppShell: React.FC<MobileAppShellProps> = ({
       label: t('Purchase'),
       icon: ShoppingCart,
       active: isPurchase,
-      disabled: isAdminViewOnly,
+      disabled: isAdminViewOnly || !canAccess('purchase_management'),
       onClick: () => {
         setIsMoreOpen(false);
         if (isAdminViewOnly) {
@@ -252,7 +252,7 @@ export const MobileAppShell: React.FC<MobileAppShellProps> = ({
       label: t('Stock'),
       icon: Boxes,
       active: isStock,
-      disabled: isAdminViewOnly,
+      disabled: isAdminViewOnly || !canAccess('inventory'),
       onClick: () => {
         setIsMoreOpen(false);
         if (isAdminViewOnly) {
@@ -315,7 +315,7 @@ export const MobileAppShell: React.FC<MobileAppShellProps> = ({
     (m) =>
       canAccess(m.id) &&
       (!isAdminViewOnly || MOBILE_ADMIN_VIEW_ONLY_MORE.has(m.id)) &&
-      (!isInsideBranchWorkspace || !superAdminOverviewOnlyModules.has(m.id))
+      (SINGLE_BRANCH_MODE || !isInsideBranchWorkspace || !superAdminOverviewOnlyModules.has(m.id))
   );
 
   const renderMobileScreen = () => {

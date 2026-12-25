@@ -34,7 +34,6 @@ import {
 } from '../utils/qatarDate';
 import { useLanguage } from '../i18n/LanguageContext';
 import { UnifiedPrintHeader } from './UnifiedPrintHeader';
-import { NotificationBell } from './NotificationBell';
 import { UnifiedPrintModalChrome } from './UnifiedPrintModalChrome';
 import { printElementInHiddenIframe } from '../utils/directPrint';
 

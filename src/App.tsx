@@ -1918,37 +1918,34 @@ export default function App() {
     const userIsAdmin = isAdminRole(user.role);
     if (userIsSuper) return true;
     const key = resolvePermissionKey(moduleId);
-    if (
-      user.role === 'salesman' &&
-      (moduleId === 'warranty_collection' || moduleId === 'warranty_diary' || moduleId === 'mobile_service' || moduleId === 'driver_collection')
-    ) {
-      return true;
-    }
     if (moduleId === 'profit_reports' && !erpStore.canViewProfit(user.role, user)) return false;
-    if ((moduleId === 'settings' || moduleId === 'software_updates') && canUseLocalUpdateCenter(user)) {
-      return true;
-    }
+
+    // Helper: strictly verify Super Admin explicitly granted this module (via Custom Role or allowedModules)
+    const hasExplicitGrant = (): boolean => {
+      if (user.customRoleId) {
+        return (
+          erpStore.getEffectiveModuleAccess(user, moduleId, 'view') ||
+          erpStore.getEffectiveModuleAccess(user, key, 'view')
+        );
+      }
+      const granted = Array.isArray(user.allowedModules) ? user.allowedModules : [];
+      return granted.includes(moduleId) || (key !== moduleId && granted.includes(key));
+    };
+
     if (['branch_management', 'role_management', 'employees', 'audit_logs'].includes(key) && !userIsAdmin) {
-      // Allow only if an explicit Custom Role grants view access to this module
       if (user.customRoleId) {
         return erpStore.getEffectiveModuleAccess(user, key, 'view');
       }
-      return false;
+      const granted = Array.isArray(user.allowedModules) ? user.allowedModules : [];
+      return granted.includes(key);
     }
     if (moduleId === 'shop_money_access') {
-      return erpStore.getShopMoneyAccessPermissionsForUser(user).view;
+      return hasExplicitGrant() && erpStore.getShopMoneyAccessPermissionsForUser(user).view;
     }
     if (moduleId === 'warranty_diary') {
-      return erpStore.getWarrantyDiaryPermissionsForUser(user).view;
+      return hasExplicitGrant() && erpStore.getWarrantyDiaryPermissionsForUser(user).view;
     }
-    if (user.customRoleId) {
-      return erpStore.getEffectiveModuleAccess(user, moduleId, 'view') || erpStore.getEffectiveModuleAccess(user, key, 'view');
-    }
-    // Strict Super Admin enforcement: only modules explicitly granted in allowedModules are shown
-    const granted = Array.isArray(user.allowedModules) ? user.allowedModules : [];
-    if (granted.includes(moduleId)) return true;
-    if (key !== moduleId && granted.includes(key)) return true;
-    return false;
+    return hasExplicitGrant();
   };
 
   const currentUserAllowedModulesKey =
@@ -2354,8 +2351,10 @@ export default function App() {
     'branch_management',
   ];
 
-  const isAdminOverviewMode = isAdmin && !erpStore.openedBranchId;
-  const displayedMenuItems = isAdminOverviewMode
+  const isAdminOverviewMode = !SINGLE_BRANCH_MODE && isAdmin && !erpStore.openedBranchId;
+  const displayedMenuItems = SINGLE_BRANCH_MODE
+    ? menuItems
+    : isAdminOverviewMode
     ? menuItems.filter((item) => ADMIN_OVERVIEW_ALLOWED.includes(item.id))
     : menuItems.filter((item) => !SUPER_ADMIN_OVERVIEW_ONLY.includes(item.id));
 
