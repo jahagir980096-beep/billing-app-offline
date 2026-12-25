@@ -1,0 +1,370 @@
+/* ============================================================================
+ * MY ERP SHOP — Dedicated Premium Mobile App UI/UX Stylesheet (<= 767px ONLY)
+ * Strictly scoped under `.erp-mobile-shell` so Desktop (>= 1024px) & Tablet
+ * layouts, CSS classes, tables, and print styles remain 100% UNCHANGED.
+ * ============================================================================ */
+
+.erp-mobile-shell {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 100vw;
+  height: 100dvh;
+  overflow: hidden;
+  background:
+    radial-gradient(circle at 12% 4%, rgba(125, 23, 71, 0.14), transparent 46%),
+    radial-gradient(circle at 92% 16%, rgba(14, 165, 233, 0.1), transparent 44%),
+    linear-gradient(180deg, #f8f5f8 0%, #f1edf2 100%);
+  -webkit-tap-highlight-color: transparent;
+  overscroll-behavior-y: none;
+}
+
+.dark .erp-mobile-shell {
+  background:
+    radial-gradient(circle at 14% 4%, rgba(157, 23, 77, 0.24), transparent 48%),
+    radial-gradient(circle at 88% 18%, rgba(14, 165, 233, 0.14), transparent 46%),
+    linear-gradient(180deg, #0b1120 0%, #0f172a 100%);
+}
+
+/* Safe-area aware compact Liquid Glass Mobile Header */
+.erp-mobile-header {
+  padding-top: max(env(safe-area-inset-top, 0px), 8px);
+  padding-left: max(env(safe-area-inset-left, 0px), 12px);
+  padding-right: max(env(safe-area-inset-right, 0px), 12px);
+  padding-bottom: 8px;
+  background: rgba(255, 255, 255, 0.78);
+  backdrop-filter: blur(18px) saturate(160%);
+  -webkit-backdrop-filter: blur(18px) saturate(160%);
+  border-bottom: 1px solid rgba(125, 23, 71, 0.12);
+  box-shadow: 0 4px 18px -12px rgba(74, 16, 45, 0.28);
+}
+
+.dark .erp-mobile-header {
+  background: rgba(15, 23, 42, 0.82);
+  border-bottom-color: rgba(233, 183, 200, 0.14);
+  box-shadow: 0 6px 20px -12px rgba(0, 0, 0, 0.6);
+}
+
+/* Main scrollable content area with zero horizontal overflow & bottom nav clearance */
+.erp-mobile-main {
+  flex: 1 1 auto;
+  overflow-y: auto;
+  overflow-x: hidden;
+  -webkit-overflow-scrolling: touch;
+  padding-bottom: calc(82px + env(safe-area-inset-bottom, 0px));
+}
+
+/* Fixed Liquid Glass Bottom Navigation Bar */
+.erp-mobile-bottom-nav {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 45;
+  padding-bottom: max(env(safe-area-inset-bottom, 0px), 6px);
+  padding-top: 6px;
+  padding-left: max(env(safe-area-inset-left, 0px), 8px);
+  padding-right: max(env(safe-area-inset-right, 0px), 8px);
+  background: rgba(255, 255, 255, 0.86);
+  backdrop-filter: blur(22px) saturate(175%);
+  -webkit-backdrop-filter: blur(22px) saturate(175%);
+  border-top: 1px solid rgba(125, 23, 71, 0.14);
+  box-shadow: 0 -8px 26px -14px rgba(74, 16, 45, 0.28);
+}
+
+.dark .erp-mobile-bottom-nav {
+  background: rgba(15, 23, 42, 0.9);
+  border-top-color: rgba(233, 183, 200, 0.14);
+  box-shadow: 0 -10px 28px -12px rgba(0, 0, 0, 0.72);
+}
+
+/* Liquid Glass Mobile Card Surface */
+.erp-m-card {
+  background: rgba(255, 255, 255, 0.82);
+  backdrop-filter: blur(14px) saturate(145%);
+  -webkit-backdrop-filter: blur(14px) saturate(145%);
+  border: 1px solid rgba(226, 232, 240, 0.9);
+  border-radius: 18px;
+  box-shadow:
+    0 6px 20px -12px rgba(15, 23, 42, 0.18),
+    inset 0 1px 0 rgba(255, 255, 255, 0.75);
+  transition: transform 140ms cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 140ms ease;
+}
+
+.dark .erp-m-card {
+  background: rgba(30, 41, 59, 0.78);
+  border-color: rgba(71, 85, 105, 0.52);
+  box-shadow:
+    0 8px 22px -12px rgba(0, 0, 0, 0.55),
+    inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+
+.erp-m-tap {
+  position: relative;
+  transition:
+    transform 120ms cubic-bezier(0.2, 0.85, 0.25, 1),
+    box-shadow 140ms ease,
+    background-color 140ms ease,
+    opacity 120ms ease;
+  touch-action: manipulation;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.erp-m-tap:active {
+  transform: scale(0.95);
+  box-shadow: 0 0 0 4px rgba(125, 23, 71, 0.18);
+  opacity: 0.92;
+}
+
+/* Tactile Item Added Row Highlight & Pop-In */
+.erp-m-item-added {
+  animation: erpMobileItemPop 780ms cubic-bezier(0.2, 0.9, 0.25, 1);
+}
+
+/* Bouncy Badge Count Pop when Item Added */
+.erp-m-badge-pop {
+  display: inline-flex;
+  animation: erpMobileBadgeBounce 340ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+/* Floating Toast Spring Entrance */
+.erp-m-toast-in {
+  animation: erpMobileToastIn 240ms cubic-bezier(0.2, 0.9, 0.25, 1);
+}
+
+/* Touch-friendly input & button targets (>= 44px height, prevents iOS zoom at 16px) */
+@layer components {
+  .erp-m-input {
+    min-height: 44px;
+    font-size: 15px;
+    border-radius: 14px;
+    padding: 10px 14px;
+    width: 100%;
+    background: rgba(255, 255, 255, 0.94);
+    border: 1px solid rgba(203, 213, 225, 0.95);
+    color: #0f172a;
+    outline: none;
+    transition: border-color 140ms ease, box-shadow 140ms ease;
+  }
+
+  .dark .erp-m-input {
+    background: rgba(15, 23, 42, 0.85);
+    border-color: rgba(71, 85, 105, 0.7);
+    color: #f8fafc;
+  }
+
+  .erp-m-input:focus {
+    border-color: #7d1747;
+    box-shadow: 0 0 0 3px rgba(125, 23, 71, 0.16);
+  }
+}
+
+.erp-m-input.pl-8 { padding-left: 2.25rem; }
+.erp-m-input.pl-9 { padding-left: 2.5rem; }
+.erp-m-input.pl-10 { padding-left: 2.75rem; }
+.erp-m-input.pl-11 { padding-left: 3rem; }
+
+/* Mobile Bottom Sheet Modal */
+.erp-m-sheet-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 9990;
+  background: rgba(15, 23, 42, 0.55);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  animation: erpMobileFadeIn 150ms ease-out;
+}
+
+.erp-m-sheet {
+  width: 100%;
+  max-height: 92dvh;
+  background: #ffffff;
+  border-top-left-radius: 24px;
+  border-top-right-radius: 24px;
+  box-shadow: 0 -16px 40px -10px rgba(15, 23, 42, 0.35);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  padding-bottom: max(env(safe-area-inset-bottom, 0px), 12px);
+  animation: erpMobileSlideUp 180ms cubic-bezier(0.2, 0.9, 0.25, 1);
+}
+
+.dark .erp-m-sheet {
+  background: #0f172a;
+  border-top: 1px solid rgba(148, 163, 184, 0.2);
+}
+
+/* Hide scrollbars on horizontal filter pill strips */
+.erp-m-no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.erp-m-no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* Smooth page enter transition (within 180ms GPU budget) */
+.erp-m-page-enter {
+  animation: erpMobilePageIn 160ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+/* Mobile host wrapper for specialized ERP views rendered inside More (strictly mobile-scoped) */
+.erp-mobile-module-host {
+  width: 100%;
+  max-width: 100vw;
+  overflow-x: hidden;
+  box-sizing: border-box;
+}
+
+.erp-mobile-module-host > * {
+  max-width: 100%;
+  min-width: 0;
+}
+
+.erp-mobile-module-host input,
+.erp-mobile-module-host select,
+.erp-mobile-module-host textarea {
+  font-size: 16px;
+  max-width: 100%;
+}
+
+.erp-mobile-module-host button {
+  touch-action: manipulation;
+  transition: transform 110ms ease, opacity 110ms ease;
+}
+
+.erp-mobile-module-host button:active {
+  transform: scale(0.96);
+  opacity: 0.9;
+}
+
+.erp-mobile-module-host table {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  box-sizing: border-box;
+  margin-inline: 0;
+}
+
+@media (max-width: 767px) {
+  .erp-mobile-module-host .grid-cols-3,
+  .erp-mobile-module-host .grid-cols-4,
+  .erp-mobile-module-host .grid-cols-5,
+  .erp-mobile-module-host .grid-cols-6 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .erp-mobile-module-host [class*="min-w-["] {
+    min-width: 0 !important;
+  }
+  .erp-mobile-module-host .overflow-auto,
+  .erp-mobile-module-host .overflow-x-auto {
+    max-width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  .erp-mobile-module-host .whitespace-nowrap {
+    white-space: normal;
+  }
+}
+
+@media (max-width: 390px) {
+  .erp-mobile-module-host .grid-cols-3,
+  .erp-mobile-module-host .grid-cols-4,
+  .erp-mobile-module-host .grid-cols-5,
+  .erp-mobile-module-host .grid-cols-6 {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@keyframes erpMobileFadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes erpMobileSlideUp {
+  from {
+    transform: translateY(24px);
+    opacity: 0.85;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+@keyframes erpMobilePageIn {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes erpMobileItemPop {
+  0% {
+    opacity: 0.65;
+    transform: scale(0.97) translateY(-4px);
+    background-color: rgba(16, 185, 129, 0.22);
+  }
+  45% {
+    opacity: 1;
+    transform: scale(1.01) translateY(0);
+    background-color: rgba(16, 185, 129, 0.14);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+    background-color: transparent;
+  }
+}
+
+@keyframes erpMobileBadgeBounce {
+  0% {
+    transform: scale(0.85);
+  }
+  50% {
+    transform: scale(1.28);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes erpMobileToastIn {
+  0% {
+    opacity: 0;
+    transform: translateY(16px) scale(0.94);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .erp-m-card,
+  .erp-m-tap,
+  .erp-m-item-added,
+  .erp-m-badge-pop,
+  .erp-m-toast-in,
+  .erp-m-sheet-backdrop,
+  .erp-m-sheet,
+  .erp-m-page-enter {
+    animation: none !important;
+    transition: none !important;
+  }
+}

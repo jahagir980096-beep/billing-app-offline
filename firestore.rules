@@ -1,0 +1,2131 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global Safety Net Default Deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedBootstrappedAdmin() {
+      return isSignedIn()
+        && request.auth.token.email_verified == true
+        && request.auth.token.email in ['jahagir8525@gmail.com', 'jahagir980096@gmail.com'];
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() > 0 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isOptionalString(data, key, maxLen) {
+      return !(key in data) || data[key] == null || (data[key] is string && data[key].size() <= maxLen);
+    }
+
+    function isOptionalBool(data, key) {
+      return !(key in data) || data[key] == null || data[key] is bool;
+    }
+
+    function isOptionalNumber(data, key) {
+      return !(key in data) || data[key] == null || data[key] is number;
+    }
+
+    // Active ERP session document bound to request.auth.uid
+    function hasActiveSession() {
+      return isSignedIn()
+        && exists(/databases/$(database)/documents/active_sessions/$(request.auth.uid));
+    }
+
+    function activeSessionData() {
+      return get(/databases/$(database)/documents/active_sessions/$(request.auth.uid)).data;
+    }
+
+    function isSuperAdminRoleName(role) {
+      return role in ['super_admin', 'owner'];
+    }
+
+    function isAdminRoleName(role) {
+      return role in ['super_admin', 'owner', 'branch_admin', 'admin'];
+    }
+
+    // Strictly verifies Super Admin identity (Global ERP Owner / Super Admin)
+    function isEffectiveSuperAdmin() {
+      return (hasActiveSession()
+        && activeSessionData().isAdmin == true
+        && isSuperAdminRoleName(activeSessionData().role))
+        || isVerifiedBootstrappedAdmin();
+    }
+
+    // Super Admin profiles must always remain active, non-deleted, and global (never branch-assigned)
+    function isValidSuperAdminProfile(data) {
+      return isSuperAdminRoleName(data.role)
+        && data.status == 'active'
+        && data.get('isDeleted', false) == false
+        && data.get('branchId', '') == '';
+    }
+
+    // Strictly verifies Admin identity for protected Gmail / Cloud Account disconnect actions
+    function isEffectiveAdmin() {
+      return (hasActiveSession()
+        && activeSessionData().isAdmin == true
+        && isAdminRoleName(activeSessionData().role))
+        || isVerifiedBootstrappedAdmin();
+    }
+
+    function isConcreteBranchId(branchId) {
+      return branchId is string && branchId.size() > 0 && branchId.size() <= 60 && branchId != 'ALL';
+    }
+
+    function isValidMonthKey(m) {
+      return m is string && m.size() == 7 && m.matches('^[0-9]{4}-[0-9]{2}$');
+    }
+
+    function isValidDateStr(d) {
+      return d is string && d.size() == 10 && d.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$');
+    }
+
+    // Prevents changing a saved bill's branchId or overwriting its recorded historical branchName / branchShopName
+    // while still permitting one-time backfill if a legacy bill genuinely lacked those fields.
+    function preservesImmutableBillSnapshot() {
+      return incoming().branchId == existing().branchId
+        && (!('branchName' in existing()) || existing().branchName == null || existing().branchName == '' || incoming().branchName == existing().branchName)
+        && (!('branchShopName' in existing()) || existing().branchShopName == null || existing().branchShopName == '' || incoming().branchShopName == existing().branchShopName);
+    }
+
+    function isVerifiedAdminUserDoc(userId, role) {
+      return exists(/databases/$(database)/documents/users/$(userId))
+        && get(/databases/$(database)/documents/users/$(userId)).data.get('status', 'active') == 'active'
+        && get(/databases/$(database)/documents/users/$(userId)).data.get('isDeleted', false) != true
+        && isAdminRoleName(get(/databases/$(database)/documents/users/$(userId)).data.role)
+        && get(/databases/$(database)/documents/users/$(userId)).data.role == role;
+    }
+
+    function isEffectiveOrVerifiedAdminOverride(data) {
+      return isEffectiveAdmin()
+        || (isSignedIn()
+          && 'verifiedAdminId' in data
+          && 'verifiedAdminRole' in data
+          && data.verifiedAdminId is string
+          && data.verifiedAdminRole is string
+          && isVerifiedAdminUserDoc(data.verifiedAdminId, data.verifiedAdminRole));
+    }
+
+    function userDocHasAllBranchAccess(u) {
+      return u.role in ['supervisor', 'driver']
+        && (
+          u.get('branchAccessMode', '') == 'all'
+          || u.get('branchId', '') == 'ALL'
+          || (u.role == 'supervisor'
+            && !(u.get('branchAccessMode', '') in ['single', 'multiple'])
+            && 'supervisorPermissions' in u
+            && u.supervisorPermissions.get('viewAllBranches', false) == true)
+          || (u.role == 'driver'
+            && !(u.get('branchAccessMode', '') in ['single', 'multiple'])
+            && 'driverPermissions' in u
+            && u.driverPermissions.get('viewAllAssignedBranches', false) == true)
+        );
+    }
+
+    function userDocHasMultiBranchAccess(u) {
+      return u.role in ['supervisor', 'driver']
+        && (
+          userDocHasAllBranchAccess(u)
+          || u.get('branchAccessMode', '') == 'multiple'
+          || ('authorizedBranchIds' in u
+            && u.authorizedBranchIds is list
+            && u.authorizedBranchIds.size() > 1)
+        );
+    }
+
+    function matchesVerifiedNonAdminUserDoc(data, u) {
+      let mode = data.get('branchAccessMode', 'single');
+      let modeValid = (mode == 'single')
+        || (mode == 'multiple' && userDocHasMultiBranchAccess(u))
+        || (mode == 'all' && userDocHasAllBranchAccess(u));
+      let branchValid = (data.branchId == 'ALL' && userDocHasMultiBranchAccess(u))
+        || (isConcreteBranchId(data.branchId)
+          && (
+            userDocHasAllBranchAccess(u)
+            || u.get('branchId', '') == data.branchId
+            || ('authorizedBranchIds' in u
+              && u.authorizedBranchIds is list
+              && data.branchId in u.authorizedBranchIds)
+          ));
+      let authListValid = !('authorizedBranchIds' in data)
+        || data.authorizedBranchIds == null
+        || userDocHasAllBranchAccess(u)
+        || (
+          'authorizedBranchIds' in u
+          && u.authorizedBranchIds is list
+          && data.authorizedBranchIds.hasOnly(u.authorizedBranchIds.concat([u.get('branchId', '')]))
+        )
+        || (
+          isConcreteBranchId(u.get('branchId', ''))
+          && data.authorizedBranchIds.hasOnly([u.get('branchId', '')])
+        );
+      return u.get('status', 'active') == 'active'
+        && u.get('isDeleted', false) != true
+        && !isAdminRoleName(u.role)
+        && u.role == data.role
+        && modeValid
+        && branchValid
+        && authListValid;
+    }
+
+    function isVerifiedNonAdminSessionDoc(data) {
+      return exists(/databases/$(database)/documents/users/$(data.userId))
+        && matchesVerifiedNonAdminUserDoc(
+          data,
+          get(/databases/$(database)/documents/users/$(data.userId)).data
+        );
+    }
+
+    function isValidActiveSessionWrite(sessionUid, data) {
+      let baseValid = request.auth.uid == sessionUid
+        && data.keys().hasOnly(['uid', 'userId', 'role', 'isAdmin', 'branchId', 'branchAccessMode', 'authorizedBranchIds', 'updatedAt'])
+        && data.uid == request.auth.uid
+        && data.userId is string && data.userId.size() > 0 && data.userId.size() <= 128
+        && data.role is string && data.role.size() > 0 && data.role.size() <= 40
+        && data.isAdmin is bool
+        && data.branchId is string && data.branchId.size() > 0 && data.branchId.size() <= 60
+        && (!('branchAccessMode' in data) || data.branchAccessMode == null || data.branchAccessMode in ['single', 'multiple', 'all'])
+        && (!('authorizedBranchIds' in data) || data.authorizedBranchIds == null || (data.authorizedBranchIds is list && data.authorizedBranchIds.size() <= 50))
+        && data.updatedAt is string && data.updatedAt.size() > 0 && data.updatedAt.size() <= 50;
+      let adminClaimValid = data.isAdmin == true
+        && isAdminRoleName(data.role)
+        && (isVerifiedBootstrappedAdmin() || isVerifiedAdminUserDoc(data.userId, data.role));
+      let nonAdminClaimValid = data.isAdmin == false
+        && !isAdminRoleName(data.role)
+        && isVerifiedNonAdminSessionDoc(data);
+      return baseValid && (adminClaimValid || nonAdminClaimValid);
+    }
+
+    function isValidBranch(data) {
+      return data.branchCode is string && data.branchCode.size() > 0 && data.branchCode.size() <= 40
+        && isOptionalString(data, 'barcodePrefix', 10)
+        && data.name is string && data.name.size() > 0 && data.name.size() <= 140
+        && isOptionalString(data, 'shopName', 160)
+        && isOptionalString(data, 'shopNameAr', 160)
+        && isOptionalString(data, 'username', 80)
+        && isOptionalString(data, 'managerName', 120)
+        && isOptionalString(data, 'warehouseLocation', 200)
+        && isOptionalString(data, 'taxGstNumber', 80)
+        && isOptionalString(data, 'address', 300)
+        && isOptionalString(data, 'phone', 60)
+        && isOptionalString(data, 'email', 160)
+        && isOptionalBool(data, 'isActive')
+        && isOptionalBool(data, 'isDeleted')
+        && isOptionalString(data, 'deletedAt', 60)
+        && isOptionalString(data, 'deletedBy', 120)
+        && isOptionalString(data, 'deleteReason', 300)
+        && isOptionalString(data, 'createdAt', 60)
+        && isOptionalString(data, 'updatedAt', 60)
+        && (!('status' in data) || data.status == null || data.status in ['active', 'inactive']);
+    }
+
+    function isValidEmployeeProfile(data) {
+      return data.name is string && data.name.size() > 0 && data.name.size() <= 120
+        && data.role is string && data.role.size() > 0 && data.role.size() <= 40
+        && data.status in ['active', 'inactive']
+        && isOptionalString(data, 'branchId', 60)
+        && isOptionalString(data, 'username', 80)
+        && isOptionalString(data, 'email', 160)
+        && isOptionalString(data, 'phone', 60)
+        && isOptionalNumber(data, 'sessionVersion')
+        && isOptionalBool(data, 'isDeleted')
+        && isOptionalString(data, 'deletedAt', 60)
+        && isOptionalString(data, 'deletedBy', 120)
+        && isOptionalString(data, 'deleteReason', 300)
+        && isOptionalString(data, 'archivedUsername', 80)
+        && isOptionalString(data, 'archivedEmail', 160)
+        && isOptionalString(data, 'updatedAt', 60);
+    }
+
+    function isValidErpAuditLog(data) {
+      return data.actionType in [
+          'BRANCH_CREATED',
+          'BRANCH_UPDATED',
+          'BRANCH_DEACTIVATED',
+          'BRANCH_ACTIVATED',
+          'BRANCH_DELETED',
+          'STAFF_CREATED',
+          'STAFF_UPDATED',
+          'STAFF_TRANSFERRED',
+          'STAFF_DEACTIVATED',
+          'STAFF_ACTIVATED',
+          'STAFF_DELETED',
+          'PAYMENT_VOUCHER_UPDATED',
+          'PAYMENT_VOUCHER_DELETED'
+        ]
+        && data.targetType in ['branch', 'staff', 'payment_voucher']
+        && data.targetId is string && data.targetId.size() > 0 && data.targetId.size() <= 128
+        && data.performedBy is string && data.performedBy.size() > 0 && data.performedBy.size() <= 120
+        && data.timestamp is string && data.timestamp.size() > 0 && data.timestamp.size() <= 60
+        && isOptionalString(data, 'id', 128)
+        && isOptionalString(data, 'targetName', 160)
+        && isOptionalString(data, 'branchId', 60)
+        && isOptionalString(data, 'performedById', 128)
+        && isOptionalString(data, 'performedByRole', 40)
+        && isOptionalString(data, 'userId', 128)
+        && isOptionalString(data, 'role', 40)
+        && isOptionalString(data, 'action', 80)
+        && isOptionalString(data, 'ipAddress', 80)
+        && isOptionalString(data, 'reason', 300)
+        && isOptionalString(data, 'beforeAfterSummary', 1000)
+        && (!('previousData' in data) || data.previousData == null || data.previousData is map)
+        && (!('newData' in data) || data.newData == null || data.newData is map);
+    }
+
+    function isValidZebraGC420tConfig(data) {
+      return data.printerModel is string && data.printerModel.size() > 0 && data.printerModel.size() <= 40
+        && data.widthMm is number && data.widthMm >= 20 && data.widthMm <= 120
+        && data.heightMm is number && data.heightMm >= 15 && data.heightMm <= 100
+        && data.gapMm is number && data.gapMm >= 0 && data.gapMm <= 20
+        && data.printMethod in ['DIRECT_THERMAL', 'THERMAL_TRANSFER']
+        && data.mediaType in ['GAP_NOTCH', 'BLACK_MARK', 'CONTINUOUS']
+        && data.darkness is number && data.darkness >= 0 && data.darkness <= 30
+        && data.printSpeed is number && data.printSpeed >= 2 && data.printSpeed <= 6
+        && data.showSellingPrice is bool
+        && data.showPriceCode is bool
+        && data.showItemCode is bool
+        && data.showSecondaryName is bool;
+    }
+
+    function isValidPaymentVoucher(data) {
+      return isConcreteBranchId(data.branchId)
+        && data.pvNumber is string && data.pvNumber.size() > 0 && data.pvNumber.size() <= 50
+        && data.supplierId is string && data.supplierId.size() > 0 && data.supplierId.size() <= 128
+        && data.amount is number && data.amount > 0
+        && data.date is string && data.date.size() > 0 && data.date.size() <= 30
+        && isOptionalString(data, 'supplierName', 160)
+        && isOptionalString(data, 'branchCode', 40)
+        && isOptionalString(data, 'branchName', 140)
+        && isOptionalString(data, 'branchShopName', 160)
+        && isOptionalString(data, 'branchAddress', 300)
+        && isOptionalString(data, 'branchPhone', 60)
+        && isOptionalString(data, 'lastEditedBy', 120)
+        && isOptionalString(data, 'lastEditReason', 300)
+        && (!('clearedInvoices' in data) || data.clearedInvoices == null || (data.clearedInvoices is list && data.clearedInvoices.size() <= 200))
+        && (!('branchSnapshot' in data) || data.branchSnapshot == null || data.branchSnapshot is map);
+    }
+
+    function isValidRechargeOperator(data) {
+      return isConcreteBranchId(data.branchId)
+        && data.operatorName is string && data.operatorName.size() > 0 && data.operatorName.size() <= 100
+        && data.openingBalance is number
+        && data.currentBalance is number
+        && data.commissionType in ['percentage', 'fixed_margin']
+        && data.commissionRate is number && data.commissionRate >= 0
+        && data.isActive is bool
+        && isOptionalString(data, 'branchName', 140)
+        && isOptionalString(data, 'presetKey', 30)
+        && isOptionalNumber(data, 'costRate')
+        && isOptionalString(data, 'createdAt', 60)
+        && isOptionalString(data, 'createdBy', 120)
+        && isOptionalString(data, 'updatedAt', 60)
+        && isOptionalString(data, 'updatedBy', 120);
+    }
+
+    function isValidRechargeTransaction(data) {
+      return isConcreteBranchId(data.branchId)
+        && data.idempotencyKey is string && data.idempotencyKey.size() > 0 && data.idempotencyKey.size() <= 128
+        && data.receiptNumber is string && data.receiptNumber.size() > 0 && data.receiptNumber.size() <= 60
+        && data.operatorId is string && data.operatorId.size() > 0 && data.operatorId.size() <= 128
+        && data.operatorName is string && data.operatorName.size() > 0 && data.operatorName.size() <= 100
+        && isValidDateStr(data.date)
+        && isValidMonthKey(data.monthKey)
+        && data.timestamp is string && data.timestamp.size() > 0 && data.timestamp.size() <= 60
+        && data.rechargeAmount is number && data.rechargeAmount >= 0
+        && data.customerPaid is number && data.customerPaid >= 0
+        && data.profit is number
+        && data.paymentMethod in ['cash', 'card', 'bank_transfer', 'credit']
+        && data.balanceBefore is number
+        && data.balanceAfter is number
+        && data.employeeId is string && data.employeeId.size() > 0 && data.employeeId.size() <= 128
+        && data.employeeName is string && data.employeeName.size() > 0 && data.employeeName.size() <= 120
+        && (!('customFields' in data) || data.customFields == null || data.customFields is map)
+        && isOptionalString(data, 'branchName', 140)
+        && isOptionalString(data, 'customerName', 140)
+        && isOptionalString(data, 'customerMobile', 40)
+        && isOptionalString(data, 'notes', 500)
+        && isOptionalBool(data, 'isEdited')
+        && isOptionalString(data, 'editedAt', 60)
+        && isOptionalString(data, 'editedBy', 120)
+        && isOptionalString(data, 'editReason', 300)
+        && isOptionalString(data, 'verifiedAdminId', 128)
+        && isOptionalString(data, 'verifiedAdminRole', 40)
+        && isOptionalString(data, 'createdAt', 60)
+        && isOptionalString(data, 'updatedAt', 60);
+    }
+
+    function isValidRechargeTopup(data) {
+      return isConcreteBranchId(data.branchId)
+        && data.idempotencyKey is string && data.idempotencyKey.size() > 0 && data.idempotencyKey.size() <= 128
+        && data.operatorId is string && data.operatorId.size() > 0 && data.operatorId.size() <= 128
+        && data.operatorName is string && data.operatorName.size() > 0 && data.operatorName.size() <= 100
+        && isValidDateStr(data.date)
+        && isValidMonthKey(data.monthKey)
+        && data.timestamp is string && data.timestamp.size() > 0 && data.timestamp.size() <= 60
+        && data.amount is number && data.amount != 0
+        && data.balanceBefore is number
+        && data.balanceAfter is number
+        && data.createdById is string && data.createdById.size() > 0 && data.createdById.size() <= 128
+        && data.createdByName is string && data.createdByName.size() > 0 && data.createdByName.size() <= 120
+        && isOptionalString(data, 'branchName', 140)
+        && isOptionalString(data, 'referenceNo', 100)
+        && isOptionalString(data, 'notes', 500)
+        && isOptionalString(data, 'createdAt', 60);
+    }
+
+    function isValidRechargeDailyLedger(data) {
+      return isConcreteBranchId(data.branchId)
+        && data.operatorId is string && data.operatorId.size() > 0 && data.operatorId.size() <= 128
+        && data.operatorName is string && data.operatorName.size() > 0 && data.operatorName.size() <= 100
+        && isValidDateStr(data.date)
+        && isValidMonthKey(data.monthKey)
+        && data.openingBalance is number
+        && data.moneyAdded is number && data.moneyAdded >= 0
+        && data.totalRecharge is number && data.totalRecharge >= 0
+        && data.totalCollected is number && data.totalCollected >= 0
+        && data.commissionProfit is number
+        && data.closingBalance is number
+        && data.transactionCount is number && data.transactionCount >= 0
+        && isOptionalString(data, 'updatedAt', 60);
+    }
+
+    function isValidRechargeColumnConfig(data, docBranchId) {
+      return isConcreteBranchId(data.branchId)
+        && data.branchId == docBranchId
+        && data.columns is list && data.columns.size() <= 30
+        && isOptionalString(data, 'updatedAt', 60)
+        && isOptionalString(data, 'updatedBy', 120);
+    }
+
+    function isValidRechargeDayClosing(data) {
+      return isConcreteBranchId(data.branchId)
+        && isValidDateStr(data.date)
+        && isValidMonthKey(data.monthKey)
+        && data.status in ['CLOSED', 'UNLOCKED']
+        && data.isLocked is bool
+        && data.closedByUserId is string && data.closedByUserId.size() > 0 && data.closedByUserId.size() <= 128
+        && data.closedByUserName is string && data.closedByUserName.size() > 0 && data.closedByUserName.size() <= 120
+        && data.closedByRole in ['Admin', 'Salesman']
+        && data.closedAt is string && data.closedAt.size() > 0 && data.closedAt.size() <= 60
+        && data.operatorSummaries is list && data.operatorSummaries.size() <= 100
+        && data.totalOpeningBalance is number
+        && data.totalMoneyAdded is number
+        && data.totalRechargeSales is number
+        && data.totalCashShouldHave is number
+        && data.totalProfit is number
+        && data.totalClosingBalance is number
+        && data.totalTransactions is number && data.totalTransactions >= 0
+        && isOptionalString(data, 'branchName', 140)
+        && isOptionalString(data, 'unlockedByUserId', 128)
+        && isOptionalString(data, 'unlockedByUserName', 120)
+        && isOptionalString(data, 'unlockedAt', 60)
+        && isOptionalString(data, 'unlockReason', 400)
+        && isOptionalString(data, 'verifiedAdminId', 128)
+        && isOptionalString(data, 'verifiedAdminRole', 40)
+        && isOptionalString(data, 'updatedAt', 60);
+    }
+
+    function isValidRechargeMonthClosing(data) {
+      return isConcreteBranchId(data.branchId)
+        && isValidMonthKey(data.monthKey)
+        && data.invoiceNumber is string && data.invoiceNumber.size() > 0 && data.invoiceNumber.size() <= 60
+        && data.status in ['CLOSED', 'UNLOCKED']
+        && data.isLocked is bool
+        && data.closedByUserId is string && data.closedByUserId.size() > 0 && data.closedByUserId.size() <= 128
+        && data.closedByUserName is string && data.closedByUserName.size() > 0 && data.closedByUserName.size() <= 120
+        && data.closedByRole in ['Admin', 'Salesman']
+        && data.closedAt is string && data.closedAt.size() > 0 && data.closedAt.size() <= 60
+        && isValidDateStr(data.closingDate)
+        && data.operatorSummaries is list && data.operatorSummaries.size() <= 100
+        && data.totalOpeningBalance is number
+        && data.totalMoneyAdded is number
+        && data.totalRechargeSales is number
+        && data.totalCollected is number
+        && data.totalMonthlyProfit is number
+        && data.totalClosingBalance is number
+        && data.totalTransactions is number && data.totalTransactions >= 0
+        && data.dailyPostId is string && data.dailyPostId.size() > 0 && data.dailyPostId.size() <= 128
+        && data.cashPostId is string && data.cashPostId.size() > 0 && data.cashPostId.size() <= 128
+        && data.postedToDailySales is bool
+        && data.postedToDailyCash is bool
+        && (!('dailyBreakdown' in data) || (data.dailyBreakdown is list && data.dailyBreakdown.size() <= 35))
+        && (!('postedDailyEntryIds' in data) || (data.postedDailyEntryIds is list && data.postedDailyEntryIds.size() <= 35))
+        && (!('invoiceHistory' in data) || (data.invoiceHistory is list && data.invoiceHistory.size() <= 50))
+        && (!('transferStatus' in data) || data.transferStatus in ['PENDING_INVOICE', 'TRANSFERRED', 'REVERSED'])
+        && isOptionalString(data, 'invoiceSavedAt', 60)
+        && isOptionalString(data, 'invoiceSavedByUserId', 128)
+        && isOptionalString(data, 'invoiceSavedByUserName', 120)
+        && isOptionalString(data, 'invoiceNotes', 400)
+        && isOptionalString(data, 'branchName', 140)
+        && isOptionalString(data, 'unlockedByUserId', 128)
+        && isOptionalString(data, 'unlockedByUserName', 120)
+        && isOptionalString(data, 'unlockedAt', 60)
+        && isOptionalString(data, 'unlockReason', 400)
+        && isOptionalString(data, 'verifiedAdminId', 128)
+        && isOptionalString(data, 'verifiedAdminRole', 40)
+        && isOptionalString(data, 'updatedAt', 60);
+    }
+
+    function isValidRechargeRegisterEntry(data) {
+      return isConcreteBranchId(data.branchId)
+        && isValidDateStr(data.date)
+        && isValidMonthKey(data.monthKey)
+        && (!('operatorKey' in data) || (data.operatorKey is string && data.operatorKey.size() >= 2 && data.operatorKey.size() <= 48 && data.operatorKey.matches('^[a-z0-9_-]+$')))
+        && isOptionalString(data, 'operatorName', 60)
+        && data.prevMachineBalance is number
+        && data.prevCashBalance is number
+        && data.machineBalance is number
+        && data.cashBalance is number
+        && data.profit is number
+        && data.finalBalance is number
+        && data.createdById is string && data.createdById.size() > 0 && data.createdById.size() <= 128
+        && data.createdByUsername is string && data.createdByUsername.size() > 0 && data.createdByUsername.size() <= 120
+        && data.createdByName is string && data.createdByName.size() > 0 && data.createdByName.size() <= 120
+        && data.createdAt is string && data.createdAt.size() > 0 && data.createdAt.size() <= 60
+        && data.updatedById is string && data.updatedById.size() > 0 && data.updatedById.size() <= 128
+        && data.updatedByUsername is string && data.updatedByUsername.size() > 0 && data.updatedByUsername.size() <= 120
+        && data.updatedByName is string && data.updatedByName.size() > 0 && data.updatedByName.size() <= 120
+        && data.updatedAt is string && data.updatedAt.size() > 0 && data.updatedAt.size() <= 60
+        && isOptionalString(data, 'branchName', 140)
+        && isOptionalString(data, 'notes', 400)
+        && isOptionalBool(data, 'isEdited')
+        && isOptionalNumber(data, 'editCount')
+        && isOptionalString(data, 'lastEditReason', 400);
+    }
+
+    function isValidRechargeRegisterLine(data) {
+      return isConcreteBranchId(data.branchId)
+        && data.operatorKey is string
+        && data.operatorKey.size() >= 2
+        && data.operatorKey.size() <= 48
+        && data.operatorKey.matches('^[a-z0-9_-]+$')
+        && data.parentOperator in ['ooredoo', 'vodafone', 'paythem', 'custom']
+        && data.label is string && data.label.size() > 0 && data.label.size() <= 60
+        && data.shortCode is string && data.shortCode.size() > 0 && data.shortCode.size() <= 8
+        && data.sortOrder is number
+        && data.isActive is bool
+        && data.createdAt is string && data.createdAt.size() > 0 && data.createdAt.size() <= 60
+        && data.updatedAt is string && data.updatedAt.size() > 0 && data.updatedAt.size() <= 60
+        && isOptionalString(data, 'branchName', 140)
+        && isOptionalString(data, 'createdBy', 120)
+        && isOptionalString(data, 'updatedBy', 120);
+    }
+
+    function isValidRechargeAuditLog(data) {
+      return isConcreteBranchId(data.branchId)
+        && data.actionType in [
+          'OPERATOR_CREATED',
+          'OPERATOR_UPDATED',
+          'OPERATOR_TOGGLED',
+          'REGISTER_LINE_CREATED',
+          'REGISTER_LINE_UPDATED',
+          'REGISTER_LINE_TOGGLED',
+          'TOPUP_ADDED',
+          'TX_CREATED',
+          'TX_EDITED',
+          'COLUMN_CONFIG_UPDATED',
+          'DAY_CLOSED',
+          'DAY_UNLOCKED',
+          'MONTH_CLOSED',
+          'MONTH_INVOICE_POSTED',
+          'MONTH_UNLOCKED'
+        ]
+        && data.targetId is string && data.targetId.size() > 0 && data.targetId.size() <= 128
+        && data.performedById is string && data.performedById.size() > 0 && data.performedById.size() <= 128
+        && data.performedByName is string && data.performedByName.size() > 0 && data.performedByName.size() <= 120
+        && data.performedByRole is string && data.performedByRole.size() > 0 && data.performedByRole.size() <= 40
+        && data.summary is string && data.summary.size() > 0 && data.summary.size() <= 1000
+        && data.timestamp is string && data.timestamp.size() > 0 && data.timestamp.size() <= 60
+        && isOptionalString(data, 'monthKey', 10)
+        && isOptionalString(data, 'performedByUsername', 120)
+        && isOptionalString(data, 'reason', 400)
+        && (!('before' in data) || data.before == null || data.before is map)
+        && (!('after' in data) || data.after == null || data.after is map);
+    }
+
+    function isValidBarcodeRegistryEntry(data, barcodeKey) {
+      return data.barcode is string
+        && data.barcode.size() >= 4
+        && data.barcode.size() <= 40
+        && data.barcode == barcodeKey
+        && isConcreteBranchId(data.branchId)
+        && data.module in ['mobile', 'watch', 'accessory', 'service']
+        && data.itemId is string && data.itemId.size() > 0 && data.itemId.size() <= 128
+        && data.productIdentity is string && data.productIdentity.size() > 0 && data.productIdentity.size() <= 200
+        && isOptionalString(data, 'id', 40)
+        && isOptionalString(data, 'createdAt', 60)
+        && isOptionalString(data, 'updatedAt', 60)
+        && isOptionalString(data, 'actorUid', 128)
+        && isOptionalString(data, 'actorRole', 40);
+    }
+
+    function isValidAppRelease(data) {
+      return data.keys().hasAll([
+          'id',
+          'version',
+          'channel',
+          'status',
+          'title',
+          'releaseNotes',
+          'feedUrl',
+          'downloadUrl',
+          'sha512',
+          'fileSizeBytes',
+          'mandatory',
+          'signatureRequired',
+          'publisherName',
+          'minSupportedVersion',
+          'publishedBy',
+          'publishedByRole',
+          'publishedAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id',
+          'version',
+          'channel',
+          'status',
+          'title',
+          'releaseNotes',
+          'feedUrl',
+          'downloadUrl',
+          'sha512',
+          'fileSizeBytes',
+          'mandatory',
+          'signatureRequired',
+          'publisherName',
+          'minSupportedVersion',
+          'publishedBy',
+          'publishedByRole',
+          'publishedAt',
+          'updatedAt'
+        ])
+        && data.id is string && data.id.size() > 0 && data.id.size() <= 60
+        && data.version is string && data.version.matches('^[0-9]+\\.[0-9]+\\.[0-9]+$') && data.version.size() <= 30
+        && data.channel in ['stable', 'beta']
+        && data.status in ['active', 'paused', 'archived']
+        && data.title is string && data.title.size() > 0 && data.title.size() <= 120
+        && data.releaseNotes is string && data.releaseNotes.size() > 0 && data.releaseNotes.size() <= 4000
+        && data.feedUrl is string && data.feedUrl.size() <= 500 && data.feedUrl.matches('^https://[a-zA-Z0-9.-]+(/.*)?$')
+        && data.downloadUrl is string && data.downloadUrl.size() <= 500 && data.downloadUrl.matches('^https://[a-zA-Z0-9.-]+(/.*)?$')
+        && data.sha512 is string && data.sha512.size() <= 200
+        && data.fileSizeBytes is number && data.fileSizeBytes >= 0
+        && data.mandatory is bool
+        && data.signatureRequired is bool
+        && data.publisherName is string && data.publisherName.size() > 0 && data.publisherName.size() <= 120
+        && data.minSupportedVersion is string && data.minSupportedVersion.matches('^[0-9]+\\.[0-9]+\\.[0-9]+$') && data.minSupportedVersion.size() <= 30
+        && data.publishedBy is string && data.publishedBy.size() > 0 && data.publishedBy.size() <= 120
+        && data.publishedByRole is string && data.publishedByRole.size() > 0 && data.publishedByRole.size() <= 40
+        && data.publishedAt is string && data.publishedAt.size() > 0 && data.publishedAt.size() <= 60
+        && data.updatedAt is string && data.updatedAt.size() > 0 && data.updatedAt.size() <= 60;
+    }
+
+    // Shop Money Access — Strictly Branch-Isolated Separate Ledger Validators & Permission Helpers
+    function isValidShopMoneyAccessRecord(data) {
+      return data.keys().hasAll([
+          'id',
+          'branchId',
+          'branchName',
+          'invoiceNumber',
+          'date',
+          'amount',
+          'receivedBy',
+          'note',
+          'settlementStatus',
+          'adjustmentReference',
+          'adjustmentDate',
+          'adjustedBy',
+          'createdBy',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id',
+          'branchId',
+          'branchName',
+          'invoiceNumber',
+          'date',
+          'amount',
+          'receivedBy',
+          'note',
+          'settlementStatus',
+          'adjustmentReference',
+          'adjustmentDate',
+          'adjustedBy',
+          'createdBy',
+          'editedBy',
+          'createdAt',
+          'updatedAt'
+        ])
+        && isValidId(data.id)
+        && isConcreteBranchId(data.branchId)
+        && data.branchName is string && data.branchName.size() > 0 && data.branchName.size() <= 140
+        && data.invoiceNumber is string && data.invoiceNumber.size() >= 3 && data.invoiceNumber.size() <= 60
+        && isValidDateStr(data.date)
+        && data.amount is number && data.amount > 0
+        && data.receivedBy is string && data.receivedBy.size() <= 120
+        && data.note is string && data.note.size() <= 500
+        && data.settlementStatus in ['PENDING', 'ADJUSTED']
+        && data.adjustmentReference is string && data.adjustmentReference.size() <= 120
+        && data.adjustmentDate is string && data.adjustmentDate.size() <= 30
+        && data.adjustedBy is string && data.adjustedBy.size() <= 120
+        && data.createdBy is string && data.createdBy.size() > 0 && data.createdBy.size() <= 120
+        && (!('editedBy' in data) || (data.editedBy is string && data.editedBy.size() <= 120))
+        && data.createdAt is string && data.createdAt.size() > 0 && data.createdAt.size() <= 60
+        && data.updatedAt is string && data.updatedAt.size() > 0 && data.updatedAt.size() <= 60
+        && (
+          (data.settlementStatus == 'PENDING'
+            && data.adjustmentReference == ''
+            && data.adjustmentDate == ''
+            && data.adjustedBy == '')
+          || (data.settlementStatus == 'ADJUSTED'
+            && isValidDateStr(data.adjustmentDate)
+            && data.adjustedBy.size() > 0)
+        );
+    }
+
+    function hasActiveShopMoneyEmployee() {
+      return hasActiveSession()
+        && exists(/databases/$(database)/documents/users/$(activeSessionData().userId))
+        && get(/databases/$(database)/documents/users/$(activeSessionData().userId)).data.get('status', 'active') == 'active'
+        && get(/databases/$(database)/documents/users/$(activeSessionData().userId)).data.get('isDeleted', false) != true;
+    }
+
+    function shopMoneyEmployeeData() {
+      return get(/databases/$(database)/documents/users/$(activeSessionData().userId)).data;
+    }
+
+    function canAccessShopMoneyBranch(branchId) {
+      return isEffectiveAdmin()
+        || (hasActiveShopMoneyEmployee()
+          && isConcreteBranchId(branchId)
+          && activeSessionData().branchId == branchId
+          && (
+            shopMoneyEmployeeData().branchId == branchId
+            || ('authorizedBranchIds' in shopMoneyEmployeeData()
+              && shopMoneyEmployeeData().authorizedBranchIds is list
+              && branchId in shopMoneyEmployeeData().authorizedBranchIds)
+          ));
+    }
+
+    function hasAllBranchesPortalAccess() {
+      return isEffectiveAdmin()
+        || (hasActiveShopMoneyEmployee() && userDocHasAllBranchAccess(shopMoneyEmployeeData()));
+    }
+
+    // Enforces Admin-configured 3-mode Branch Permissions ('single' | 'multiple' | 'all')
+    // verified strictly against the server-side users/{userId} document (never trusting client session claims alone).
+    function canAccessPortalBranch(branchId) {
+      return isEffectiveAdmin()
+        || (hasActiveShopMoneyEmployee()
+          && (
+            userDocHasAllBranchAccess(shopMoneyEmployeeData())
+            || (isConcreteBranchId(branchId)
+              && (
+                shopMoneyEmployeeData().get('branchId', '') == branchId
+                || ('authorizedBranchIds' in shopMoneyEmployeeData()
+                  && shopMoneyEmployeeData().authorizedBranchIds is list
+                  && branchId in shopMoneyEmployeeData().authorizedBranchIds)
+              ))
+          ));
+    }
+
+    function canWritePortalBranchOrAll(branchId) {
+      return (branchId == 'ALL' && hasAllBranchesPortalAccess())
+        || (isConcreteBranchId(branchId) && canAccessPortalBranch(branchId));
+    }
+
+    function isSupervisorOrAdminActor() {
+      return isEffectiveAdmin()
+        || (hasActiveShopMoneyEmployee() && shopMoneyEmployeeData().role in ['supervisor', 'branch_admin', 'branch_manager', 'accountant']);
+    }
+
+    function isSupervisorProtectedCashCollectionMutation() {
+      return incoming().diff(existing()).affectedKeys().hasAny([
+          'supervisorReceivedAmount',
+          'supervisorId',
+          'supervisorName',
+          'supervisorConfirmedAt',
+          'supervisorNotes',
+          'voucherId',
+          'voucherNumber',
+          'voucherIds',
+          'discrepancyAmount',
+          'cancelledAt',
+          'cancelledBy',
+          'cancellationReason'
+        ])
+        || incoming().closingAmount != existing().closingAmount
+        || (incoming().status != existing().status
+          && incoming().status in ['supervisor_received', 'completed', 'disputed', 'cancelled']);
+    }
+
+    function isValidBranchCashCollection(data) {
+      return data.id is string && data.id.size() > 0 && data.id.size() <= 128
+        && data.closingRecordId is string && data.closingRecordId.size() > 0 && data.closingRecordId.size() <= 128
+        && data.closingRefNumber is string && data.closingRefNumber.size() > 0 && data.closingRefNumber.size() <= 60
+        && isConcreteBranchId(data.branchId)
+        && data.branchName is string && data.branchName.size() > 0 && data.branchName.size() <= 140
+        && isValidDateStr(data.closingDate)
+        && data.salesmanName is string && data.salesmanName.size() > 0 && data.salesmanName.size() <= 120
+        && data.closingAmount is number && data.closingAmount >= 0
+        && data.driverReceivedAmount is number && data.driverReceivedAmount >= 0
+        && data.remainingPendingAmount is number && data.remainingPendingAmount >= 0
+        && data.supervisorReceivedAmount is number && data.supervisorReceivedAmount >= 0
+        && data.status in ['pending_collection', 'partial_collected', 'driver_received', 'handover_pending', 'supervisor_received', 'completed', 'disputed', 'cancelled']
+        && data.createdAt is string && data.createdAt.size() <= 60
+        && data.updatedAt is string && data.updatedAt.size() <= 60;
+    }
+
+    function isValidDailyCashVoucher(data) {
+      return data.id is string && data.id.size() > 0 && data.id.size() <= 128
+        && data.voucherNumber is string && data.voucherNumber.size() > 0 && data.voucherNumber.size() <= 60
+        && isValidDateStr(data.voucherDate)
+        && isConcreteBranchId(data.branchId)
+        && data.branchName is string && data.branchName.size() > 0 && data.branchName.size() <= 140
+        && data.collectionId is string && data.collectionId.size() > 0 && data.collectionId.size() <= 128
+        && data.driverName is string && data.driverName.size() > 0 && data.driverName.size() <= 120
+        && data.supervisorId is string && data.supervisorId.size() > 0 && data.supervisorId.size() <= 128
+        && data.supervisorName is string && data.supervisorName.size() > 0 && data.supervisorName.size() <= 120
+        && data.supervisorReceivedAmount is number && data.supervisorReceivedAmount >= 0
+        && data.paymentMode in ['cash', 'cheque', 'bank_transfer']
+        && data.approvalStatus in ['approved', 'pending', 'cancelled']
+        && data.createdAt is string && data.createdAt.size() <= 60
+        && data.updatedAt is string && data.updatedAt.size() <= 60;
+    }
+
+    function isValidStoreAccount(data) {
+      return data.id is string && data.id.size() > 0 && data.id.size() <= 128
+        && data.branchId is string && data.branchId.size() > 0 && data.branchId.size() <= 60
+        && data.storeName is string && data.storeName.size() > 0 && data.storeName.size() <= 160
+        && data.openingBalance is number
+        && data.isActive is bool
+        && data.createdBy is string && data.createdBy.size() <= 120
+        && data.createdAt is string && data.createdAt.size() <= 60
+        && data.updatedAt is string && data.updatedAt.size() <= 60;
+    }
+
+    function isValidStorePaymentEntry(data) {
+      return data.id is string && data.id.size() > 0 && data.id.size() <= 128
+        && data.paymentNumber is string && data.paymentNumber.size() > 0 && data.paymentNumber.size() <= 60
+        && data.storeAccountId is string && data.storeAccountId.size() > 0 && data.storeAccountId.size() <= 128
+        && data.storeName is string && data.storeName.size() > 0 && data.storeName.size() <= 160
+        && data.branchId is string && data.branchId.size() > 0 && data.branchId.size() <= 60
+        && isValidDateStr(data.paymentDate)
+        && data.amount is number
+        && data.paymentMethod in ['cash', 'bank_transfer', 'cheque', 'card']
+        && data.status in ['completed', 'cancelled']
+        && data.createdByUserId is string && data.createdByUserId.size() > 0 && data.createdByUserId.size() <= 128
+        && data.createdByName is string && data.createdByName.size() > 0 && data.createdByName.size() <= 120
+        && data.createdAt is string && data.createdAt.size() <= 60
+        && data.updatedAt is string && data.updatedAt.size() <= 60;
+    }
+
+    function isValidStorePurchaseBill(data) {
+      return data.id is string && data.id.size() > 0 && data.id.size() <= 128
+        && data.billRefNumber is string && data.billRefNumber.size() > 0 && data.billRefNumber.size() <= 60
+        && data.storeAccountId is string && data.storeAccountId.size() > 0 && data.storeAccountId.size() <= 128
+        && data.storeName is string && data.storeName.size() > 0 && data.storeName.size() <= 160
+        && data.branchId is string && data.branchId.size() > 0 && data.branchId.size() <= 60
+        && data.invoiceNumber is string && data.invoiceNumber.size() > 0 && data.invoiceNumber.size() <= 80
+        && isValidDateStr(data.purchaseDate)
+        && data.billAmount is number
+        && data.paidAmount is number
+        && data.remainingBalance is number
+        && data.status in ['active', 'cancelled']
+        && data.createdByUserId is string && data.createdByUserId.size() > 0 && data.createdByUserId.size() <= 128
+        && data.createdByName is string && data.createdByName.size() > 0 && data.createdByName.size() <= 120
+        && data.createdAt is string && data.createdAt.size() <= 60
+        && data.updatedAt is string && data.updatedAt.size() <= 60;
+    }
+
+    function isValidStoreSettlementRecord(data) {
+      return data.id is string && data.id.size() > 0 && data.id.size() <= 128
+        && data.settlementNumber is string && data.settlementNumber.size() > 0 && data.settlementNumber.size() <= 60
+        && data.periodType in ['weekly', 'monthly']
+        && data.storeAccountId is string && data.storeAccountId.size() > 0 && data.storeAccountId.size() <= 128
+        && data.storeName is string && data.storeName.size() > 0 && data.storeName.size() <= 160
+        && data.branchId is string && data.branchId.size() > 0 && data.branchId.size() <= 60
+        && isValidDateStr(data.periodStart)
+        && isValidDateStr(data.periodEnd)
+        && data.openingBalance is number
+        && data.actualStorePayments is number
+        && data.periodPurchaseBills is number
+        && data.currentOutstanding is number
+        && data.status in ['draft', 'settled', 'discrepancy', 'cancelled']
+        && data.settledByUserId is string && data.settledByUserId.size() > 0 && data.settledByUserId.size() <= 128
+        && data.settledByName is string && data.settledByName.size() > 0 && data.settledByName.size() <= 120
+        && data.createdAt is string && data.createdAt.size() <= 60
+        && data.updatedAt is string && data.updatedAt.size() <= 60;
+    }
+
+    function isValidPortalActivityLog(data) {
+      return data.id is string && data.id.size() > 0 && data.id.size() <= 128
+        && data.eventType is string && data.eventType.size() > 0 && data.eventType.size() <= 60
+        && data.portal in ['erp', 'supervisor', 'driver', 'store']
+        && data.branchId is string && data.branchId.size() > 0 && data.branchId.size() <= 60
+        && data.branchName is string && data.branchName.size() > 0 && data.branchName.size() <= 140
+        && data.title is string && data.title.size() > 0 && data.title.size() <= 200
+        && data.description is string && data.description.size() > 0 && data.description.size() <= 1000
+        && data.actorId is string && data.actorId.size() > 0 && data.actorId.size() <= 128
+        && data.actorName is string && data.actorName.size() > 0 && data.actorName.size() <= 120
+        && data.actorRole is string && data.actorRole.size() > 0 && data.actorRole.size() <= 40
+        && data.timestamp is string && data.timestamp.size() > 0 && data.timestamp.size() <= 60;
+    }
+
+    function isDefaultShopMoneyBranchRole(role) {
+      return role in [
+        'salesman',
+        'branch_admin',
+        'branch_manager',
+        'manager',
+        'cashier',
+        'accountant',
+        'purchase_staff',
+        'storekeeper',
+        'technician'
+      ];
+    }
+
+    function isShopMoneyNotRevoked() {
+      return !('shopMoneyAccessPermissions' in shopMoneyEmployeeData())
+        || shopMoneyEmployeeData().shopMoneyAccessPermissions.get('view', true) == true;
+    }
+
+    function canViewShopMoneyAccess() {
+      return isEffectiveAdmin()
+        || (hasActiveShopMoneyEmployee()
+          && (
+            (isDefaultShopMoneyBranchRole(shopMoneyEmployeeData().role)
+              && isShopMoneyNotRevoked())
+            || (!isDefaultShopMoneyBranchRole(shopMoneyEmployeeData().role)
+              && ('shopMoneyAccessPermissions' in shopMoneyEmployeeData())
+              && shopMoneyEmployeeData().shopMoneyAccessPermissions.get('view', false) == true)
+          ));
+    }
+
+    function canCreateShopMoneyAccess() {
+      return isEffectiveAdmin()
+        || (hasActiveShopMoneyEmployee()
+          && shopMoneyEmployeeData().role != 'supervisor'
+          && shopMoneyEmployeeData().role != 'driver'
+          && (
+            (isDefaultShopMoneyBranchRole(shopMoneyEmployeeData().role)
+              && isShopMoneyNotRevoked())
+            || (!isDefaultShopMoneyBranchRole(shopMoneyEmployeeData().role)
+              && ('shopMoneyAccessPermissions' in shopMoneyEmployeeData())
+              && shopMoneyEmployeeData().shopMoneyAccessPermissions.get('view', false) == true
+              && shopMoneyEmployeeData().shopMoneyAccessPermissions.get('create', false) == true)
+          ));
+    }
+
+    function canEditShopMoneyAccess() {
+      return isEffectiveAdmin()
+        || (hasActiveShopMoneyEmployee()
+          && shopMoneyEmployeeData().role != 'supervisor'
+          && shopMoneyEmployeeData().role != 'driver'
+          && (
+            (isDefaultShopMoneyBranchRole(shopMoneyEmployeeData().role)
+              && isShopMoneyNotRevoked())
+            || (!isDefaultShopMoneyBranchRole(shopMoneyEmployeeData().role)
+              && ('shopMoneyAccessPermissions' in shopMoneyEmployeeData())
+              && shopMoneyEmployeeData().shopMoneyAccessPermissions.get('view', false) == true
+              && shopMoneyEmployeeData().shopMoneyAccessPermissions.get('edit', false) == true)
+          ));
+    }
+
+    function canAdjustShopMoneyAccess() {
+      return isEffectiveAdmin()
+        || (hasActiveShopMoneyEmployee()
+          && shopMoneyEmployeeData().role != 'supervisor'
+          && shopMoneyEmployeeData().role != 'driver'
+          && (
+            (isDefaultShopMoneyBranchRole(shopMoneyEmployeeData().role)
+              && isShopMoneyNotRevoked())
+            || (!isDefaultShopMoneyBranchRole(shopMoneyEmployeeData().role)
+              && ('shopMoneyAccessPermissions' in shopMoneyEmployeeData())
+              && shopMoneyEmployeeData().shopMoneyAccessPermissions.get('view', false) == true
+              && shopMoneyEmployeeData().shopMoneyAccessPermissions.get('adjust', false) == true)
+          ));
+    }
+
+    // Receipt / Change / Return Diary (Warranty) — Strictly Branch-Isolated Shop-Level Diary Validators
+    function isValidWarrantyDiaryEntry(data) {
+      return data.keys().hasAll([
+          'id',
+          'branchId',
+          'branchName',
+          'entryType',
+          'status',
+          'productName',
+          'barcode',
+          'quantity',
+          'entryDate',
+          'billNumber',
+          'carriedBy',
+          'notes',
+          'createdBy',
+          'createdByRole',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id',
+          'entryNumber',
+          'branchId',
+          'branchName',
+          'entryType',
+          'status',
+          'supplierName',
+          'productName',
+          'originalProductName',
+          'replacementProductName',
+          'barcode',
+          'quantity',
+          'totalCost',
+          'totalAmount',
+          'items',
+          'entryDate',
+          'billNumber',
+          'contactId',
+          'contactName',
+          'contactMobile',
+          'carriedBy',
+          'notes',
+          'isLocked',
+          'statusHistory',
+          'editAuditLog',
+          'createdBy',
+          'createdByRole',
+          'editedBy',
+          'lastEditedBy',
+          'lastEditedAt',
+          'createdAt',
+          'updatedAt'
+        ])
+        && isValidId(data.id)
+        && (!('entryNumber' in data) || (data.entryNumber is string && data.entryNumber.size() <= 60))
+        && isConcreteBranchId(data.branchId)
+        && data.branchName is string && data.branchName.size() > 0 && data.branchName.size() <= 140
+        && data.entryType in ['receipt_product', 'change_receipt_product', 'bill_return_received']
+        && data.status in [
+          'SENDING_PRODUCT',
+          'PENDING_PRODUCT',
+          'PRODUCT_RECEIVED',
+          'CHANGE_PRODUCT_RECEIVED',
+          'RETURN_BILL_RECEIVED',
+          'RECORDED'
+        ]
+        && (
+          (data.entryType == 'bill_return_received'
+            && data.billNumber is string && data.billNumber.size() > 0 && data.billNumber.size() <= 80)
+          || (data.entryType != 'bill_return_received'
+            && data.billNumber is string && data.billNumber.size() <= 80)
+        )
+        && (!('supplierName' in data) || (data.supplierName is string && data.supplierName.size() <= 160))
+        && data.productName is string && data.productName.size() > 0 && data.productName.size() <= 240
+        && (!('originalProductName' in data) || (data.originalProductName is string && data.originalProductName.size() <= 180))
+        && (!('replacementProductName' in data) || (data.replacementProductName is string && data.replacementProductName.size() <= 180))
+        && data.barcode is string && data.barcode.size() <= 80
+        && data.quantity is number && data.quantity > 0 && data.quantity <= 100000
+        && (!('totalCost' in data) || (data.totalCost is number && data.totalCost >= 0 && data.totalCost <= 100000000))
+        && (!('totalAmount' in data) || (data.totalAmount is number && data.totalAmount >= 0 && data.totalAmount <= 100000000))
+        && (!('items' in data) || (data.items is list && data.items.size() <= 100))
+        && isValidDateStr(data.entryDate)
+        && (!('contactId' in data) || (data.contactId is string && data.contactId.size() <= 128))
+        && (!('contactName' in data) || (data.contactName is string && data.contactName.size() <= 120))
+        && (!('contactMobile' in data) || (data.contactMobile is string && data.contactMobile.size() <= 40))
+        && data.carriedBy is string && data.carriedBy.size() > 0 && data.carriedBy.size() <= 120
+        && data.notes is string && data.notes.size() <= 600
+        && (!('isLocked' in data) || data.isLocked is bool)
+        && (!('statusHistory' in data) || (data.statusHistory is list && data.statusHistory.size() <= 200))
+        && (!('editAuditLog' in data) || (data.editAuditLog is list && data.editAuditLog.size() <= 200))
+        && data.createdBy is string && data.createdBy.size() > 0 && data.createdBy.size() <= 120
+        && data.createdByRole is string && data.createdByRole.size() > 0 && data.createdByRole.size() <= 40
+        && (!('editedBy' in data) || (data.editedBy is string && data.editedBy.size() <= 120))
+        && (!('lastEditedBy' in data) || (data.lastEditedBy is string && data.lastEditedBy.size() <= 120))
+        && (!('lastEditedAt' in data) || (data.lastEditedAt is string && data.lastEditedAt.size() <= 60))
+        && data.createdAt is string && data.createdAt.size() > 0 && data.createdAt.size() <= 60
+        && data.updatedAt is string && data.updatedAt.size() > 0 && data.updatedAt.size() <= 60;
+    }
+
+    function isValidWarrantyDiaryContact(data) {
+      return data.keys().hasAll([
+          'id',
+          'branchId',
+          'branchName',
+          'contactName',
+          'mobileNumber',
+          'companyName',
+          'notes',
+          'createdBy',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id',
+          'branchId',
+          'branchName',
+          'contactName',
+          'mobileNumber',
+          'companyName',
+          'isSupplier',
+          'notes',
+          'createdBy',
+          'editedBy',
+          'createdAt',
+          'updatedAt'
+        ])
+        && isValidId(data.id)
+        && isConcreteBranchId(data.branchId)
+        && data.branchName is string && data.branchName.size() > 0 && data.branchName.size() <= 140
+        && data.contactName is string && data.contactName.size() > 0 && data.contactName.size() <= 120
+        && data.mobileNumber is string && data.mobileNumber.size() <= 40
+        && data.companyName is string && data.companyName.size() <= 160
+        && (!('isSupplier' in data) || data.isSupplier is bool)
+        && data.notes is string && data.notes.size() <= 400
+        && data.createdBy is string && data.createdBy.size() > 0 && data.createdBy.size() <= 120
+        && (!('editedBy' in data) || (data.editedBy is string && data.editedBy.size() <= 120))
+        && data.createdAt is string && data.createdAt.size() > 0 && data.createdAt.size() <= 60
+        && data.updatedAt is string && data.updatedAt.size() > 0 && data.updatedAt.size() <= 60;
+    }
+
+    function canViewWarrantyDiary() {
+      return isEffectiveAdmin()
+        || (hasActiveShopMoneyEmployee()
+          && shopMoneyEmployeeData().role != 'driver');
+    }
+
+    function canMutateWarrantyDiary() {
+      return isEffectiveAdmin()
+        || (hasActiveShopMoneyEmployee()
+          && shopMoneyEmployeeData().role != 'supervisor'
+          && shopMoneyEmployeeData().role != 'driver'
+          && isDefaultShopMoneyBranchRole(shopMoneyEmployeeData().role));
+    }
+
+    // Gmail / Cloud Account Disconnect & Global Backup Keys — STRICTLY ADMIN-ONLY
+    function protectedBackupSettingsKeys() {
+      return [
+        'adminCloudConnected',
+        'adminCloudEmail',
+        'adminCloudConnectedAt',
+        'adminCloudConnectedBy',
+        'adminCloudRevokedNotice',
+        'adminBackupEmail',
+        'recoveryEmail',
+        'autoDailyBackupEnabled',
+        'autoWeeklyBackupEnabled',
+        'googleDriveConnected',
+        'googleDriveFolderId',
+        'googleDriveFolderName'
+      ];
+    }
+
+    function hasProtectedBackupSettingsMutation() {
+      return incoming().diff(existing()).affectedKeys().hasAny(protectedBackupSettingsKeys());
+    }
+
+    // Active ERP Operator Session Scope (Per-UID; Admin claim strictly verified, dynamic branches always permitted)
+    match /active_sessions/{sessionUid} {
+      allow read: if isSignedIn() && request.auth.uid == sessionUid;
+      allow create, update: if isSignedIn() && isValidActiveSessionWrite(sessionUid, incoming());
+      allow delete: if isSignedIn() && request.auth.uid == sessionUid;
+    }
+
+    // Store Settings (Normal settings sync open for signed-in users; Gmail ID disconnect/unlink & cloud backup account strictly Admin-only)
+    match /settings/{settingId} {
+      allow read: if isSignedIn();
+      allow create: if isSignedIn() && isValidId(settingId)
+        && (isEffectiveAdmin() || !incoming().keys().hasAny(protectedBackupSettingsKeys()));
+      allow update: if isSignedIn() && isValidId(settingId)
+        && (isEffectiveAdmin() || !hasProtectedBackupSettingsMutation());
+      allow delete: if isEffectiveAdmin() && isValidId(settingId);
+    }
+
+    // System Settings (e.g., system_settings/zebra_gc420t_config)
+    match /system_settings/{settingId} {
+      allow read: if isSignedIn();
+      allow create, update: if isSignedIn() && isValidId(settingId)
+        && (settingId != 'zebra_gc420t_config' || isValidZebraGC420tConfig(incoming()));
+      allow delete: if isEffectiveAdmin() && isValidId(settingId);
+    }
+
+    // Multi-Branch Master (Full real-time auto-sync & dynamic branch creation br-* across all signed-in ERP sessions; hard deletes disabled)
+    match /branches/{branchId} {
+      allow read: if isSignedIn();
+      allow create, update: if isSignedIn() && isValidId(branchId) && isValidBranch(incoming());
+      allow delete: if false;
+    }
+
+    // User Profiles & Employees (Enforces Super Admin global protection & blocks non-admin self-escalation of role/branch/permissions; hard deletes disabled)
+    match /users/{userId} {
+      allow read: if isSignedIn();
+      allow create: if isSignedIn() && isValidId(userId) && isValidEmployeeProfile(incoming())
+        && (
+          isSuperAdminRoleName(incoming().role)
+            ? (isEffectiveSuperAdmin() && isValidSuperAdminProfile(incoming()))
+            : isEffectiveAdmin()
+        );
+      allow update: if isSignedIn() && isValidId(userId) && isValidEmployeeProfile(incoming())
+        && (
+          (isSuperAdminRoleName(existing().role) || isSuperAdminRoleName(incoming().role))
+            ? (isEffectiveSuperAdmin() && isValidSuperAdminProfile(incoming()))
+            : (
+              isEffectiveAdmin()
+              || (
+                hasActiveSession()
+                && activeSessionData().userId == userId
+                && !isAdminRoleName(existing().role)
+                && !isAdminRoleName(incoming().role)
+                && incoming().role == existing().role
+                && !incoming().diff(existing()).affectedKeys().hasAny([
+                  'role',
+                  'branchId',
+                  'branchAccessMode',
+                  'authorizedBranchIds',
+                  'allowedModules',
+                  'supervisorPermissions',
+                  'driverPermissions',
+                  'shopMoneyAccessPermissions',
+                  'warrantyDiaryPermissions',
+                  'customRoleId',
+                  'permissions',
+                  'status',
+                  'isDeleted',
+                  'deletedAt',
+                  'deletedBy',
+                  'deleteReason'
+                ])
+              )
+            )
+        );
+      allow delete: if false;
+    }
+
+    // Custom Permission Roles
+    match /custom_roles/{roleId} {
+      allow read: if isSignedIn();
+      allow create, update: if isSignedIn() && isValidId(roleId)
+        && incoming().name is string && incoming().name.size() > 0 && incoming().name.size() <= 100;
+      allow delete: if isEffectiveAdmin() && isValidId(roleId);
+    }
+
+    // Mobile Inventory (Strictly Branch-Isolated via server-side user permissions)
+    match /mobile_inventory/{deviceId} {
+      allow read: if isSignedIn() && canAccessPortalBranch(existing().branchId);
+      allow create: if isSignedIn() && isValidId(deviceId)
+        && canAccessPortalBranch(incoming().branchId)
+        && incoming().brand is string && incoming().brand.size() <= 60
+        && incoming().model is string && incoming().model.size() <= 100
+        && incoming().imei1 is string && incoming().imei1.size() <= 30;
+      allow update: if isSignedIn() && isValidId(deviceId)
+        && canAccessPortalBranch(existing().branchId)
+        && canAccessPortalBranch(incoming().branchId);
+      allow delete: if isEffectiveAdmin() && isValidId(deviceId);
+    }
+
+    // Watch Inventory (Strictly Branch-Isolated via server-side user permissions)
+    match /watch_inventory/{watchId} {
+      allow read: if isSignedIn() && canAccessPortalBranch(existing().branchId);
+      allow create: if isSignedIn() && isValidId(watchId)
+        && canAccessPortalBranch(incoming().branchId)
+        && incoming().brand is string && incoming().brand.size() <= 60
+        && incoming().model is string && incoming().model.size() <= 100;
+      allow update: if isSignedIn() && isValidId(watchId)
+        && canAccessPortalBranch(existing().branchId)
+        && canAccessPortalBranch(incoming().branchId);
+      allow delete: if isEffectiveAdmin() && isValidId(watchId);
+    }
+
+    // Service Spare Parts & Accessory Inventory (Strictly Branch-Isolated via server-side user permissions)
+    match /accessory_inventory/{accessoryId} {
+      allow read: if isSignedIn() && canAccessPortalBranch(existing().branchId);
+      allow create: if isSignedIn() && isValidId(accessoryId)
+        && canAccessPortalBranch(incoming().branchId)
+        && incoming().nameEn is string && incoming().nameEn.size() <= 140;
+      allow update: if isSignedIn() && isValidId(accessoryId)
+        && canAccessPortalBranch(existing().branchId)
+        && canAccessPortalBranch(incoming().branchId);
+      allow delete: if isEffectiveAdmin() && isValidId(accessoryId);
+    }
+
+    // Multi-Batch Stock & Cost Ledger (Strictly Branch-Isolated via server-side user permissions)
+    match /stock_batches/{batchId} {
+      allow read: if isSignedIn() && canAccessPortalBranch(existing().branchId);
+      allow create: if isSignedIn() && isValidId(batchId)
+        && canAccessPortalBranch(incoming().branchId)
+        && incoming().batchNumber is string && incoming().batchNumber.size() > 0 && incoming().batchNumber.size() <= 40
+        && incoming().branchId is string && incoming().branchId.size() > 0 && incoming().branchId.size() <= 60
+        && incoming().itemId is string && incoming().itemId.size() > 0 && incoming().itemId.size() <= 128
+        && incoming().itemType in ['mobile', 'watch', 'accessory', 'service']
+        && incoming().barcode is string && incoming().barcode.size() <= 80
+        && incoming().batchBarcode is string && incoming().batchBarcode.size() <= 80
+        && incoming().purchasePrice is number && incoming().purchasePrice >= 0
+        && incoming().initialQty is number && incoming().initialQty >= 0
+        && incoming().remainingQty is number && incoming().remainingQty >= 0;
+      allow update: if isSignedIn() && isValidId(batchId)
+        && canAccessPortalBranch(existing().branchId)
+        && incoming().branchId == existing().branchId
+        && incoming().remainingQty is number && incoming().remainingQty >= 0
+        && incoming().purchasePrice is number && incoming().purchasePrice >= 0;
+      allow delete: if isEffectiveAdmin() && isValidId(batchId);
+    }
+
+    // No-Stock Service Items (Branch-Isolated or shared ALL)
+    match /no_stock_services/{serviceId} {
+      allow read: if isSignedIn() && (existing().branchId == 'ALL' || canAccessPortalBranch(existing().branchId));
+      allow create: if isSignedIn() && isValidId(serviceId)
+        && canWritePortalBranchOrAll(incoming().branchId)
+        && incoming().serviceName is string && incoming().serviceName.size() <= 140
+        && incoming().serviceCode is string && incoming().serviceCode.size() <= 60;
+      allow update: if isSignedIn() && isValidId(serviceId)
+        && canWritePortalBranchOrAll(existing().branchId)
+        && canWritePortalBranchOrAll(incoming().branchId);
+      allow delete: if isEffectiveAdmin() && isValidId(serviceId);
+    }
+
+    // Purchases (Strictly Branch-Isolated; immutable branch snapshot)
+    match /purchases/{purchaseId} {
+      allow read: if isSignedIn() && canAccessPortalBranch(existing().branchId);
+      allow create: if isSignedIn() && isValidId(purchaseId)
+        && isConcreteBranchId(incoming().branchId)
+        && canAccessPortalBranch(incoming().branchId)
+        && incoming().invoiceNumber is string && incoming().invoiceNumber.size() <= 60
+        && incoming().totalAmount is number;
+      allow update: if isSignedIn() && isValidId(purchaseId)
+        && isConcreteBranchId(incoming().branchId)
+        && canAccessPortalBranch(existing().branchId)
+        && preservesImmutableBillSnapshot()
+        && incoming().invoiceNumber is string && incoming().invoiceNumber.size() <= 60
+        && incoming().totalAmount is number;
+      allow delete: if isEffectiveAdmin() && isValidId(purchaseId) && existing().status == 'draft';
+    }
+
+    // Sales (Strictly Branch-Isolated; immutable branch snapshot)
+    match /sales/{saleId} {
+      allow read: if isSignedIn() && canAccessPortalBranch(existing().branchId);
+      allow create: if isSignedIn() && isValidId(saleId)
+        && isConcreteBranchId(incoming().branchId)
+        && canAccessPortalBranch(incoming().branchId)
+        && incoming().invoiceNumber is string && incoming().invoiceNumber.size() <= 60
+        && incoming().grandTotal is number;
+      allow update: if isSignedIn() && isValidId(saleId)
+        && isConcreteBranchId(incoming().branchId)
+        && canAccessPortalBranch(existing().branchId)
+        && preservesImmutableBillSnapshot()
+        && incoming().invoiceNumber is string && incoming().invoiceNumber.size() <= 60
+        && incoming().grandTotal is number;
+      allow delete: if isEffectiveAdmin() && isValidId(saleId) && existing().status == 'draft';
+    }
+
+    // Held Invoices (Strictly Branch-Isolated)
+    match /held_invoices/{invoiceId} {
+      allow read: if isSignedIn() && canAccessPortalBranch(existing().branchId);
+      allow create: if isSignedIn() && isValidId(invoiceId)
+        && isConcreteBranchId(incoming().branchId)
+        && canAccessPortalBranch(incoming().branchId);
+      allow update: if isSignedIn() && isValidId(invoiceId)
+        && isConcreteBranchId(incoming().branchId)
+        && canAccessPortalBranch(existing().branchId)
+        && incoming().branchId == existing().branchId;
+      allow delete: if isSignedIn() && isValidId(invoiceId)
+        && canAccessPortalBranch(existing().branchId);
+    }
+
+    // Service & Repair Jobs (Strictly Branch-Isolated)
+    match /service_jobs/{jobId} {
+      allow read: if isSignedIn() && canAccessPortalBranch(existing().branchId);
+      allow create: if isSignedIn() && isValidId(jobId)
+        && canAccessPortalBranch(incoming().branchId)
+        && incoming().customerName is string && incoming().customerName.size() <= 120;
+      allow update: if isSignedIn() && isValidId(jobId)
+        && canAccessPortalBranch(existing().branchId)
+        && incoming().branchId == existing().branchId;
+      allow delete: if false;
+    }
+
+    // Party Accounts (Branch-Isolated + Shared Suppliers + Cash Customer)
+    match /parties/{partyId} {
+      allow read: if isSignedIn()
+        && (
+          partyId == 'party-cash'
+          || existing().get('isSharedSupplier', false) == true
+          || canAccessPortalBranch(existing().get('branchId', ''))
+        );
+      allow create: if isSignedIn() && isValidId(partyId)
+        && incoming().name is string && incoming().name.size() <= 120
+        && (
+          partyId == 'party-cash'
+          || incoming().get('isSharedSupplier', false) == true
+          || canAccessPortalBranch(incoming().get('branchId', ''))
+        );
+      allow update: if isSignedIn() && isValidId(partyId)
+        && (
+          partyId == 'party-cash'
+          || existing().get('isSharedSupplier', false) == true
+          || canAccessPortalBranch(existing().get('branchId', ''))
+        );
+      allow delete: if false;
+    }
+
+    // Party Ledger Transactions (Append-only ledger; Strictly Branch-Isolated)
+    match /party_transactions/{txId} {
+      allow read: if isSignedIn() && canAccessPortalBranch(existing().branchId);
+      allow create: if isSignedIn() && isValidId(txId)
+        && isConcreteBranchId(incoming().branchId)
+        && canAccessPortalBranch(incoming().branchId)
+        && incoming().partyId is string && incoming().partyId.size() > 0 && incoming().partyId.size() <= 128
+        && incoming().amount is number && incoming().amount >= 0;
+      allow update, delete: if false;
+    }
+
+    // Payment Vouchers (Staff can create/read vouchers for their branch; Admin-only edit/modify of saved vouchers; immutable branch snapshot)
+    match /payment_vouchers/{pvId} {
+      allow read: if isSignedIn() && canAccessPortalBranch(existing().branchId);
+      allow create: if isSignedIn() && isValidId(pvId)
+        && canAccessPortalBranch(incoming().branchId)
+        && isValidPaymentVoucher(incoming());
+      allow update: if isEffectiveAdmin() && isValidId(pvId)
+        && isValidPaymentVoucher(incoming())
+        && preservesImmutableBillSnapshot();
+      allow delete: if false;
+    }
+
+    // Driver Cash Collections (Strictly Branch-Isolated)
+    match /driver_collections/{collectionId} {
+      allow read: if isSignedIn() && canAccessPortalBranch(existing().branchId);
+      allow create: if isSignedIn() && isValidId(collectionId)
+        && canAccessPortalBranch(incoming().branchId)
+        && incoming().receiptNumber is string && incoming().receiptNumber.size() <= 50;
+      allow update: if isSignedIn() && isValidId(collectionId)
+        && canAccessPortalBranch(existing().branchId)
+        && incoming().branchId == existing().branchId;
+      allow delete: if false;
+    }
+
+    // Assigned Driver Collection Workflow Tasks (Strictly Branch-Isolated)
+    match /driver_collection_tasks/{taskId} {
+      allow read: if isSignedIn() && canAccessPortalBranch(existing().branchId);
+      allow create: if isSignedIn() && isValidId(taskId)
+        && canAccessPortalBranch(incoming().branchId)
+        && incoming().taskNumber is string && incoming().taskNumber.size() <= 50
+        && incoming().invoiceNumber is string && incoming().invoiceNumber.size() <= 60
+        && incoming().driverId is string && incoming().driverId.size() <= 60
+        && incoming().status is string && incoming().status.size() > 0 && incoming().status.size() <= 60;
+      allow update: if isSignedIn() && isValidId(taskId)
+        && canAccessPortalBranch(existing().branchId)
+        && incoming().branchId == existing().branchId
+        && incoming().status is string && incoming().status.size() > 0 && incoming().status.size() <= 60;
+      allow delete: if false;
+    }
+
+    // Sales Returns (Strictly Branch-Isolated)
+    match /sales_returns/{returnId} {
+      allow read: if isSignedIn() && canAccessPortalBranch(existing().branchId);
+      allow create: if isSignedIn() && isValidId(returnId)
+        && isConcreteBranchId(incoming().branchId)
+        && canAccessPortalBranch(incoming().branchId)
+        && incoming().returnNumber is string && incoming().returnNumber.size() > 0 && incoming().returnNumber.size() <= 60
+        && incoming().totalRefund is number && incoming().totalRefund >= 0;
+      allow update: if isSignedIn() && isValidId(returnId)
+        && isConcreteBranchId(incoming().branchId)
+        && canAccessPortalBranch(existing().branchId)
+        && incoming().branchId == existing().branchId
+        && incoming().returnNumber is string && incoming().returnNumber.size() > 0 && incoming().returnNumber.size() <= 60
+        && incoming().totalRefund is number && incoming().totalRefund >= 0;
+      allow delete: if false;
+    }
+
+    // Purchase Returns (Strictly Branch-Isolated)
+    match /purchase_returns/{returnId} {
+      allow read: if isSignedIn() && canAccessPortalBranch(existing().branchId);
+      allow create: if isSignedIn() && isValidId(returnId)
+        && isConcreteBranchId(incoming().branchId)
+        && canAccessPortalBranch(incoming().branchId)
+        && incoming().returnNumber is string && incoming().returnNumber.size() > 0 && incoming().returnNumber.size() <= 60
+        && incoming().returnAmount is number && incoming().returnAmount >= 0;
+      allow update: if isSignedIn() && isValidId(returnId)
+        && isConcreteBranchId(incoming().branchId)
+        && canAccessPortalBranch(existing().branchId)
+        && incoming().branchId == existing().branchId
+        && incoming().returnNumber is string && incoming().returnNumber.size() > 0 && incoming().returnNumber.size() <= 60
+        && incoming().returnAmount is number && incoming().returnAmount >= 0;
+      allow delete: if false;
+    }
+
+    // Warranty Tickets (Strictly Branch-Isolated)
+    match /warranty_tickets/{ticketId} {
+      allow read: if isSignedIn() && canAccessPortalBranch(existing().branchId);
+      allow create: if isSignedIn() && isValidId(ticketId) && canAccessPortalBranch(incoming().branchId);
+      allow update: if isSignedIn() && isValidId(ticketId)
+        && canAccessPortalBranch(existing().branchId)
+        && incoming().branchId == existing().branchId;
+      allow delete: if false;
+    }
+
+    // 7-Stage Warranty Collection & Transfer Workflow (Strictly Branch-Isolated)
+    match /warranty_collection_tasks/{warrantyId} {
+      allow read: if isSignedIn() && canAccessPortalBranch(existing().branchId);
+      allow create: if isSignedIn() && isValidId(warrantyId)
+        && canAccessPortalBranch(incoming().branchId)
+        && incoming().warrantyRefNumber is string && incoming().warrantyRefNumber.size() <= 50
+        && incoming().customerName is string && incoming().customerName.size() <= 120
+        && incoming().customerPhone is string && incoming().customerPhone.size() <= 40
+        && incoming().status in ['created_by_branch', 'assigned_to_driver', 'collected_by_driver', 'submitted_to_supervisor', 'physically_verified', 'sent_to_company', 'completed'];
+      allow update: if isSignedIn() && isValidId(warrantyId)
+        && canAccessPortalBranch(existing().branchId)
+        && incoming().branchId == existing().branchId
+        && incoming().status in ['created_by_branch', 'assigned_to_driver', 'collected_by_driver', 'submitted_to_supervisor', 'physically_verified', 'sent_to_company', 'completed'];
+      allow delete: if false;
+    }
+
+    // Cashbook & Expenses (Strictly Branch-Isolated)
+    match /cashbook/{entryId} {
+      allow read: if isSignedIn() && canAccessPortalBranch(existing().branchId);
+      allow create: if isSignedIn() && isValidId(entryId)
+        && isConcreteBranchId(incoming().branchId)
+        && canAccessPortalBranch(incoming().branchId)
+        && incoming().category is string && incoming().category.size() <= 80
+        && incoming().type in ['cash_in', 'cash_out']
+        && incoming().amount is number && incoming().amount > 0;
+      allow update: if isSignedIn() && isValidId(entryId)
+        && isConcreteBranchId(incoming().branchId)
+        && canAccessPortalBranch(existing().branchId)
+        && incoming().branchId == existing().branchId
+        && incoming().category is string && incoming().category.size() <= 80
+        && incoming().amount is number && incoming().amount >= 0;
+      allow delete: if false;
+    }
+
+    // Daily Cash Drawer (Strictly Branch-Isolated)
+    match /daily_cash/{recordId} {
+      allow read: if isSignedIn() && canAccessPortalBranch(existing().branchId);
+      allow create: if isSignedIn() && isValidId(recordId)
+        && isConcreteBranchId(incoming().branchId)
+        && canAccessPortalBranch(incoming().branchId)
+        && isValidDateStr(incoming().date);
+      allow update: if isSignedIn() && isValidId(recordId)
+        && isConcreteBranchId(incoming().branchId)
+        && canAccessPortalBranch(existing().branchId)
+        && incoming().branchId == existing().branchId
+        && isValidDateStr(incoming().date);
+      allow delete: if false;
+    }
+
+    // Stock Adjustments (Append-only; Strictly Branch-Isolated)
+    match /stock_adjustments/{adjId} {
+      allow read: if isSignedIn() && canAccessPortalBranch(existing().branchId);
+      allow create: if isSignedIn() && isValidId(adjId)
+        && isConcreteBranchId(incoming().branchId)
+        && canAccessPortalBranch(incoming().branchId);
+      allow update, delete: if false;
+    }
+
+    // Physical Stock Checking Sessions (Strictly Branch-Isolated)
+    match /stock_check_sessions/{sessionId} {
+      allow read: if isSignedIn() && canAccessPortalBranch(existing().branchId);
+      allow create: if isSignedIn() && isValidId(sessionId)
+        && canAccessPortalBranch(incoming().branchId)
+        && incoming().sessionNumber is string && incoming().sessionNumber.size() <= 60
+        && incoming().branchId is string && incoming().branchId.size() <= 60
+        && incoming().status is string && incoming().status.size() <= 40;
+      allow update: if isSignedIn() && isValidId(sessionId)
+        && canAccessPortalBranch(existing().branchId)
+        && incoming().branchId == existing().branchId
+        && incoming().sessionNumber is string && incoming().sessionNumber.size() <= 60
+        && incoming().status is string && incoming().status.size() <= 40;
+      allow delete: if false;
+    }
+
+    // Stock Shortage Bills (Strictly Branch-Isolated)
+    match /stock_shortage_bills/{billId} {
+      allow read: if isSignedIn() && canAccessPortalBranch(existing().branchId);
+      allow create: if isSignedIn() && isValidId(billId)
+        && canAccessPortalBranch(incoming().branchId)
+        && incoming().billNumber is string && incoming().billNumber.size() <= 60
+        && incoming().branchId is string && incoming().branchId.size() <= 60
+        && (
+          ('totalShortageAmount' in incoming() && incoming().totalShortageAmount is number)
+          || ('totalShortValue' in incoming() && incoming().totalShortValue is number)
+        );
+      allow update: if isSignedIn() && isValidId(billId)
+        && canAccessPortalBranch(existing().branchId)
+        && incoming().branchId == existing().branchId
+        && incoming().billNumber is string && incoming().billNumber.size() <= 60
+        && (
+          ('totalShortageAmount' in incoming() && incoming().totalShortageAmount is number)
+          || ('totalShortValue' in incoming() && incoming().totalShortValue is number)
+        );
+      allow delete: if false;
+    }
+
+    // Attendance (Strictly Branch-Isolated)
+    match /attendance/{attId} {
+      allow read: if isSignedIn() && canAccessPortalBranch(existing().branchId);
+      allow create: if isSignedIn() && isValidId(attId) && canAccessPortalBranch(incoming().branchId);
+      allow update: if isSignedIn() && isValidId(attId)
+        && canAccessPortalBranch(existing().branchId)
+        && incoming().branchId == existing().branchId;
+      allow delete: if false;
+    }
+
+    // Staff Advances & Loans (Strictly Branch-Isolated)
+    match /advances/{advId} {
+      allow read: if isSignedIn() && canAccessPortalBranch(existing().branchId);
+      allow create: if isSignedIn() && isValidId(advId) && canAccessPortalBranch(incoming().branchId);
+      allow update: if isSignedIn() && isValidId(advId)
+        && canAccessPortalBranch(existing().branchId)
+        && incoming().branchId == existing().branchId;
+      allow delete: if false;
+    }
+
+    // Salary Vouchers (Append-only; Strictly Branch-Isolated)
+    match /salaries/{salId} {
+      allow read: if isSignedIn() && canAccessPortalBranch(existing().branchId);
+      allow create: if isSignedIn() && isValidId(salId) && canAccessPortalBranch(incoming().branchId);
+      allow update, delete: if false;
+    }
+
+    // File & Document Vault (Strictly Branch-Isolated)
+    match /documents/{docId} {
+      allow read: if isSignedIn() && canAccessPortalBranch(existing().branchId);
+      allow create: if isSignedIn() && isValidId(docId) && canAccessPortalBranch(incoming().branchId);
+      allow update: if isSignedIn() && isValidId(docId)
+        && canAccessPortalBranch(existing().branchId)
+        && incoming().branchId == existing().branchId;
+      allow delete: if isEffectiveAdmin() && isValidId(docId);
+    }
+
+    // Independent Cloud Backups (Append-only snapshots + Spark-plan safe chunks)
+    match /cloud_backups/{backupId} {
+      allow read: if isSignedIn();
+      allow create: if isSignedIn() && isValidId(backupId)
+        && incoming().type in ['daily', 'weekly', 'manual', 'pre_restore', 'auto_local', 'exit']
+        && incoming().status in ['completed', 'failed']
+        && incoming().createdBy is string && incoming().createdBy.size() <= 100
+        && incoming().recordCount is number;
+      allow update, delete: if false;
+
+      match /chunks/{chunkId} {
+        allow read: if isSignedIn();
+        allow create: if isSignedIn() && isValidId(backupId) && isValidId(chunkId)
+          && incoming().backupId == backupId
+          && incoming().chunkIndex is number && incoming().chunkIndex >= 0
+          && incoming().totalChunks is number && incoming().totalChunks >= 1
+          && incoming().payload is string
+          && incoming().sizeBytes is number && incoming().sizeBytes >= 0;
+        allow update, delete: if false;
+      }
+    }
+
+    // Data Recovery Logs (Immutable restore history)
+    match /recovery_logs/{recoveryId} {
+      allow read: if isSignedIn();
+      allow create: if isSignedIn() && isValidId(recoveryId)
+        && incoming().mode in ['merge_missing', 'overwrite_with_snapshot', 'undelete_trash']
+        && incoming().performedBy is string && incoming().performedBy.size() <= 100;
+      allow update, delete: if false;
+    }
+
+    // Immutable Audit Logs & Governance Trail
+    match /audit_logs/{logId} {
+      allow read: if isSignedIn();
+      allow create: if isSignedIn() && isValidId(logId);
+      allow update, delete: if false;
+    }
+
+    match /erp_audit_logs/{logId} {
+      allow read: if isSignedIn();
+      allow create: if isSignedIn() && isValidId(logId) && isValidErpAuditLog(incoming())
+        && (incoming().targetType != 'payment_voucher' || isEffectiveAdmin());
+      allow update, delete: if false;
+    }
+
+    match /login_history/{loginId} {
+      allow read: if isSignedIn();
+      allow create: if isSignedIn() && isValidId(loginId);
+      allow update, delete: if false;
+    }
+
+    // Live Branch Presence Heartbeat (Full auto-sync for all existing & dynamic branches)
+    match /branch_presence/{branchId} {
+      allow read: if isSignedIn();
+      allow create, update: if isSignedIn() && isValidId(branchId)
+        && incoming().branchId is string && incoming().branchId.size() <= 60
+        && incoming().branchName is string && incoming().branchName.size() <= 100
+        && incoming().lastHeartbeatAt is string && incoming().lastHeartbeatAt.size() <= 50
+        && incoming().activeUserId is string && incoming().activeUserId.size() <= 60
+        && incoming().activeUserName is string && incoming().activeUserName.size() <= 100;
+      allow delete: if false;
+    }
+
+    // Real-Time Role-Targeted Staff & Admin Notifications
+    match /staff_notifications/{notificationId} {
+      allow read: if isSignedIn();
+      allow create: if isSignedIn() && isValidId(notificationId)
+        && incoming().type is string && incoming().type.size() > 0 && incoming().type.size() <= 80
+        && incoming().title is string && incoming().title.size() <= 200
+        && incoming().message is string && incoming().message.size() <= 1000
+        && incoming().read is bool;
+      allow update: if isSignedIn() && isValidId(notificationId)
+        && incoming().title is string && incoming().title.size() <= 200;
+      allow delete: if false;
+    }
+
+    // Staff Password Change Requests (Strictly Branch-Isolated)
+    match /password_requests/{requestId} {
+      allow read: if isSignedIn() && canAccessPortalBranch(existing().branchId);
+      allow create: if isSignedIn() && isValidId(requestId)
+        && canAccessPortalBranch(incoming().branchId)
+        && incoming().userId is string && incoming().userId.size() <= 60
+        && incoming().userName is string && incoming().userName.size() <= 100
+        && incoming().branchId is string && incoming().branchId.size() <= 60
+        && incoming().status in ['pending', 'approved', 'rejected'];
+      allow update: if isSignedIn() && isValidId(requestId)
+        && canAccessPortalBranch(existing().branchId)
+        && incoming().branchId == existing().branchId
+        && incoming().status in ['pending', 'approved', 'rejected'];
+      allow delete: if false;
+    }
+
+    // Legacy Data Import Batch Logs
+    match /import_logs/{batchId} {
+      allow read: if isSignedIn();
+      allow create: if isSignedIn() && isValidId(batchId)
+        && incoming().sourceFileName is string && incoming().sourceFileName.size() <= 200
+        && incoming().sourceFormat in ['csv', 'xlsx', 'mdb', 'json']
+        && incoming().targetModule in ['products', 'customers', 'suppliers', 'opening_stock']
+        && incoming().performedBy is string && incoming().performedBy.size() <= 100;
+      allow update: if isSignedIn() && isValidId(batchId);
+      allow delete: if false;
+    }
+
+    // =========================================================================
+    // RECHARGE MANAGEMENT MODULE (Strictly Branch-Isolated, Monthly Batch Lock)
+    // =========================================================================
+
+    // Recharge Operators / Machines (Admin creates/configures; signed-in transactions can atomically adjust currentBalance)
+    match /recharge_operators/{operatorId} {
+      allow read: if isSignedIn();
+      allow create: if isEffectiveAdmin() && isValidId(operatorId) && isValidRechargeOperator(incoming());
+      allow update: if isSignedIn() && isValidId(operatorId)
+        && isValidRechargeOperator(incoming())
+        && incoming().branchId == existing().branchId
+        && (isEffectiveAdmin() || incoming().diff(existing()).affectedKeys().hasOnly(['currentBalance', 'updatedAt', 'updatedBy']));
+      allow delete: if false;
+    }
+
+    // Recharge Transactions (Staff creates & corrects mistakes; immutable branchId & createdAt; no deletes)
+    match /recharge_transactions/{txId} {
+      allow read: if isSignedIn();
+      allow create: if isSignedIn() && isValidId(txId) && isValidRechargeTransaction(incoming());
+      allow update: if isSignedIn()
+        && isValidId(txId)
+        && isValidRechargeTransaction(incoming())
+        && incoming().branchId == existing().branchId
+        && incoming().createdAt == existing().createdAt;
+      allow delete: if false;
+    }
+
+    // Recharge Balance Top-Ups (Immutable append-only ledger; signed-in verified entries & edit adjustments, no overwrites or deletes)
+    match /recharge_balance_topups/{topupId} {
+      allow read: if isSignedIn();
+      allow create: if isSignedIn() && isValidId(topupId) && isValidRechargeTopup(incoming());
+      allow update, delete: if false;
+    }
+
+    // Recharge Daily Automatic Ledgers (Branch + Operator + Date scoped; immutable key dimensions)
+    match /recharge_daily_ledgers/{ledgerId} {
+      allow read: if isSignedIn();
+      allow create: if isSignedIn() && isValidId(ledgerId) && isValidRechargeDailyLedger(incoming());
+      allow update: if isSignedIn() && isValidId(ledgerId)
+        && isValidRechargeDailyLedger(incoming())
+        && incoming().branchId == existing().branchId
+        && incoming().operatorId == existing().operatorId
+        && incoming().date == existing().date;
+      allow delete: if false;
+    }
+
+    // Recharge Custom Column Configuration per Branch (Admin-only)
+    match /recharge_column_configs/{branchId} {
+      allow read: if isSignedIn();
+      allow create, update: if isEffectiveAdmin()
+        && isValidId(branchId)
+        && isValidRechargeColumnConfig(incoming(), branchId);
+      allow delete: if false;
+    }
+
+    // Recharge Daily Closing Lock Records (Keyed by {branchId}_{YYYY-MM-DD}; Admin-only unlock; no deletes)
+    match /recharge_day_closings/{closingId} {
+      allow read: if isSignedIn();
+      allow create: if isSignedIn()
+        && isValidId(closingId)
+        && isValidRechargeDayClosing(incoming())
+        && incoming().status == 'CLOSED'
+        && incoming().isLocked == true;
+      allow update: if isSignedIn()
+        && isValidId(closingId)
+        && isValidRechargeDayClosing(incoming())
+        && incoming().branchId == existing().branchId
+        && incoming().date == existing().date
+        && incoming().monthKey == existing().monthKey
+        && (
+          (existing().isLocked == false && incoming().status == 'CLOSED' && incoming().isLocked == true)
+          || (isEffectiveOrVerifiedAdminOverride(incoming()) && incoming().status == 'UNLOCKED' && incoming().isLocked == false)
+        );
+      allow delete: if false;
+    }
+
+    // Recharge Monthly Batch Closing Records & Consolidated Invoices
+    match /recharge_month_closings/{closingId} {
+      allow read: if isSignedIn();
+      allow create: if isSignedIn()
+        && isValidId(closingId)
+        && isValidRechargeMonthClosing(incoming())
+        && incoming().status == 'CLOSED'
+        && incoming().isLocked == true;
+      allow update: if isSignedIn()
+        && isValidId(closingId)
+        && isValidRechargeMonthClosing(incoming())
+        && incoming().branchId == existing().branchId
+        && incoming().monthKey == existing().monthKey
+        && (
+          (existing().isLocked == false && incoming().status == 'CLOSED' && incoming().isLocked == true)
+          || (existing().isLocked == true && incoming().isLocked == true && existing().postedToDailyCash == false && incoming().postedToDailyCash == true && incoming().transferStatus == 'TRANSFERRED')
+          || (isEffectiveOrVerifiedAdminOverride(incoming()) && incoming().status == 'UNLOCKED' && incoming().isLocked == false)
+        );
+      allow delete: if false;
+    }
+
+    // Recharge Daily Register 5-Column Operator Lines (Keyed by {branchId}_{YYYY-MM-DD}_{operatorKey}; immutable key dimensions & createdAt; no deletes)
+    match /recharge_register_entries/{entryId} {
+      allow read: if isSignedIn();
+      allow create: if isSignedIn()
+        && isValidId(entryId)
+        && isValidRechargeRegisterEntry(incoming());
+      allow update: if isSignedIn()
+        && isValidId(entryId)
+        && isValidRechargeRegisterEntry(incoming())
+        && incoming().branchId == existing().branchId
+        && incoming().date == existing().date
+        && incoming().monthKey == existing().monthKey
+        && (!('operatorKey' in existing()) || incoming().operatorKey == existing().operatorKey)
+        && incoming().createdAt == existing().createdAt;
+      allow delete: if false;
+    }
+
+    // Recharge Daily Register Dynamic Operator Lines per Branch (Admin-only create/update; no hard deletes)
+    match /recharge_register_lines/{lineId} {
+      allow read: if isSignedIn();
+      allow create: if isEffectiveAdmin()
+        && isValidId(lineId)
+        && isValidRechargeRegisterLine(incoming());
+      allow update: if isEffectiveAdmin()
+        && isValidId(lineId)
+        && isValidRechargeRegisterLine(incoming())
+        && incoming().branchId == existing().branchId
+        && incoming().operatorKey == existing().operatorKey
+        && incoming().createdAt == existing().createdAt;
+      allow delete: if false;
+    }
+
+    // Recharge Immutable Audit Trail
+    match /recharge_audit_logs/{logId} {
+      allow read: if isSignedIn();
+      allow create: if isSignedIn() && isValidId(logId) && isValidRechargeAuditLog(incoming());
+      allow update, delete: if false;
+    }
+
+    // Database-Level Global Barcode Uniqueness Registry (Keyed by canonical barcode string; prevents any duplicate barcode within or across branches)
+    match /barcode_registry/{barcodeKey} {
+      allow read: if isSignedIn();
+      allow create: if isSignedIn()
+        && isValidId(barcodeKey)
+        && isValidBarcodeRegistryEntry(incoming(), barcodeKey);
+      allow update: if isSignedIn()
+        && isValidId(barcodeKey)
+        && isValidBarcodeRegistryEntry(incoming(), barcodeKey)
+        && (
+          isEffectiveAdmin()
+          || (
+            incoming().branchId == existing().branchId
+            && (
+              incoming().module == existing().module
+              || (incoming().module in ['accessory', 'service'] && existing().module in ['accessory', 'service'])
+            )
+            && (
+              incoming().itemId == existing().itemId
+              || existing().itemId.matches('^pur-.*')
+              || incoming().productIdentity == existing().productIdentity
+            )
+          )
+        );
+      allow delete: if isEffectiveAdmin() && isValidId(barcodeKey);
+    }
+
+    // Desktop Auto-Update Release Registry & Admin Version Control (Signed-in branches can read; Admin-only publish/pause/rollback; no hard deletes)
+    match /app_releases/{releaseId} {
+      allow read: if isSignedIn();
+      allow create, update: if isEffectiveAdmin()
+        && isValidId(releaseId)
+        && isValidAppRelease(incoming());
+      allow delete: if false;
+    }
+
+    // Shop Money Access — Strictly Branch-Isolated Separate Ledger
+    // - Enforces single-branch isolation via active_sessions + users/{userId}.branchId
+    // - Enforces separate Edit and Adjust permissions
+    // - Allows one-time PENDING -> ADJUSTED transition only (prevents duplicate adjustments)
+    // - Permanent records (no deletion)
+    match /shop_money_access/{recordId} {
+      allow read: if isSignedIn()
+        && canAccessShopMoneyBranch(existing().branchId)
+        && canViewShopMoneyAccess();
+      allow create: if isSignedIn()
+        && isValidId(recordId)
+        && isValidShopMoneyAccessRecord(incoming())
+        && incoming().id == recordId
+        && incoming().settlementStatus == 'PENDING'
+        && canAccessShopMoneyBranch(incoming().branchId)
+        && canCreateShopMoneyAccess();
+      allow update: if isSignedIn()
+        && isValidId(recordId)
+        && isValidShopMoneyAccessRecord(incoming())
+        && incoming().id == existing().id
+        && incoming().branchId == existing().branchId
+        && incoming().branchName == existing().branchName
+        && incoming().invoiceNumber == existing().invoiceNumber
+        && incoming().createdBy == existing().createdBy
+        && incoming().createdAt == existing().createdAt
+        && canAccessShopMoneyBranch(existing().branchId)
+        && existing().settlementStatus == 'PENDING'
+        && (
+          (incoming().settlementStatus == 'PENDING'
+            && incoming().diff(existing()).affectedKeys().hasOnly(['date', 'amount', 'receivedBy', 'note', 'editedBy', 'updatedAt'])
+            && canEditShopMoneyAccess())
+          || (incoming().settlementStatus == 'ADJUSTED'
+            && incoming().diff(existing()).affectedKeys().hasOnly(['settlementStatus', 'adjustmentReference', 'adjustmentDate', 'adjustedBy', 'updatedAt'])
+            && canAdjustShopMoneyAccess())
+        );
+      allow delete: if false;
+    }
+
+    // Receipt / Change / Return Diary (Warranty) — Strictly Branch-Isolated Shop-Level Diary
+    // - Available to every branch salesman & active branch staff (zero Admin approval required)
+    // - Enforces strict single-branch isolation via active_sessions + users/{userId}.branchId
+    // - Supervisors have read-only access; drivers are blocked
+    // - Zero stock or accounting impact (independent collection)
+    match /warranty_diary_entries/{entryId} {
+      allow read: if isSignedIn()
+        && canAccessShopMoneyBranch(existing().branchId)
+        && canViewWarrantyDiary();
+      allow create: if isSignedIn()
+        && isValidId(entryId)
+        && isValidWarrantyDiaryEntry(incoming())
+        && incoming().id == entryId
+        && canAccessShopMoneyBranch(incoming().branchId)
+        && canMutateWarrantyDiary();
+      allow update: if isSignedIn()
+        && isValidId(entryId)
+        && isValidWarrantyDiaryEntry(incoming())
+        && incoming().id == existing().id
+        && incoming().branchId == existing().branchId
+        && incoming().branchName == existing().branchName
+        && incoming().createdBy == existing().createdBy
+        && incoming().createdByRole == existing().createdByRole
+        && incoming().createdAt == existing().createdAt
+        && canAccessShopMoneyBranch(existing().branchId)
+        && canMutateWarrantyDiary();
+      allow delete: if isSignedIn()
+        && isValidId(entryId)
+        && canAccessShopMoneyBranch(existing().branchId)
+        && canMutateWarrantyDiary();
+    }
+
+    // Warranty Diary Branch-Specific Contacts & Supplier Directory
+    match /warranty_diary_contacts/{contactId} {
+      allow read: if isSignedIn()
+        && canAccessShopMoneyBranch(existing().branchId)
+        && canViewWarrantyDiary();
+      allow create: if isSignedIn()
+        && isValidId(contactId)
+        && isValidWarrantyDiaryContact(incoming())
+        && incoming().id == contactId
+        && canAccessShopMoneyBranch(incoming().branchId)
+        && canMutateWarrantyDiary();
+      allow update: if isSignedIn()
+        && isValidId(contactId)
+        && isValidWarrantyDiaryContact(incoming())
+        && incoming().id == existing().id
+        && incoming().branchId == existing().branchId
+        && incoming().branchName == existing().branchName
+        && incoming().createdBy == existing().createdBy
+        && incoming().createdAt == existing().createdAt
+        && canAccessShopMoneyBranch(existing().branchId)
+        && canMutateWarrantyDiary();
+      allow delete: if isSignedIn()
+        && isValidId(contactId)
+        && canAccessShopMoneyBranch(existing().branchId)
+        && canMutateWarrantyDiary();
+    }
+
+    // End-to-End Branch Cash Collection Workflow (Daily Cash Closing -> Driver -> Handover -> Supervisor -> Auto Voucher)
+    // - Enforces Admin's single / multiple / all branch permissions
+    // - Supervisor Confirmation / Voucher Linking / Cancellation strictly restricted to Authorized Supervisor / Admin
+    // - Permanent accounting records: no hard deletes (use CANCELLED status + audit trail)
+    match /branch_cash_collections/{collectionId} {
+      allow read: if isSignedIn() && canAccessPortalBranch(existing().branchId);
+      allow create: if isSignedIn()
+        && isValidId(collectionId)
+        && isValidBranchCashCollection(incoming())
+        && incoming().id == collectionId
+        && canAccessPortalBranch(incoming().branchId);
+      allow update: if isSignedIn()
+        && isValidId(collectionId)
+        && isValidBranchCashCollection(incoming())
+        && incoming().id == existing().id
+        && incoming().branchId == existing().branchId
+        && incoming().closingRecordId == existing().closingRecordId
+        && incoming().closingRefNumber == existing().closingRefNumber
+        && incoming().createdAt == existing().createdAt
+        && canAccessPortalBranch(existing().branchId)
+        && (!isSupervisorProtectedCashCollectionMutation() || isSupervisorOrAdminActor());
+      allow delete: if false;
+    }
+
+    // Automatic Daily Cash Receipt Vouchers (Supervisor / Admin confirmed; immutable history, never hard-deleted)
+    match /daily_cash_vouchers/{voucherId} {
+      allow read: if isSignedIn() && canAccessPortalBranch(existing().branchId);
+      allow create: if isSignedIn()
+        && isValidId(voucherId)
+        && isValidDailyCashVoucher(incoming())
+        && incoming().id == voucherId
+        && canAccessPortalBranch(incoming().branchId)
+        && isSupervisorOrAdminActor();
+      allow update: if isSignedIn()
+        && isValidId(voucherId)
+        && isValidDailyCashVoucher(incoming())
+        && incoming().id == existing().id
+        && incoming().voucherNumber == existing().voucherNumber
+        && incoming().branchId == existing().branchId
+        && incoming().collectionId == existing().collectionId
+        && incoming().createdAt == existing().createdAt
+        && canAccessPortalBranch(existing().branchId)
+        && isSupervisorOrAdminActor();
+      allow delete: if false;
+    }
+
+    // Dedicated Store Accounts (Supervisor / Admin managed; Branch Access + Immutable branchId enforced)
+    match /store_accounts/{storeId} {
+      allow read: if isSignedIn() && (existing().branchId == 'ALL' || canAccessPortalBranch(existing().branchId));
+      allow create: if isSignedIn()
+        && isValidId(storeId)
+        && isValidStoreAccount(incoming())
+        && incoming().id == storeId
+        && canWritePortalBranchOrAll(incoming().branchId)
+        && isSupervisorOrAdminActor();
+      allow update: if isSignedIn()
+        && isValidId(storeId)
+        && isValidStoreAccount(incoming())
+        && incoming().id == existing().id
+        && incoming().branchId == existing().branchId
+        && incoming().createdAt == existing().createdAt
+        && canWritePortalBranchOrAll(existing().branchId)
+        && isSupervisorOrAdminActor();
+      allow delete: if false;
+    }
+
+    // Dedicated Store Payments (Strictly separated from Driver Collection & Supervisor Cash Receiving; Branch Access + Immutable branchId; never hard-deleted)
+    match /store_payments/{paymentId} {
+      allow read: if isSignedIn() && (existing().branchId == 'ALL' || canAccessPortalBranch(existing().branchId));
+      allow create: if isSignedIn()
+        && isValidId(paymentId)
+        && isValidStorePaymentEntry(incoming())
+        && incoming().id == paymentId
+        && canWritePortalBranchOrAll(incoming().branchId)
+        && isSupervisorOrAdminActor();
+      allow update: if isSignedIn()
+        && isValidId(paymentId)
+        && isValidStorePaymentEntry(incoming())
+        && incoming().id == existing().id
+        && incoming().paymentNumber == existing().paymentNumber
+        && incoming().storeAccountId == existing().storeAccountId
+        && incoming().branchId == existing().branchId
+        && incoming().createdAt == existing().createdAt
+        && canWritePortalBranchOrAll(existing().branchId)
+        && isSupervisorOrAdminActor();
+      allow delete: if false;
+    }
+
+    // Store Purchase Bills (Linked to Store Account & Store Ledger; Branch Access + Immutable branchId; never hard-deleted)
+    match /store_purchase_bills/{billId} {
+      allow read: if isSignedIn() && (existing().branchId == 'ALL' || canAccessPortalBranch(existing().branchId));
+      allow create: if isSignedIn()
+        && isValidId(billId)
+        && isValidStorePurchaseBill(incoming())
+        && incoming().id == billId
+        && canWritePortalBranchOrAll(incoming().branchId)
+        && isSupervisorOrAdminActor();
+      allow update: if isSignedIn()
+        && isValidId(billId)
+        && isValidStorePurchaseBill(incoming())
+        && incoming().id == existing().id
+        && incoming().billRefNumber == existing().billRefNumber
+        && incoming().storeAccountId == existing().storeAccountId
+        && incoming().branchId == existing().branchId
+        && incoming().createdAt == existing().createdAt
+        && canWritePortalBranchOrAll(existing().branchId)
+        && isSupervisorOrAdminActor();
+      allow delete: if false;
+    }
+
+    // Weekly & Monthly Store Settlements (Receipt reconciliation without silent auto-adjustment; Branch Access + Immutable branchId; never hard-deleted)
+    match /store_settlements/{settlementId} {
+      allow read: if isSignedIn() && (existing().branchId == 'ALL' || canAccessPortalBranch(existing().branchId));
+      allow create: if isSignedIn()
+        && isValidId(settlementId)
+        && isValidStoreSettlementRecord(incoming())
+        && incoming().id == settlementId
+        && canWritePortalBranchOrAll(incoming().branchId)
+        && isSupervisorOrAdminActor();
+      allow update: if isSignedIn()
+        && isValidId(settlementId)
+        && isValidStoreSettlementRecord(incoming())
+        && incoming().id == existing().id
+        && incoming().settlementNumber == existing().settlementNumber
+        && incoming().storeAccountId == existing().storeAccountId
+        && incoming().branchId == existing().branchId
+        && incoming().createdAt == existing().createdAt
+        && canWritePortalBranchOrAll(existing().branchId)
+        && isSupervisorOrAdminActor();
+      allow delete: if false;
+    }
+
+    // Real-Time Portal Activity Feed (Append-only; Branch Access enforced)
+    match /portal_activity_logs/{activityId} {
+      allow read: if isSignedIn() && (existing().branchId == 'ALL' || canAccessPortalBranch(existing().branchId));
+      allow create: if isSignedIn()
+        && isValidId(activityId)
+        && isValidPortalActivityLog(incoming())
+        && incoming().id == activityId
+        && canWritePortalBranchOrAll(incoming().branchId);
+      allow update, delete: if false;
+    }
+  }
+}

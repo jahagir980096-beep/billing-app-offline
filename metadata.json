@@ -1,0 +1,5 @@
+{
+  "name": "Billing App",
+  "description": "Complete 100% Offline Single-Branch Billing, POS, Inventory, Barcode, Repair Service & Local Backup Software.",
+  "requestFramePermissions": ["camera"]
+}

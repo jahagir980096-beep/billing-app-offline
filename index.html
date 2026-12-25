@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title>Billing App – Offline POS & Billing System</title>
+    <meta name="description" content="Billing App — Complete 100% Offline Single-Branch Billing, Inventory, Watch, Mobile & Service POS System. Created & Developed by Jahagir (Contact: 9800961009)." />
+    <meta property="og:title" content="Billing App – Offline POS & Billing System" />
+    <meta property="og:description" content="Billing App — 100% Offline Billing, Inventory, Barcode Printing, Local Backup & Service Management. Developed by Jahagir (9800961009)." />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content="#0f172a" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="Billing App" />
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <link rel="icon" type="image/png" sizes="64x64" href="/brand/my-erp-shop-icon-64.png" />
+    <link rel="icon" type="image/png" sizes="192x192" href="/brand/my-erp-shop-icon-192.png" />
+    <link rel="apple-touch-icon" href="/brand/my-erp-shop-icon-192.png" />
+    <link rel="manifest" href="/manifest.json" />
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=Merriweather:wght@400;700&family=Montserrat:wght@400;600;700&family=Noto+Sans+Arabic:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;500;600;700;800&family=Noto+Sans:wght@400;500;600;700&family=Open+Sans:wght@400;600;700&family=Oswald:wght@400;600;700&family=Playfair+Display:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Poppins:wght@400;600;700&family=Roboto+Condensed:wght@400;600;700&display=swap" rel="stylesheet">
+    <script>
+      (function () {
+        try {
+          var mode = localStorage.getItem('my_shop_erp_theme_mode') || localStorage.getItem('my_shop_erp_guest_theme') || 'dark';
+          var isDark = mode === 'dark' || (mode === 'system' && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+          var root = document.documentElement;
+          root.classList.toggle('dark', isDark);
+          root.dataset.theme = isDark ? 'dark' : 'light';
+          root.style.colorScheme = isDark ? 'dark' : 'light';
+        } catch (e) {}
+      })();
+    </script>
+  </head>
+  <body class="bg-slate-50 text-slate-900 dark:bg-[#0b1220] dark:text-slate-100 antialiased selection:bg-cyan-500 selection:text-white">
+    <div id="root"></div>
+    <script>
+      (function () {
+        var isNativeCap = false;
+        try {
+          isNativeCap = Boolean(window.Capacitor && typeof window.Capacitor.isNativePlatform === 'function' && window.Capacitor.isNativePlatform());
+        } catch (e) {}
+        if (!isNativeCap && 'serviceWorker' in navigator) {
+          window.addEventListener('load', () => {
+            navigator.serviceWorker.register('/sw.js', { updateViaCache: 'none' })
+              .then((reg) => {
+                console.log('[PWA] Service Worker registered:', reg.scope);
+                reg.update().catch(() => {});
+              })
+              .catch((err) => console.warn('[PWA] Service Worker registration skipped:', err));
+          });
+        }
+      })();
+    </script>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
+

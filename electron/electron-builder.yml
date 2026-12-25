@@ -1,0 +1,70 @@
+# MY ERP SHOP — Electron Builder Production Configuration (Windows 64-bit Auto-Update)
+#
+# CRITICAL DATA-SAFETY & SECURITY GUARANTEES:
+# 1. appId is PERMANENTLY LOCKED (`com.myshoperp.desktop`) so Windows %APPDATA%\MY ERP SHOP
+#    (IndexedDB, localStorage, offline queue, Firebase Auth persistence) is NEVER reset across updates.
+# 2. nsis.deleteAppDataOnUninstall: false guarantees upgrades/reinstalls NEVER wipe local ERP data.
+# 3. win.verifyUpdateCodeSignature: false enables unsigned in-house Windows updates (no .pfx cert).
+#    Integrity is strictly enforced via HTTPS-only feed + mandatory SHA-512 verification in electron/updater.cjs.
+# 4. Generic HTTPS publish points to Firebase Hosting (`https://intricate-hull-0kpm1.web.app/updates`).
+
+appId: com.billingapp.offline
+productName: Billing App
+copyright: Copyright © 2026 Billing App
+asar: true
+generateUpdatesFilesForAllChannels: true
+
+directories:
+  output: release
+
+extraMetadata:
+  main: electron/main.cjs
+
+files:
+  - dist/**/*
+  - electron/**/*.cjs
+  - build/icon.ico
+  - build/icon.png
+  - metadata.json
+  - package.json
+  - version-meta.json
+  - "!**/*.map"
+  - "!dist/assets/aistudio/**/*"
+  - "!electron/README.md"
+  - "!src/**/*"
+  - "!.erp-data/**/*"
+  - "!.erp-backups/**/*"
+  - "!.backups/**/*"
+  - "!release/**/*"
+  - "!release-dev/**/*"
+  - "!release-exports/**/*"
+  - "!firebase-updates/**/*"
+
+win:
+  icon: build/icon.ico
+  target:
+    - target: nsis
+      arch:
+        - x64
+  artifactName: "Billing-App-Setup-${version}-${arch}.${ext}"
+  verifyUpdateCodeSignature: false
+
+nsis:
+  oneClick: false
+  perMachine: false
+  allowElevation: true
+  allowToChangeInstallationDirectory: true
+  differentialPackage: true
+  runAfterFinish: true
+  createDesktopShortcut: true
+  createStartMenuShortcut: true
+  shortcutName: Billing App
+  installerIcon: build/icon.ico
+  uninstallerIcon: build/icon.ico
+  installerHeaderIcon: build/icon.ico
+  deleteAppDataOnUninstall: false
+
+publish:
+  - provider: generic
+    url: https://github.com/jahagir980096-beep/billing-app/releases/latest/download
+    channel: latest

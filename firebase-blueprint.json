@@ -1,0 +1,1302 @@
+{
+  "entities": {
+    "ShopSettings": {
+      "title": "ShopSettings",
+      "description": "General ERP shop profile, printing, multi-currency, cipher, and branch settings",
+      "type": "object",
+      "properties": {
+        "shopNameEn": { "type": "string", "maxLength": 120 },
+        "phone": { "type": "string", "maxLength": 50 },
+        "addressEn": { "type": "string", "maxLength": 200 },
+        "taxRatePercent": { "type": "number" },
+        "currency": { "type": "string", "maxLength": 10 },
+        "invoicePrefix": { "type": "string", "maxLength": 15 },
+        "secondaryPrintLang": { "type": "string", "maxLength": 10 },
+        "hideCostGlobally": { "type": "boolean" },
+        "autoDailyBackupEnabled": { "type": "boolean" },
+        "autoWeeklyBackupEnabled": { "type": "boolean" },
+        "adminBackupEmail": { "type": "string", "maxLength": 160 },
+        "adminCloudConnected": { "type": "boolean" },
+        "adminCloudEmail": { "type": "string", "maxLength": 160 },
+        "recoveryEmail": { "type": "string", "maxLength": 160 },
+        "lastBackupAt": { "type": "string", "maxLength": 50 },
+        "lastBackupStatus": { "type": "string", "enum": ["completed", "failed"] },
+        "lastBackupType": { "type": "string", "enum": ["daily", "weekly", "manual", "pre_restore"] },
+        "accessorySubCategories": { "type": "array", "items": { "type": "string", "maxLength": 80 } }
+      },
+      "required": ["shopNameEn", "currency"]
+    },
+    "Branch": {
+      "title": "Branch",
+      "description": "Multi-branch store definition with isolated credentials, tax/location metadata, status, and safe soft-delete metadata",
+      "type": "object",
+      "properties": {
+        "branchCode": { "type": "string", "maxLength": 30 },
+        "barcodePrefix": { "type": "string", "maxLength": 10 },
+        "shopName": { "type": "string", "maxLength": 120 },
+        "shopNameAr": { "type": "string", "maxLength": 120 },
+        "name": { "type": "string", "maxLength": 100 },
+        "username": { "type": "string", "maxLength": 60 },
+        "passwordHash": { "type": "string", "maxLength": 128 },
+        "warehouseLocation": { "type": "string", "maxLength": 160 },
+        "taxGstNumber": { "type": "string", "maxLength": 60 },
+        "address": { "type": "string", "maxLength": 240 },
+        "phone": { "type": "string", "maxLength": 50 },
+        "email": { "type": "string", "maxLength": 160 },
+        "status": { "type": "string", "enum": ["active", "inactive"] },
+        "isActive": { "type": "boolean" },
+        "isDeleted": { "type": "boolean" },
+        "deletedAt": { "type": "string", "maxLength": 50 },
+        "deletedBy": { "type": "string", "maxLength": 120 },
+        "deleteReason": { "type": "string", "maxLength": 300 },
+        "updatedAt": { "type": "string", "maxLength": 50 }
+      },
+      "required": ["branchCode", "name", "isActive"]
+    },
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Store owner, branch admin, supervisor, staff credentials, sessionVersion invalidation, and safe soft-delete metadata",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128 },
+        "branchId": { "type": "string", "maxLength": 60 },
+        "username": { "type": "string", "maxLength": 80 },
+        "email": { "type": "string", "maxLength": 160 },
+        "phone": { "type": "string", "maxLength": 50 },
+        "name": { "type": "string", "maxLength": 100 },
+        "role": { "type": "string", "maxLength": 40 },
+        "status": { "type": "string", "enum": ["active", "inactive"] },
+        "sessionVersion": { "type": "number" },
+        "isDeleted": { "type": "boolean" },
+        "deletedAt": { "type": "string", "maxLength": 50 },
+        "deletedBy": { "type": "string", "maxLength": 120 },
+        "deleteReason": { "type": "string", "maxLength": 300 },
+        "archivedUsername": { "type": "string", "maxLength": 80 },
+        "archivedEmail": { "type": "string", "maxLength": 160 },
+        "updatedAt": { "type": "string", "maxLength": 50 }
+      },
+      "required": ["name", "role", "status"]
+    },
+    "MobileDevice": {
+      "title": "MobileDevice",
+      "description": "Individual mobile phone unit with unique IMEI 1 & IMEI 2 tracking",
+      "type": "object",
+      "properties": {
+        "branchId": { "type": "string", "maxLength": 60 },
+        "category": { "type": "string", "enum": ["mobile", "watch", "repairing"] },
+        "brand": { "type": "string", "maxLength": 50 },
+        "model": { "type": "string", "maxLength": 80 },
+        "imei1": { "type": "string", "maxLength": 30 },
+        "purchasePrice": { "type": "number" },
+        "sellingPrice": { "type": "number" },
+        "barcodePrintPrice": { "type": "number" },
+        "status": { "type": "string", "maxLength": 30 }
+      },
+      "required": ["brand", "model", "imei1", "purchasePrice", "status"]
+    },
+    "WatchItem": {
+      "title": "WatchItem",
+      "description": "Watch product master and inventory tracking",
+      "type": "object",
+      "properties": {
+        "branchId": { "type": "string", "maxLength": 60 },
+        "category": { "type": "string", "enum": ["mobile", "watch", "repairing"] },
+        "brand": { "type": "string", "maxLength": 50 },
+        "model": { "type": "string", "maxLength": 80 },
+        "barcode": { "type": "string", "maxLength": 50 },
+        "purchasePrice": { "type": "number" },
+        "sellingPrice": { "type": "number" },
+        "barcodePrintPrice": { "type": "number" },
+        "stock": { "type": "number" }
+      },
+      "required": ["brand", "model", "barcode", "purchasePrice", "sellingPrice"]
+    },
+    "AccessoryItem": {
+      "title": "AccessoryItem",
+      "description": "Accessories, cables, chargers, and service spare parts inventory",
+      "type": "object",
+      "properties": {
+        "branchId": { "type": "string", "maxLength": 60 },
+        "recordCategory": { "type": "string", "enum": ["mobile", "watch", "repairing", "general_accessories"] },
+        "nameEn": { "type": "string", "maxLength": 120 },
+        "barcode": { "type": "string", "maxLength": 50 },
+        "purchasePrice": { "type": "number" },
+        "sellingPrice": { "type": "number" },
+        "barcodePrintPrice": { "type": "number" },
+        "noStockServiceWork": { "type": "boolean" },
+        "stock": { "type": "number" }
+      },
+      "required": ["nameEn", "barcode", "purchasePrice", "sellingPrice", "stock"]
+    },
+    "StockBatch": {
+      "title": "StockBatch",
+      "description": "Purchase batch inventory & cost ledger supporting multiple prices, price codes, warranties, and batch-linked barcodes per product",
+      "type": "object",
+      "properties": {
+        "batchNumber": { "type": "string", "maxLength": 40 },
+        "branchId": { "type": "string", "maxLength": 60 },
+        "category": { "type": "string", "enum": ["mobile", "watch", "repairing", "general_accessories"] },
+        "itemId": { "type": "string", "maxLength": 128 },
+        "itemType": { "type": "string", "enum": ["mobile", "watch", "accessory", "service"] },
+        "productCode": { "type": "string", "maxLength": 60 },
+        "barcode": { "type": "string", "maxLength": 80 },
+        "batchBarcode": { "type": "string", "maxLength": 80 },
+        "nameEn": { "type": "string", "maxLength": 160 },
+        "warrantyPeriod": { "type": "string", "maxLength": 60 },
+        "purchasePrice": { "type": "number" },
+        "sellingPrice": { "type": "number" },
+        "priceCode": { "type": "string", "maxLength": 40 },
+        "initialQty": { "type": "number" },
+        "remainingQty": { "type": "number" },
+        "purchaseDate": { "type": "string", "maxLength": 30 }
+      },
+      "required": ["batchNumber", "branchId", "itemId", "itemType", "barcode", "batchBarcode", "purchasePrice", "initialQty", "remainingQty", "purchaseDate"]
+    },
+    "PurchaseRecord": {
+      "title": "PurchaseRecord",
+      "description": "Finalized or draft purchase transaction",
+      "type": "object",
+      "properties": {
+        "branchId": { "type": "string", "maxLength": 60 },
+        "category": { "type": "string", "enum": ["mobile", "watch", "repairing", "general_accessories"] },
+        "type": { "type": "string", "maxLength": 20 },
+        "invoiceNumber": { "type": "string", "maxLength": 50 },
+        "totalAmount": { "type": "number" },
+        "status": { "type": "string", "maxLength": 20 }
+      },
+      "required": ["type", "invoiceNumber", "totalAmount", "status"]
+    },
+    "SaleRecord": {
+      "title": "SaleRecord",
+      "description": "Sales invoice record (Normal, VAT, Mobile, Watch, Service)",
+      "type": "object",
+      "properties": {
+        "branchId": { "type": "string", "maxLength": 60 },
+        "category": { "type": "string", "enum": ["mobile", "watch", "repairing", "general_accessories"] },
+        "type": { "type": "string", "maxLength": 20 },
+        "invoiceNumber": { "type": "string", "maxLength": 50 },
+        "grandTotal": { "type": "number" },
+        "receivedAmount": { "type": "number" },
+        "returnChange": { "type": "number" },
+        "status": { "type": "string", "maxLength": 20 }
+      },
+      "required": ["type", "invoiceNumber", "grandTotal", "status"]
+    },
+    "HeldInvoice": {
+      "title": "HeldInvoice",
+      "description": "Held / parked POS invoice waiting to be resumed",
+      "type": "object",
+      "properties": {
+        "branchId": { "type": "string", "maxLength": 60 },
+        "category": { "type": "string", "enum": ["mobile", "watch", "repairing", "general_accessories"] },
+        "invoiceNumber": { "type": "string", "maxLength": 50 },
+        "grandTotal": { "type": "number" }
+      },
+      "required": ["invoiceNumber", "grandTotal"]
+    },
+    "ServiceJob": {
+      "title": "ServiceJob",
+      "description": "Official Service Job Sheet with accessories checklist and signatures",
+      "type": "object",
+      "properties": {
+        "branchId": { "type": "string", "maxLength": 60 },
+        "category": { "type": "string", "enum": ["mobile", "watch", "repairing"] },
+        "jobNumber": { "type": "string", "maxLength": 50 },
+        "customerName": { "type": "string", "maxLength": 100 },
+        "customerPhone": { "type": "string", "maxLength": 30 },
+        "status": { "type": "string", "maxLength": 30 },
+        "totalAmount": { "type": "number" }
+      },
+      "required": ["jobNumber", "customerName", "status", "totalAmount"]
+    },
+    "PartyAccount": {
+      "title": "PartyAccount",
+      "description": "Customer or supplier account",
+      "type": "object",
+      "properties": {
+        "branchId": { "type": "string", "maxLength": 60 },
+        "name": { "type": "string", "maxLength": 100 },
+        "type": { "type": "string", "enum": ["customer", "supplier", "both"] },
+        "currentBalance": { "type": "number" }
+      },
+      "required": ["name", "type"]
+    },
+    "PartyTransaction": {
+      "title": "PartyTransaction",
+      "description": "Ledger history entry for customer or supplier",
+      "type": "object",
+      "properties": {
+        "branchId": { "type": "string", "maxLength": 60 },
+        "partyId": { "type": "string", "maxLength": 60 },
+        "amount": { "type": "number" },
+        "date": { "type": "string", "maxLength": 30 }
+      },
+      "required": ["partyId", "amount", "date"]
+    },
+    "PaymentVoucher": {
+      "title": "PaymentVoucher",
+      "description": "Supplier payment voucher (PV) record with bill-by-bill allocations and immutable branch snapshot",
+      "type": "object",
+      "properties": {
+        "pvNumber": { "type": "string", "maxLength": 50 },
+        "branchId": { "type": "string", "maxLength": 60 },
+        "branchCode": { "type": "string", "maxLength": 40 },
+        "branchName": { "type": "string", "maxLength": 140 },
+        "branchShopName": { "type": "string", "maxLength": 160 },
+        "branchAddress": { "type": "string", "maxLength": 300 },
+        "branchPhone": { "type": "string", "maxLength": 60 },
+        "branchSnapshot": { "type": "object" },
+        "supplierId": { "type": "string", "maxLength": 128 },
+        "supplierName": { "type": "string", "maxLength": 160 },
+        "amount": { "type": "number" },
+        "date": { "type": "string", "maxLength": 30 },
+        "status": { "type": "string", "enum": ["posted", "unposted"] },
+        "clearedInvoices": { "type": "array" },
+        "lastEditedBy": { "type": "string", "maxLength": 120 },
+        "lastEditReason": { "type": "string", "maxLength": 300 }
+      },
+      "required": ["pvNumber", "branchId", "supplierId", "amount", "date"]
+    },
+    "DriverCollection": {
+      "title": "DriverCollection",
+      "description": "Driver cash collection and formal receipt record",
+      "type": "object",
+      "properties": {
+        "receiptNumber": { "type": "string", "maxLength": 50 },
+        "branchId": { "type": "string", "maxLength": 60 },
+        "driverId": { "type": "string", "maxLength": 60 },
+        "actualAmountReceived": { "type": "number" }
+      },
+      "required": ["receiptNumber", "driverId", "actualAmountReceived"]
+    },
+    "SalesReturn": {
+      "title": "SalesReturn",
+      "description": "Sales return & credit note record",
+      "type": "object",
+      "properties": {
+        "returnNumber": { "type": "string", "maxLength": 50 },
+        "branchId": { "type": "string", "maxLength": 60 },
+        "totalRefund": { "type": "number" }
+      },
+      "required": ["returnNumber", "totalRefund"]
+    },
+    "PurchaseReturn": {
+      "title": "PurchaseReturn",
+      "description": "Purchase return record with supplier confirmation statuses",
+      "type": "object",
+      "properties": {
+        "returnNumber": { "type": "string", "maxLength": 50 },
+        "branchId": { "type": "string", "maxLength": 60 },
+        "status": { "type": "string", "enum": ["Received", "Not Received", "Defective", "Pending Supplier Confirmation"] },
+        "returnAmount": { "type": "number" }
+      },
+      "required": ["returnNumber", "status", "returnAmount"]
+    },
+    "WarrantyTicket": {
+      "title": "WarrantyTicket",
+      "description": "Warranty RMA send/receive tracking with mandatory customer phone",
+      "type": "object",
+      "properties": {
+        "rmaNumber": { "type": "string", "maxLength": 50 },
+        "customerName": { "type": "string", "maxLength": 100 },
+        "customerPhone": { "type": "string", "maxLength": 30 },
+        "status": { "type": "string", "maxLength": 40 }
+      },
+      "required": ["rmaNumber", "customerName", "customerPhone", "status"]
+    },
+    "CashbookEntry": {
+      "title": "CashbookEntry",
+      "description": "Cashbook and expense transaction",
+      "type": "object",
+      "properties": {
+        "branchId": { "type": "string", "maxLength": 60 },
+        "type": { "type": "string", "enum": ["cash_in", "cash_out"] },
+        "category": { "type": "string", "maxLength": 60 },
+        "amount": { "type": "number" }
+      },
+      "required": ["type", "category", "amount"]
+    },
+    "DailyCashRecord": {
+      "title": "DailyCashRecord",
+      "description": "Daily cash opening, movements, physical count, and closing record",
+      "type": "object",
+      "properties": {
+        "branchId": { "type": "string", "maxLength": 60 },
+        "date": { "type": "string", "maxLength": 20 },
+        "openingCash": { "type": "number" },
+        "expectedClosingCash": { "type": "number" },
+        "status": { "type": "string", "maxLength": 20 }
+      },
+      "required": ["date", "openingCash", "status"]
+    },
+    "StockAdjustment": {
+      "title": "StockAdjustment",
+      "description": "Stock damage/correction adjustment log",
+      "type": "object",
+      "properties": {
+        "branchId": { "type": "string", "maxLength": 60 },
+        "module": { "type": "string", "maxLength": 20 },
+        "quantityChange": { "type": "number" }
+      },
+      "required": ["module", "quantityChange"]
+    },
+    "AttendanceRecord": {
+      "title": "AttendanceRecord",
+      "description": "Daily employee attendance record",
+      "type": "object",
+      "properties": {
+        "branchId": { "type": "string", "maxLength": 60 },
+        "employeeId": { "type": "string", "maxLength": 60 },
+        "date": { "type": "string", "maxLength": 20 },
+        "status": { "type": "string", "enum": ["present", "absent", "leave"] }
+      },
+      "required": ["employeeId", "date", "status"]
+    },
+    "AdvanceLoan": {
+      "title": "AdvanceLoan",
+      "description": "Employee cash advance / loan record",
+      "type": "object",
+      "properties": {
+        "branchId": { "type": "string", "maxLength": 60 },
+        "employeeId": { "type": "string", "maxLength": 60 },
+        "amount": { "type": "number" },
+        "remainingBalance": { "type": "number" }
+      },
+      "required": ["employeeId", "amount", "remainingBalance"]
+    },
+    "SalaryPayment": {
+      "title": "SalaryPayment",
+      "description": "Monthly employee salary disbursement voucher",
+      "type": "object",
+      "properties": {
+        "voucherNumber": { "type": "string", "maxLength": 50 },
+        "branchId": { "type": "string", "maxLength": 60 },
+        "employeeId": { "type": "string", "maxLength": 60 },
+        "month": { "type": "string", "maxLength": 10 },
+        "netPayable": { "type": "number" }
+      },
+      "required": ["voucherNumber", "employeeId", "month", "netPayable"]
+    },
+    "DocumentRecord": {
+      "title": "DocumentRecord",
+      "description": "Uploaded file / PDF / image attachment across 18 categories",
+      "type": "object",
+      "properties": {
+        "docNumber": { "type": "string", "maxLength": 50 },
+        "name": { "type": "string", "maxLength": 150 },
+        "category": { "type": "string", "maxLength": 60 },
+        "branchId": { "type": "string", "maxLength": 60 }
+      },
+      "required": ["docNumber", "name", "category"]
+    },
+    "AuditLogEntry": {
+      "title": "AuditLogEntry",
+      "description": "Immutable enterprise audit log",
+      "type": "object",
+      "properties": {
+        "action": { "type": "string", "maxLength": 100 },
+        "module": { "type": "string", "maxLength": 60 },
+        "performedBy": { "type": "string", "maxLength": 100 },
+        "timestamp": { "type": "string", "maxLength": 50 }
+      },
+      "required": ["action", "module", "performedBy"]
+    },
+    "LoginHistoryEntry": {
+      "title": "LoginHistoryEntry",
+      "description": "User authentication login attempt log",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "maxLength": 60 },
+        "userName": { "type": "string", "maxLength": 100 },
+        "role": { "type": "string", "maxLength": 30 },
+        "method": { "type": "string", "enum": ["password", "google_auth", "branch_staff"] },
+        "success": { "type": "boolean" }
+      },
+      "required": ["userName", "role", "success"]
+    },
+    "CloudBackup": {
+      "title": "CloudBackup",
+      "description": "Independent daily, weekly, manual, and pre-restore cloud database backup snapshot",
+      "type": "object",
+      "properties": {
+        "type": { "type": "string", "enum": ["daily", "weekly", "manual", "pre_restore", "auto_local", "exit"] },
+        "status": { "type": "string", "enum": ["completed", "failed"] },
+        "dateKey": { "type": "string", "maxLength": 20 },
+        "weekKey": { "type": "string", "maxLength": 20 },
+        "createdAt": { "type": "string", "maxLength": 50 },
+        "createdBy": { "type": "string", "maxLength": 100 },
+        "recordCount": { "type": "number" },
+        "sizeBytes": { "type": "number" },
+        "checksum": { "type": "string", "maxLength": 64 }
+      },
+      "required": ["type", "status", "dateKey", "weekKey", "createdAt", "createdBy", "recordCount"]
+    },
+    "RecoveryLog": {
+      "title": "RecoveryLog",
+      "description": "Immutable record of database backup restorations and soft-delete recoveries",
+      "type": "object",
+      "properties": {
+        "backupId": { "type": "string", "maxLength": 120 },
+        "backupDate": { "type": "string", "maxLength": 50 },
+        "mode": { "type": "string", "enum": ["merge_missing", "overwrite_with_snapshot", "undelete_trash"] },
+        "recordsRestored": { "type": "number" },
+        "performedBy": { "type": "string", "maxLength": 100 },
+        "timestamp": { "type": "string", "maxLength": 50 }
+      },
+      "required": ["backupId", "mode", "recordsRestored", "performedBy", "timestamp"]
+    },
+    "BranchPresence": {
+      "title": "BranchPresence",
+      "description": "Live branch heartbeat and active operator presence",
+      "type": "object",
+      "properties": {
+        "branchId": { "type": "string", "maxLength": 60 },
+        "branchName": { "type": "string", "maxLength": 100 },
+        "lastHeartbeatAt": { "type": "string", "maxLength": 50 },
+        "activeUserId": { "type": "string", "maxLength": 60 },
+        "activeUserName": { "type": "string", "maxLength": 100 },
+        "activeUserRole": { "type": "string", "maxLength": 30 }
+      },
+      "required": ["branchId", "branchName", "lastHeartbeatAt", "activeUserId", "activeUserName"]
+    },
+    "StaffNotification": {
+      "title": "StaffNotification",
+      "description": "Real-time staff & admin inbox notifications for transfers, warranty, stock checking, password requests, and alerts",
+      "type": "object",
+      "properties": {
+        "type": { "type": "string", "maxLength": 80 },
+        "title": { "type": "string", "maxLength": 200 },
+        "message": { "type": "string", "maxLength": 1000 },
+        "read": { "type": "boolean" },
+        "createdAt": { "type": "string", "maxLength": 50 }
+      },
+      "required": ["type", "title", "message", "read", "createdAt"]
+    },
+    "PasswordChangeRequest": {
+      "title": "PasswordChangeRequest",
+      "description": "Staff forgot/change password requests awaiting Admin approval",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "maxLength": 60 },
+        "userName": { "type": "string", "maxLength": 100 },
+        "branchId": { "type": "string", "maxLength": 60 },
+        "status": { "type": "string", "enum": ["pending", "approved", "rejected"] },
+        "requestedAt": { "type": "string", "maxLength": 50 }
+      },
+      "required": ["userId", "userName", "branchId", "status", "requestedAt"]
+    },
+    "ImportBatchLog": {
+      "title": "ImportBatchLog",
+      "description": "Legacy CSV/Excel/MDB import batch log with rollback metadata",
+      "type": "object",
+      "properties": {
+        "sourceFileName": { "type": "string", "maxLength": 200 },
+        "sourceFormat": { "type": "string", "enum": ["csv", "xlsx", "mdb", "json"] },
+        "targetModule": { "type": "string", "enum": ["products", "customers", "suppliers", "opening_stock"] },
+        "branchId": { "type": "string", "maxLength": 60 },
+        "importedCount": { "type": "number" },
+        "performedBy": { "type": "string", "maxLength": 100 },
+        "timestamp": { "type": "string", "maxLength": 50 }
+      },
+      "required": ["sourceFileName", "sourceFormat", "targetModule", "importedCount", "performedBy", "timestamp"]
+    },
+    "DriverCollectionTask": {
+      "title": "DriverCollectionTask",
+      "description": "Assigned driver cash collection task linked to invoice, customer, driver portal, and supervisor confirmation",
+      "type": "object",
+      "properties": {
+        "taskNumber": { "type": "string", "maxLength": 50 },
+        "branchId": { "type": "string", "maxLength": 60 },
+        "invoiceId": { "type": "string", "maxLength": 60 },
+        "invoiceNumber": { "type": "string", "maxLength": 60 },
+        "customerId": { "type": "string", "maxLength": 60 },
+        "customerName": { "type": "string", "maxLength": 120 },
+        "collectionAmount": { "type": "number" },
+        "driverId": { "type": "string", "maxLength": 60 },
+        "driverName": { "type": "string", "maxLength": 120 },
+        "status": {
+          "type": "string",
+          "maxLength": 60
+        },
+        "createdAt": { "type": "string", "maxLength": 50 }
+      },
+      "required": ["taskNumber", "branchId", "invoiceId", "driverId", "status", "createdAt"]
+    },
+    "NoStockServiceItem": {
+      "title": "NoStockServiceItem",
+      "description": "Service catalog items that do not require physical inventory stock",
+      "type": "object",
+      "properties": {
+        "category": { "type": "string", "enum": ["mobile", "watch", "repairing"] },
+        "serviceCode": { "type": "string", "maxLength": 60 },
+        "serviceName": { "type": "string", "maxLength": 140 },
+        "localName": { "type": "string", "maxLength": 140 },
+        "sellingPrice": { "type": "number" },
+        "isActive": { "type": "boolean" }
+      },
+      "required": ["serviceCode", "serviceName", "sellingPrice", "isActive"]
+    },
+    "WarrantyCollectionTask": {
+      "title": "WarrantyCollectionTask",
+      "description": "End-to-end 7-stage Warranty Paper -> Driver Pickup -> Supervisor Verification -> Company Dispatch workflow",
+      "type": "object",
+      "properties": {
+        "warrantyRefNumber": { "type": "string", "maxLength": 50 },
+        "branchId": { "type": "string", "maxLength": 60 },
+        "customerName": { "type": "string", "maxLength": 120 },
+        "customerPhone": { "type": "string", "maxLength": 40 },
+        "brandName": { "type": "string", "maxLength": 80 },
+        "productName": { "type": "string", "maxLength": 140 },
+        "status": {
+          "type": "string",
+          "enum": ["created_by_branch", "assigned_to_driver", "collected_by_driver", "submitted_to_supervisor", "physically_verified", "sent_to_company", "completed"]
+        },
+        "createdAt": { "type": "string", "maxLength": 50 }
+      },
+      "required": ["warrantyRefNumber", "branchId", "customerName", "customerPhone", "status", "createdAt"]
+    },
+    "CustomRole": {
+      "title": "CustomRole",
+      "description": "Super Admin custom permission roles with cost/selling/profit & module permissions",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "maxLength": 100 },
+        "description": { "type": "string", "maxLength": 300 },
+        "canViewCost": { "type": "boolean" },
+        "canViewSellingPrice": { "type": "boolean" },
+        "canViewProfit": { "type": "boolean" },
+        "createdAt": { "type": "string", "maxLength": 50 }
+      },
+      "required": ["name", "createdAt"]
+    },
+    "StockCheckSession": {
+      "title": "StockCheckSession",
+      "description": "Physical stock checking & verification session with short/excess audit",
+      "type": "object",
+      "properties": {
+        "sessionNumber": { "type": "string", "maxLength": 60 },
+        "branchId": { "type": "string", "maxLength": 60 },
+        "branchName": { "type": "string", "maxLength": 100 },
+        "status": { "type": "string", "maxLength": 40 },
+        "adjustmentStatus": { "type": "string", "maxLength": 40 },
+        "createdAt": { "type": "string", "maxLength": 50 }
+      },
+      "required": ["sessionNumber", "branchId", "status", "createdAt"]
+    },
+    "StockShortageBill": {
+      "title": "StockShortageBill",
+      "description": "Generated shortage bill calculated from Short Qty x Cost Price",
+      "type": "object",
+      "properties": {
+        "billNumber": { "type": "string", "maxLength": 60 },
+        "sessionId": { "type": "string", "maxLength": 120 },
+        "branchId": { "type": "string", "maxLength": 60 },
+        "totalShortageAmount": { "type": "number" },
+        "totalShortValue": { "type": "number" },
+        "status": { "type": "string", "maxLength": 40 },
+        "createdAt": { "type": "string", "maxLength": 50 }
+      },
+      "required": ["billNumber", "sessionId", "branchId", "createdAt"]
+    },
+    "ZebraGC420tConfig": {
+      "title": "ZebraGC420tConfig",
+      "description": "Unified 52x25mm Zebra GC420t (203 DPI) barcode label & hardware calibration configuration synced across all branches",
+      "type": "object",
+      "properties": {
+        "printerModel": { "type": "string", "maxLength": 40 },
+        "dpi": { "type": "number" },
+        "preset": { "type": "string", "maxLength": 20 },
+        "widthMm": { "type": "number" },
+        "heightMm": { "type": "number" },
+        "gapMm": { "type": "number" },
+        "labelTopDots": { "type": "number" },
+        "labelShiftDots": { "type": "number" },
+        "printMethod": { "type": "string", "enum": ["DIRECT_THERMAL", "THERMAL_TRANSFER"] },
+        "mediaType": { "type": "string", "enum": ["GAP_NOTCH", "BLACK_MARK", "CONTINUOUS"] },
+        "darkness": { "type": "number" },
+        "printSpeed": { "type": "number" },
+        "fontSizePx": { "type": "number" },
+        "barcodeHeightPx": { "type": "number" },
+        "showSellingPrice": { "type": "boolean" },
+        "showPriceCode": { "type": "boolean" },
+        "showItemCode": { "type": "boolean" },
+        "showSecondaryName": { "type": "boolean" },
+        "connectionType": { "type": "string", "maxLength": 30 },
+        "bridgeUrl": { "type": "string", "maxLength": 200 },
+        "updatedAt": { "type": "string", "maxLength": 50 },
+        "updatedBy": { "type": "string", "maxLength": 100 }
+      },
+      "required": ["printerModel", "widthMm", "heightMm", "printMethod", "mediaType", "darkness", "printSpeed", "showSellingPrice"]
+    },
+    "ErpAuditLog": {
+      "title": "ErpAuditLog",
+      "description": "Immutable append-only ERP governance audit trail for Branch Management, Staff Management, and Payment Voucher edit/delete events",
+      "type": "object",
+      "properties": {
+        "actionType": {
+          "type": "string",
+          "enum": [
+            "BRANCH_CREATED",
+            "BRANCH_UPDATED",
+            "BRANCH_DEACTIVATED",
+            "BRANCH_ACTIVATED",
+            "BRANCH_DELETED",
+            "STAFF_CREATED",
+            "STAFF_UPDATED",
+            "STAFF_TRANSFERRED",
+            "STAFF_DEACTIVATED",
+            "STAFF_ACTIVATED",
+            "STAFF_DELETED",
+            "PAYMENT_VOUCHER_UPDATED",
+            "PAYMENT_VOUCHER_DELETED"
+          ]
+        },
+        "targetType": { "type": "string", "enum": ["branch", "staff", "payment_voucher"] },
+        "targetId": { "type": "string", "maxLength": 128 },
+        "targetName": { "type": "string", "maxLength": 160 },
+        "branchId": { "type": "string", "maxLength": 60 },
+        "performedBy": { "type": "string", "maxLength": 120 },
+        "performedById": { "type": "string", "maxLength": 128 },
+        "performedByRole": { "type": "string", "maxLength": 40 },
+        "userId": { "type": "string", "maxLength": 128 },
+        "role": { "type": "string", "maxLength": 40 },
+        "action": { "type": "string", "maxLength": 80 },
+        "timestamp": { "type": "string", "maxLength": 60 },
+        "ipAddress": { "type": "string", "maxLength": 80 },
+        "reason": { "type": "string", "maxLength": 300 },
+        "beforeAfterSummary": { "type": "string", "maxLength": 1000 }
+      },
+      "required": ["actionType", "targetType", "targetId", "performedBy", "timestamp"]
+    },
+    "ActiveSession": {
+      "title": "ActiveSession",
+      "description": "Active ERP operator session bound to the Firebase Auth UID for strict branch-scoped Firestore security rule enforcement",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128 },
+        "userId": { "type": "string", "maxLength": 128 },
+        "role": { "type": "string", "maxLength": 40 },
+        "isAdmin": { "type": "boolean" },
+        "branchId": { "type": "string", "maxLength": 60 },
+        "branchAccessMode": { "type": "string", "enum": ["single", "multiple", "all"] },
+        "authorizedBranchIds": { "type": "array", "items": { "type": "string", "maxLength": 60 } },
+        "updatedAt": { "type": "string", "maxLength": 50 }
+      },
+      "required": ["uid", "userId", "role", "isAdmin", "branchId", "updatedAt"]
+    },
+    "RechargeOperator": {
+      "title": "RechargeOperator",
+      "description": "Branch-isolated telecom recharge operator or machine (Vodafone, Ooredoo, Paythem, or custom) with atomic live balance and commission settings",
+      "type": "object",
+      "properties": {
+        "branchId": { "type": "string", "maxLength": 60 },
+        "branchName": { "type": "string", "maxLength": 140 },
+        "operatorName": { "type": "string", "maxLength": 100 },
+        "presetKey": { "type": "string", "enum": ["vodafone", "ooredoo", "paythem", "custom"] },
+        "openingBalance": { "type": "number" },
+        "currentBalance": { "type": "number" },
+        "commissionType": { "type": "string", "enum": ["percentage", "fixed_margin"] },
+        "commissionRate": { "type": "number" },
+        "costRate": { "type": "number" },
+        "isActive": { "type": "boolean" },
+        "createdAt": { "type": "string", "maxLength": 50 },
+        "createdBy": { "type": "string", "maxLength": 120 },
+        "updatedAt": { "type": "string", "maxLength": 50 },
+        "updatedBy": { "type": "string", "maxLength": 120 }
+      },
+      "required": ["branchId", "operatorName", "openingBalance", "currentBalance", "commissionType", "commissionRate", "isActive", "createdAt"]
+    },
+    "RechargeTransaction": {
+      "title": "RechargeTransaction",
+      "description": "Individual branch-isolated recharge sale transaction with atomic balance deduction, net commission profit, and extensible customFields map",
+      "type": "object",
+      "properties": {
+        "idempotencyKey": { "type": "string", "maxLength": 100 },
+        "receiptNumber": { "type": "string", "maxLength": 60 },
+        "branchId": { "type": "string", "maxLength": 60 },
+        "branchName": { "type": "string", "maxLength": 140 },
+        "operatorId": { "type": "string", "maxLength": 128 },
+        "operatorName": { "type": "string", "maxLength": 100 },
+        "date": { "type": "string", "maxLength": 20 },
+        "monthKey": { "type": "string", "maxLength": 10 },
+        "timestamp": { "type": "string", "maxLength": 50 },
+        "customerName": { "type": "string", "maxLength": 120 },
+        "customerMobile": { "type": "string", "maxLength": 40 },
+        "rechargeAmount": { "type": "number" },
+        "customerPaid": { "type": "number" },
+        "profit": { "type": "number" },
+        "paymentMethod": { "type": "string", "enum": ["cash", "card", "bank_transfer", "credit"] },
+        "balanceBefore": { "type": "number" },
+        "balanceAfter": { "type": "number" },
+        "employeeId": { "type": "string", "maxLength": 128 },
+        "employeeName": { "type": "string", "maxLength": 120 },
+        "customFields": { "type": "object" },
+        "notes": { "type": "string", "maxLength": 400 },
+        "isEdited": { "type": "boolean" },
+        "editedAt": { "type": "string", "maxLength": 50 },
+        "editedBy": { "type": "string", "maxLength": 120 },
+        "editReason": { "type": "string", "maxLength": 300 },
+        "createdAt": { "type": "string", "maxLength": 50 },
+        "updatedAt": { "type": "string", "maxLength": 50 }
+      },
+      "required": ["idempotencyKey", "receiptNumber", "branchId", "operatorId", "operatorName", "date", "monthKey", "timestamp", "rechargeAmount", "customerPaid", "profit", "paymentMethod", "balanceBefore", "balanceAfter", "employeeId", "employeeName", "createdAt"]
+    },
+    "RechargeBalanceTopup": {
+      "title": "RechargeBalanceTopup",
+      "description": "Append-only machine balance top-up / stock loading log per branch and operator",
+      "type": "object",
+      "properties": {
+        "idempotencyKey": { "type": "string", "maxLength": 100 },
+        "branchId": { "type": "string", "maxLength": 60 },
+        "branchName": { "type": "string", "maxLength": 140 },
+        "operatorId": { "type": "string", "maxLength": 128 },
+        "operatorName": { "type": "string", "maxLength": 100 },
+        "date": { "type": "string", "maxLength": 20 },
+        "monthKey": { "type": "string", "maxLength": 10 },
+        "timestamp": { "type": "string", "maxLength": 50 },
+        "amount": { "type": "number" },
+        "balanceBefore": { "type": "number" },
+        "balanceAfter": { "type": "number" },
+        "referenceNo": { "type": "string", "maxLength": 100 },
+        "notes": { "type": "string", "maxLength": 400 },
+        "createdById": { "type": "string", "maxLength": 128 },
+        "createdByName": { "type": "string", "maxLength": 120 },
+        "createdAt": { "type": "string", "maxLength": 50 }
+      },
+      "required": ["idempotencyKey", "branchId", "operatorId", "operatorName", "date", "monthKey", "timestamp", "amount", "balanceBefore", "balanceAfter", "createdById", "createdByName", "createdAt"]
+    },
+    "RechargeDailyLedger": {
+      "title": "RechargeDailyLedger",
+      "description": "Automatic branch- and operator-scoped daily recharge ledger updated atomically on every recharge and top-up",
+      "type": "object",
+      "properties": {
+        "branchId": { "type": "string", "maxLength": 60 },
+        "operatorId": { "type": "string", "maxLength": 128 },
+        "operatorName": { "type": "string", "maxLength": 100 },
+        "date": { "type": "string", "maxLength": 20 },
+        "monthKey": { "type": "string", "maxLength": 10 },
+        "openingBalance": { "type": "number" },
+        "moneyAdded": { "type": "number" },
+        "totalRecharge": { "type": "number" },
+        "totalCollected": { "type": "number" },
+        "commissionProfit": { "type": "number" },
+        "closingBalance": { "type": "number" },
+        "transactionCount": { "type": "number" },
+        "updatedAt": { "type": "string", "maxLength": 50 }
+      },
+      "required": ["branchId", "operatorId", "operatorName", "date", "monthKey", "openingBalance", "moneyAdded", "totalRecharge", "totalCollected", "commissionProfit", "closingBalance", "transactionCount", "updatedAt"]
+    },
+    "RechargeColumnConfig": {
+      "title": "RechargeColumnConfig",
+      "description": "Per-branch dynamic custom column definitions for Recharge Management",
+      "type": "object",
+      "properties": {
+        "branchId": { "type": "string", "maxLength": 60 },
+        "columns": { "type": "array" },
+        "updatedAt": { "type": "string", "maxLength": 50 },
+        "updatedBy": { "type": "string", "maxLength": 120 }
+      },
+      "required": ["branchId", "columns", "updatedAt"]
+    },
+    "RechargeMonthClosing": {
+      "title": "RechargeMonthClosing",
+      "description": "Monthly batch closing & consolidated multi-operator invoice record keyed by {branchId}_{YYYY-MM}",
+      "type": "object",
+      "properties": {
+        "branchId": { "type": "string", "maxLength": 60 },
+        "branchName": { "type": "string", "maxLength": 140 },
+        "monthKey": { "type": "string", "maxLength": 10 },
+        "invoiceNumber": { "type": "string", "maxLength": 80 },
+        "status": { "type": "string", "enum": ["CLOSED", "UNLOCKED"] },
+        "isLocked": { "type": "boolean" },
+        "closedByUserId": { "type": "string", "maxLength": 128 },
+        "closedByUserName": { "type": "string", "maxLength": 120 },
+        "closedByRole": { "type": "string", "enum": ["Admin", "Salesman"] },
+        "closedAt": { "type": "string", "maxLength": 50 },
+        "closingDate": { "type": "string", "maxLength": 20 },
+        "operatorSummaries": { "type": "array" },
+        "totalOpeningBalance": { "type": "number" },
+        "totalMoneyAdded": { "type": "number" },
+        "totalRechargeSales": { "type": "number" },
+        "totalCollected": { "type": "number" },
+        "totalMonthlyProfit": { "type": "number" },
+        "totalClosingBalance": { "type": "number" },
+        "totalTransactions": { "type": "number" },
+        "dailyPostId": { "type": "string", "maxLength": 128 },
+        "cashPostId": { "type": "string", "maxLength": 128 },
+        "postedToDailySales": { "type": "boolean" },
+        "postedToDailyCash": { "type": "boolean" },
+        "dailyBreakdown": { "type": "array" },
+        "postedDailyEntryIds": { "type": "array" },
+        "transferStatus": { "type": "string", "enum": ["PENDING_INVOICE", "TRANSFERRED", "REVERSED"] },
+        "invoiceHistory": { "type": "array" },
+        "unlockedByUserId": { "type": "string", "maxLength": 128 },
+        "unlockedByUserName": { "type": "string", "maxLength": 120 },
+        "unlockedAt": { "type": "string", "maxLength": 50 },
+        "unlockReason": { "type": "string", "maxLength": 300 },
+        "updatedAt": { "type": "string", "maxLength": 50 }
+      },
+      "required": ["branchId", "monthKey", "invoiceNumber", "status", "isLocked", "closedByUserId", "closedByUserName", "closedByRole", "closedAt", "totalRechargeSales", "totalMonthlyProfit", "dailyPostId", "cashPostId"]
+    },
+    "RechargeDayClosing": {
+      "title": "RechargeDayClosing",
+      "description": "Branch-isolated daily recharge closing lock keyed by {branchId}_{YYYY-MM-DD}",
+      "type": "object",
+      "properties": {
+        "branchId": { "type": "string", "maxLength": 60 },
+        "branchName": { "type": "string", "maxLength": 140 },
+        "date": { "type": "string", "maxLength": 20 },
+        "monthKey": { "type": "string", "maxLength": 10 },
+        "status": { "type": "string", "enum": ["CLOSED", "UNLOCKED"] },
+        "isLocked": { "type": "boolean" },
+        "closedByUserId": { "type": "string", "maxLength": 128 },
+        "closedByUserName": { "type": "string", "maxLength": 120 },
+        "closedByRole": { "type": "string", "enum": ["Admin", "Salesman"] },
+        "closedAt": { "type": "string", "maxLength": 50 },
+        "operatorSummaries": { "type": "array" },
+        "totalOpeningBalance": { "type": "number" },
+        "totalMoneyAdded": { "type": "number" },
+        "totalRechargeSales": { "type": "number" },
+        "totalCashShouldHave": { "type": "number" },
+        "totalProfit": { "type": "number" },
+        "totalClosingBalance": { "type": "number" },
+        "totalTransactions": { "type": "number" },
+        "unlockedByUserId": { "type": "string", "maxLength": 128 },
+        "unlockedByUserName": { "type": "string", "maxLength": 120 },
+        "unlockedAt": { "type": "string", "maxLength": 50 },
+        "unlockReason": { "type": "string", "maxLength": 300 },
+        "updatedAt": { "type": "string", "maxLength": 50 }
+      },
+      "required": ["branchId", "date", "monthKey", "status", "isLocked", "closedByUserId", "closedByUserName", "closedByRole", "closedAt"]
+    },
+    "RechargeAuditLog": {
+      "title": "RechargeAuditLog",
+      "description": "Immutable append-only audit trail for Recharge Management mutations, password-verified employee edits, top-ups, and day/month closings/unlocks",
+      "type": "object",
+      "properties": {
+        "branchId": { "type": "string", "maxLength": 60 },
+        "actionType": { "type": "string", "maxLength": 60 },
+        "targetId": { "type": "string", "maxLength": 128 },
+        "monthKey": { "type": "string", "maxLength": 10 },
+        "performedById": { "type": "string", "maxLength": 128 },
+        "performedByUsername": { "type": "string", "maxLength": 120 },
+        "performedByName": { "type": "string", "maxLength": 120 },
+        "performedByRole": { "type": "string", "maxLength": 40 },
+        "reason": { "type": "string", "maxLength": 400 },
+        "summary": { "type": "string", "maxLength": 1000 },
+        "timestamp": { "type": "string", "maxLength": 60 }
+      },
+      "required": ["branchId", "actionType", "targetId", "performedById", "performedByName", "performedByRole", "summary", "timestamp"]
+    },
+    "RechargeRegisterEntry": {
+      "title": "RechargeRegisterEntry",
+      "description": "Branch-isolated 5-column daily Recharge Register operator line keyed by {branchId}_{YYYY-MM-DD}_{operatorKey} (Ooredoo, Vodafone, Paythem) with Machine Balance, Cash Balance, Profit, and Final Balance",
+      "type": "object",
+      "properties": {
+        "branchId": { "type": "string", "maxLength": 60 },
+        "branchName": { "type": "string", "maxLength": 140 },
+        "date": { "type": "string", "maxLength": 20 },
+        "monthKey": { "type": "string", "maxLength": 10 },
+        "operatorKey": { "type": "string", "minLength": 2, "maxLength": 48, "pattern": "^[a-z0-9_-]+$" },
+        "operatorName": { "type": "string", "maxLength": 60 },
+        "prevMachineBalance": { "type": "number" },
+        "prevCashBalance": { "type": "number" },
+        "machineBalance": { "type": "number" },
+        "cashBalance": { "type": "number" },
+        "profit": { "type": "number" },
+        "finalBalance": { "type": "number" },
+        "notes": { "type": "string", "maxLength": 400 },
+        "createdById": { "type": "string", "maxLength": 128 },
+        "createdByUsername": { "type": "string", "maxLength": 120 },
+        "createdByName": { "type": "string", "maxLength": 120 },
+        "createdAt": { "type": "string", "maxLength": 60 },
+        "updatedById": { "type": "string", "maxLength": 128 },
+        "updatedByUsername": { "type": "string", "maxLength": 120 },
+        "updatedByName": { "type": "string", "maxLength": 120 },
+        "updatedAt": { "type": "string", "maxLength": 60 },
+        "isEdited": { "type": "boolean" },
+        "editCount": { "type": "number" },
+        "lastEditReason": { "type": "string", "maxLength": 400 }
+      },
+      "required": ["branchId", "date", "monthKey", "operatorKey", "operatorName", "prevMachineBalance", "prevCashBalance", "machineBalance", "cashBalance", "profit", "finalBalance", "createdById", "createdByUsername", "createdByName", "createdAt", "updatedById", "updatedByUsername", "updatedByName", "updatedAt"]
+    },
+    "RechargeRegisterLine": {
+      "title": "RechargeRegisterLine",
+      "description": "Admin-managed dynamic Recharge Register operator line / sub-line per branch (e.g. extra Vodafone, Ooredoo, Paythem, or custom lines)",
+      "type": "object",
+      "properties": {
+        "branchId": { "type": "string", "maxLength": 60 },
+        "branchName": { "type": "string", "maxLength": 140 },
+        "operatorKey": { "type": "string", "minLength": 2, "maxLength": 48, "pattern": "^[a-z0-9_-]+$" },
+        "parentOperator": { "type": "string", "enum": ["ooredoo", "vodafone", "paythem", "custom"] },
+        "label": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "shortCode": { "type": "string", "minLength": 1, "maxLength": 8 },
+        "sortOrder": { "type": "number" },
+        "isActive": { "type": "boolean" },
+        "createdAt": { "type": "string", "maxLength": 60 },
+        "createdBy": { "type": "string", "maxLength": 120 },
+        "updatedAt": { "type": "string", "maxLength": 60 },
+        "updatedBy": { "type": "string", "maxLength": 120 }
+      },
+      "required": ["branchId", "operatorKey", "parentOperator", "label", "shortCode", "sortOrder", "isActive", "createdAt", "updatedAt"]
+    },
+    "BarcodeRegistryEntry": {
+      "title": "BarcodeRegistryEntry",
+      "description": "Global database-level barcode uniqueness lock keyed by canonical barcode ID so no two items or branches can ever share a barcode",
+      "type": "object",
+      "properties": {
+        "barcode": { "type": "string", "minLength": 4, "maxLength": 40 },
+        "branchId": { "type": "string", "maxLength": 60 },
+        "module": { "type": "string", "enum": ["mobile", "watch", "accessory", "service"] },
+        "itemId": { "type": "string", "maxLength": 128 },
+        "productIdentity": { "type": "string", "maxLength": 200 },
+        "createdAt": { "type": "string", "maxLength": 60 },
+        "updatedAt": { "type": "string", "maxLength": 60 }
+      },
+      "required": ["barcode", "branchId", "module", "itemId", "productIdentity"]
+    },
+    "AppRelease": {
+      "title": "AppRelease",
+      "description": "Authorized MY ERP SHOP desktop software release manifest and Admin version control record",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 60 },
+        "version": { "type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$", "maxLength": 30 },
+        "channel": { "type": "string", "enum": ["stable", "beta"] },
+        "status": { "type": "string", "enum": ["active", "paused", "archived"] },
+        "title": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "releaseNotes": { "type": "string", "minLength": 1, "maxLength": 4000 },
+        "feedUrl": { "type": "string", "maxLength": 500 },
+        "downloadUrl": { "type": "string", "maxLength": 500 },
+        "sha512": { "type": "string", "maxLength": 200 },
+        "fileSizeBytes": { "type": "number" },
+        "mandatory": { "type": "boolean" },
+        "signatureRequired": { "type": "boolean" },
+        "publisherName": { "type": "string", "maxLength": 120 },
+        "minSupportedVersion": { "type": "string", "maxLength": 30 },
+        "publishedBy": { "type": "string", "maxLength": 120 },
+        "publishedByRole": { "type": "string", "maxLength": 40 },
+        "publishedAt": { "type": "string", "maxLength": 60 },
+        "updatedAt": { "type": "string", "maxLength": 60 }
+      },
+      "required": ["id", "version", "channel", "status", "title", "releaseNotes", "feedUrl", "downloadUrl", "sha512", "fileSizeBytes", "mandatory", "signatureRequired", "publisherName", "minSupportedVersion", "publishedBy", "publishedByRole", "publishedAt", "updatedAt"]
+    },
+    "ShopMoneyAccessRecord": {
+      "title": "ShopMoneyAccessRecord",
+      "description": "Strictly branch-isolated Shop Money Access separate ledger record with PENDING to ADJUSTED one-time settlement tracking (never merged into Sales, Purchases, Cash Closing, or Stock)",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "branchId": { "type": "string", "maxLength": 60 },
+        "branchName": { "type": "string", "maxLength": 140 },
+        "invoiceNumber": { "type": "string", "maxLength": 60 },
+        "date": { "type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$", "maxLength": 10 },
+        "amount": { "type": "number" },
+        "receivedBy": { "type": "string", "maxLength": 120 },
+        "note": { "type": "string", "maxLength": 500 },
+        "settlementStatus": { "type": "string", "enum": ["PENDING", "ADJUSTED"] },
+        "adjustmentReference": { "type": "string", "maxLength": 120 },
+        "adjustmentDate": { "type": "string", "maxLength": 30 },
+        "adjustedBy": { "type": "string", "maxLength": 120 },
+        "createdBy": { "type": "string", "maxLength": 120 },
+        "editedBy": { "type": "string", "maxLength": 120 },
+        "createdAt": { "type": "string", "maxLength": 60 },
+        "updatedAt": { "type": "string", "maxLength": 60 }
+      },
+      "required": ["id", "branchId", "branchName", "invoiceNumber", "date", "amount", "receivedBy", "note", "settlementStatus", "adjustmentReference", "adjustmentDate", "adjustedBy", "createdBy", "createdAt", "updatedAt"]
+    },
+    "WarrantyDiaryEntry": {
+      "title": "WarrantyDiaryEntry",
+      "description": "Strictly branch-isolated shop-level Receipt / Change / Return Diary (Warranty) record with multi-row manual products, supplier/contact info, status lifecycle history, and zero stock or accounting impact",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "entryNumber": { "type": "string", "maxLength": 60 },
+        "branchId": { "type": "string", "maxLength": 60 },
+        "branchName": { "type": "string", "maxLength": 140 },
+        "entryType": { "type": "string", "enum": ["receipt_product", "change_receipt_product", "bill_return_received"] },
+        "status": { "type": "string", "enum": ["SENDING_PRODUCT", "PENDING_PRODUCT", "PRODUCT_RECEIVED", "CHANGE_PRODUCT_RECEIVED", "RETURN_BILL_RECEIVED", "RECORDED"] },
+        "supplierName": { "type": "string", "maxLength": 160 },
+        "productName": { "type": "string", "minLength": 1, "maxLength": 240 },
+        "originalProductName": { "type": "string", "maxLength": 180 },
+        "replacementProductName": { "type": "string", "maxLength": 180 },
+        "barcode": { "type": "string", "maxLength": 80 },
+        "quantity": { "type": "number" },
+        "totalCost": { "type": "number" },
+        "totalAmount": { "type": "number" },
+        "items": { "type": "array" },
+        "entryDate": { "type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$", "maxLength": 10 },
+        "billNumber": { "type": "string", "maxLength": 80 },
+        "contactId": { "type": "string", "maxLength": 128 },
+        "contactName": { "type": "string", "maxLength": 120 },
+        "contactMobile": { "type": "string", "maxLength": 40 },
+        "carriedBy": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "notes": { "type": "string", "maxLength": 600 },
+        "isLocked": { "type": "boolean" },
+        "statusHistory": { "type": "array" },
+        "editAuditLog": { "type": "array" },
+        "createdBy": { "type": "string", "maxLength": 120 },
+        "createdByRole": { "type": "string", "maxLength": 40 },
+        "editedBy": { "type": "string", "maxLength": 120 },
+        "lastEditedBy": { "type": "string", "maxLength": 120 },
+        "lastEditedAt": { "type": "string", "maxLength": 60 },
+        "createdAt": { "type": "string", "maxLength": 60 },
+        "updatedAt": { "type": "string", "maxLength": 60 }
+      },
+      "required": ["id", "branchId", "branchName", "entryType", "status", "productName", "barcode", "quantity", "entryDate", "billNumber", "carriedBy", "notes", "createdBy", "createdByRole", "createdAt", "updatedAt"]
+    },
+    "WarrantyDiaryContact": {
+      "title": "WarrantyDiaryContact",
+      "description": "Strictly branch-isolated contact and supplier contact directory for Warranty Diary (never shared across branches)",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "branchId": { "type": "string", "maxLength": 60 },
+        "branchName": { "type": "string", "maxLength": 140 },
+        "contactName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "mobileNumber": { "type": "string", "maxLength": 40 },
+        "companyName": { "type": "string", "maxLength": 160 },
+        "isSupplier": { "type": "boolean" },
+        "notes": { "type": "string", "maxLength": 400 },
+        "createdBy": { "type": "string", "maxLength": 120 },
+        "editedBy": { "type": "string", "maxLength": 120 },
+        "createdAt": { "type": "string", "maxLength": 60 },
+        "updatedAt": { "type": "string", "maxLength": 60 }
+      },
+      "required": ["id", "branchId", "branchName", "contactName", "mobileNumber", "companyName", "notes", "createdBy", "createdAt", "updatedAt"]
+    },
+    "BranchCashCollection": {
+      "title": "BranchCashCollection",
+      "description": "End-to-end daily branch cash closing collection workflow connecting Salesman closing -> Driver partial/full collection -> Handover -> Supervisor physical verification -> Automatic Daily Cash Voucher",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "closingRecordId": { "type": "string", "maxLength": 128 },
+        "closingRefNumber": { "type": "string", "maxLength": 60 },
+        "collectionRefNumber": { "type": "string", "maxLength": 60 },
+        "branchId": { "type": "string", "maxLength": 60 },
+        "branchName": { "type": "string", "maxLength": 140 },
+        "closingDate": { "type": "string", "maxLength": 20 },
+        "closingTime": { "type": "string", "maxLength": 40 },
+        "salesmanName": { "type": "string", "maxLength": 120 },
+        "closingAmount": { "type": "number" },
+        "driverId": { "type": "string", "maxLength": 128 },
+        "driverName": { "type": "string", "maxLength": 120 },
+        "driverReceivedAmount": { "type": "number" },
+        "remainingPendingAmount": { "type": "number" },
+        "supervisorId": { "type": "string", "maxLength": 128 },
+        "supervisorName": { "type": "string", "maxLength": 120 },
+        "supervisorReceivedAmount": { "type": "number" },
+        "cashDifference": { "type": "number" },
+        "voucherId": { "type": "string", "maxLength": 128 },
+        "voucherNumber": { "type": "string", "maxLength": 60 },
+        "status": { "type": "string", "enum": ["pending_collection", "partial_collected", "driver_received", "handover_pending", "supervisor_received", "completed", "disputed", "cancelled"] },
+        "createdAt": { "type": "string", "maxLength": 60 },
+        "updatedAt": { "type": "string", "maxLength": 60 }
+      },
+      "required": ["id", "closingRecordId", "closingRefNumber", "branchId", "branchName", "closingDate", "salesmanName", "closingAmount", "driverReceivedAmount", "remainingPendingAmount", "supervisorReceivedAmount", "status", "createdAt", "updatedAt"]
+    },
+    "DailyCashVoucher": {
+      "title": "DailyCashVoucher",
+      "description": "Automatically generated daily cash receipt voucher issued upon Supervisor cash confirmation with duplicate-prevention and audit trail",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "voucherNumber": { "type": "string", "maxLength": 60 },
+        "receiptBookNumber": { "type": "string", "maxLength": 40 },
+        "voucherDate": { "type": "string", "maxLength": 20 },
+        "voucherTime": { "type": "string", "maxLength": 40 },
+        "branchId": { "type": "string", "maxLength": 60 },
+        "branchName": { "type": "string", "maxLength": 140 },
+        "collectionId": { "type": "string", "maxLength": 128 },
+        "salesmanName": { "type": "string", "maxLength": 120 },
+        "driverName": { "type": "string", "maxLength": 120 },
+        "supervisorId": { "type": "string", "maxLength": 128 },
+        "supervisorName": { "type": "string", "maxLength": 120 },
+        "cashClosingAmount": { "type": "number" },
+        "driverReceivedAmount": { "type": "number" },
+        "supervisorReceivedAmount": { "type": "number" },
+        "remainingAmount": { "type": "number" },
+        "cashDifference": { "type": "number" },
+        "paymentMode": { "type": "string", "enum": ["cash", "cheque", "bank_transfer"] },
+        "approvalStatus": { "type": "string", "enum": ["approved", "pending", "cancelled"] },
+        "createdAt": { "type": "string", "maxLength": 60 },
+        "updatedAt": { "type": "string", "maxLength": 60 }
+      },
+      "required": ["id", "voucherNumber", "voucherDate", "branchId", "branchName", "collectionId", "driverName", "supervisorId", "supervisorName", "supervisorReceivedAmount", "approvalStatus", "createdAt", "updatedAt"]
+    },
+    "StoreAccount": {
+      "title": "StoreAccount",
+      "description": "Dedicated Wholesale/Supplier Store Account managed separately from Driver Collection and Supervisor Cash Receiving",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "branchId": { "type": "string", "maxLength": 60 },
+        "storeName": { "type": "string", "maxLength": 160 },
+        "storeNameAr": { "type": "string", "maxLength": 160 },
+        "openingBalance": { "type": "number" },
+        "isActive": { "type": "boolean" },
+        "createdBy": { "type": "string", "maxLength": 120 },
+        "createdAt": { "type": "string", "maxLength": 60 },
+        "updatedAt": { "type": "string", "maxLength": 60 }
+      },
+      "required": ["id", "branchId", "storeName", "openingBalance", "isActive", "createdBy", "createdAt", "updatedAt"]
+    },
+    "StorePaymentEntry": {
+      "title": "StorePaymentEntry",
+      "description": "Actual manual payment made to a Store Account (strictly separated from Driver Collection and Supervisor Cash Receiving)",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "paymentNumber": { "type": "string", "maxLength": 60 },
+        "storeAccountId": { "type": "string", "maxLength": 128 },
+        "storeName": { "type": "string", "maxLength": 160 },
+        "branchId": { "type": "string", "maxLength": 60 },
+        "branchName": { "type": "string", "maxLength": 140 },
+        "paymentDate": { "type": "string", "maxLength": 20 },
+        "amount": { "type": "number" },
+        "paymentMethod": { "type": "string", "enum": ["cash", "bank_transfer", "cheque", "card"] },
+        "status": { "type": "string", "enum": ["completed", "cancelled"] },
+        "createdByUserId": { "type": "string", "maxLength": 128 },
+        "createdByName": { "type": "string", "maxLength": 120 },
+        "createdAt": { "type": "string", "maxLength": 60 },
+        "updatedAt": { "type": "string", "maxLength": 60 }
+      },
+      "required": ["id", "paymentNumber", "storeAccountId", "storeName", "branchId", "paymentDate", "amount", "paymentMethod", "status", "createdByUserId", "createdByName", "createdAt", "updatedAt"]
+    },
+    "StorePurchaseBill": {
+      "title": "StorePurchaseBill",
+      "description": "Store purchase bill linked to Store Account & Store Ledger (never hard deleted)",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "billRefNumber": { "type": "string", "maxLength": 60 },
+        "storeAccountId": { "type": "string", "maxLength": 128 },
+        "storeName": { "type": "string", "maxLength": 160 },
+        "branchId": { "type": "string", "maxLength": 60 },
+        "invoiceNumber": { "type": "string", "maxLength": 80 },
+        "purchaseDate": { "type": "string", "maxLength": 20 },
+        "billAmount": { "type": "number" },
+        "paidAmount": { "type": "number" },
+        "remainingBalance": { "type": "number" },
+        "status": { "type": "string", "enum": ["active", "cancelled"] },
+        "createdByUserId": { "type": "string", "maxLength": 128 },
+        "createdByName": { "type": "string", "maxLength": 120 },
+        "createdAt": { "type": "string", "maxLength": 60 },
+        "updatedAt": { "type": "string", "maxLength": 60 }
+      },
+      "required": ["id", "billRefNumber", "storeAccountId", "storeName", "branchId", "invoiceNumber", "purchaseDate", "billAmount", "paidAmount", "remainingBalance", "status", "createdByUserId", "createdByName", "createdAt", "updatedAt"]
+    },
+    "StoreSettlementRecord": {
+      "title": "StoreSettlementRecord",
+      "description": "Weekly and Monthly Store Settlement record matching Store Receipt vs Store Ledger without silent auto-adjustment",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "settlementNumber": { "type": "string", "maxLength": 60 },
+        "periodType": { "type": "string", "enum": ["weekly", "monthly"] },
+        "storeAccountId": { "type": "string", "maxLength": 128 },
+        "storeName": { "type": "string", "maxLength": 160 },
+        "branchId": { "type": "string", "maxLength": 60 },
+        "periodStart": { "type": "string", "maxLength": 20 },
+        "periodEnd": { "type": "string", "maxLength": 20 },
+        "openingBalance": { "type": "number" },
+        "actualStorePayments": { "type": "number" },
+        "periodPurchaseBills": { "type": "number" },
+        "currentOutstanding": { "type": "number" },
+        "receiptDifference": { "type": "number" },
+        "status": { "type": "string", "enum": ["draft", "settled", "discrepancy", "cancelled"] },
+        "settledByUserId": { "type": "string", "maxLength": 128 },
+        "settledByName": { "type": "string", "maxLength": 120 },
+        "createdAt": { "type": "string", "maxLength": 60 },
+        "updatedAt": { "type": "string", "maxLength": 60 }
+      },
+      "required": ["id", "settlementNumber", "periodType", "storeAccountId", "storeName", "branchId", "periodStart", "periodEnd", "openingBalance", "actualStorePayments", "periodPurchaseBills", "currentOutstanding", "status", "settledByUserId", "settledByName", "createdAt", "updatedAt"]
+    },
+    "PortalActivityLog": {
+      "title": "PortalActivityLog",
+      "description": "Append-only real-time activity timeline across ERP, Supervisor Portal, Driver Portal, and Store Accounts",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "eventType": { "type": "string", "maxLength": 60 },
+        "portal": { "type": "string", "enum": ["erp", "supervisor", "driver", "store"] },
+        "branchId": { "type": "string", "maxLength": 60 },
+        "branchName": { "type": "string", "maxLength": 140 },
+        "title": { "type": "string", "maxLength": 200 },
+        "description": { "type": "string", "maxLength": 1000 },
+        "actorId": { "type": "string", "maxLength": 128 },
+        "actorName": { "type": "string", "maxLength": 120 },
+        "actorRole": { "type": "string", "maxLength": 40 },
+        "timestamp": { "type": "string", "maxLength": 60 }
+      },
+      "required": ["id", "eventType", "portal", "branchId", "branchName", "title", "description", "actorId", "actorName", "actorRole", "timestamp"]
+    }
+  },
+  "firestore": {
+    "/settings/general": { "schema": "ShopSettings", "description": "ERP master configuration" },
+    "/system_settings/{settingId}": { "schema": "ZebraGC420tConfig", "description": "Global system settings including Zebra GC420t barcode printer configuration (system_settings/zebra_gc420t_config)" },
+    "/branches/{branchId}": { "schema": "Branch", "description": "Multi-branch store records" },
+    "/users/{userId}": { "schema": "UserProfile", "description": "Employees, roles, permissions" },
+    "/custom_roles/{roleId}": { "schema": "CustomRole", "description": "Custom permission roles managed by Super Admin" },
+    "/mobile_inventory/{deviceId}": { "schema": "MobileDevice", "description": "Mobile IMEI stock" },
+    "/watch_inventory/{watchId}": { "schema": "WatchItem", "description": "Watch stock" },
+    "/accessory_inventory/{accessoryId}": { "schema": "AccessoryItem", "description": "Accessories & spare parts stock" },
+    "/stock_batches/{batchId}": { "schema": "StockBatch", "description": "Purchase batch inventory, cost & warranty ledger" },
+    "/no_stock_services/{serviceId}": { "schema": "NoStockServiceItem", "description": "Registered no-stock service items" },
+    "/purchases/{purchaseId}": { "schema": "PurchaseRecord", "description": "Purchase invoices" },
+    "/sales/{saleId}": { "schema": "SaleRecord", "description": "Sales invoices" },
+    "/held_invoices/{invoiceId}": { "schema": "HeldInvoice", "description": "Held POS invoices" },
+    "/service_jobs/{jobId}": { "schema": "ServiceJob", "description": "Repair job sheets" },
+    "/parties/{partyId}": { "schema": "PartyAccount", "description": "Customers & suppliers" },
+    "/party_transactions/{txId}": { "schema": "PartyTransaction", "description": "Party ledger history" },
+    "/payment_vouchers/{pvId}": { "schema": "PaymentVoucher", "description": "Supplier payment vouchers" },
+    "/driver_collections/{collectionId}": { "schema": "DriverCollection", "description": "Driver cash collections" },
+    "/driver_collection_tasks/{taskId}": { "schema": "DriverCollectionTask", "description": "Assigned driver collection workflow tasks" },
+    "/sales_returns/{returnId}": { "schema": "SalesReturn", "description": "Sales returns" },
+    "/purchase_returns/{returnId}": { "schema": "PurchaseReturn", "description": "Purchase returns" },
+    "/warranty_tickets/{ticketId}": { "schema": "WarrantyTicket", "description": "Warranty RMA log" },
+    "/warranty_collection_tasks/{warrantyId}": { "schema": "WarrantyCollectionTask", "description": "Driver & supervisor warranty collection workflow" },
+    "/cashbook/{entryId}": { "schema": "CashbookEntry", "description": "Cashbook & expenses" },
+    "/daily_cash/{recordId}": { "schema": "DailyCashRecord", "description": "Daily cash drawers" },
+    "/stock_adjustments/{adjId}": { "schema": "StockAdjustment", "description": "Stock adjustments" },
+    "/stock_check_sessions/{sessionId}": { "schema": "StockCheckSession", "description": "Physical stock checking & verification sessions" },
+    "/stock_shortage_bills/{billId}": { "schema": "StockShortageBill", "description": "Stock shortage bills generated from physical counts" },
+    "/attendance/{attId}": { "schema": "AttendanceRecord", "description": "Employee daily attendance" },
+    "/advances/{advId}": { "schema": "AdvanceLoan", "description": "Staff advance loans" },
+    "/salaries/{salId}": { "schema": "SalaryPayment", "description": "Salary vouchers" },
+    "/documents/{docId}": { "schema": "DocumentRecord", "description": "Document vault attachments" },
+    "/audit_logs/{logId}": { "schema": "AuditLogEntry", "description": "Immutable audit logs" },
+    "/erp_audit_logs/{logId}": { "schema": "ErpAuditLog", "description": "Immutable Branch & Staff governance audit trail" },
+    "/login_history/{loginId}": { "schema": "LoginHistoryEntry", "description": "Immutable login logs" },
+    "/cloud_backups/{backupId}": { "schema": "CloudBackup", "description": "Independent cloud database backups" },
+    "/recovery_logs/{recoveryId}": { "schema": "RecoveryLog", "description": "Data restoration & recovery logs" },
+    "/branch_presence/{branchId}": { "schema": "BranchPresence", "description": "Live branch heartbeat presence" },
+    "/staff_notifications/{notificationId}": { "schema": "StaffNotification", "description": "Real-time role-targeted staff & admin notifications" },
+    "/password_requests/{requestId}": { "schema": "PasswordChangeRequest", "description": "Staff password reset/change requests" },
+    "/import_logs/{batchId}": { "schema": "ImportBatchLog", "description": "Legacy data import logs & rollback registry" },
+    "/active_sessions/{sessionUid}": { "schema": "ActiveSession", "description": "Active operator session scope keyed by Firebase Auth UID for strict per-branch isolation" },
+    "/recharge_operators/{operatorId}": { "schema": "RechargeOperator", "description": "Branch-isolated recharge operators and machines with live atomic balance" },
+    "/recharge_transactions/{txId}": { "schema": "RechargeTransaction", "description": "Branch-isolated recharge sales transactions with customFields" },
+    "/recharge_balance_topups/{topupId}": { "schema": "RechargeBalanceTopup", "description": "Immutable machine top-up / money added ledger" },
+    "/recharge_daily_ledgers/{ledgerId}": { "schema": "RechargeDailyLedger", "description": "Automatic branch- and operator-scoped daily recharge ledger" },
+    "/recharge_column_configs/{branchId}": { "schema": "RechargeColumnConfig", "description": "Per-branch dynamic custom column definitions for Recharge Management" },
+    "/recharge_day_closings/{closingId}": { "schema": "RechargeDayClosing", "description": "Daily recharge closing locks keyed by {branchId}_{YYYY-MM-DD}" },
+    "/recharge_month_closings/{closingId}": { "schema": "RechargeMonthClosing", "description": "Monthly batch closing & consolidated multi-operator closing invoices keyed by {branchId}_{YYYY-MM}" },
+    "/recharge_register_entries/{entryId}": { "schema": "RechargeRegisterEntry", "description": "Branch-isolated daily Recharge Register operator line entries keyed by {branchId}_{YYYY-MM-DD}_{operatorKey}" },
+    "/recharge_register_lines/{lineId}": { "schema": "RechargeRegisterLine", "description": "Admin-managed per-branch dynamic Recharge Register operator lines / sub-lines" },
+    "/recharge_audit_logs/{logId}": { "schema": "RechargeAuditLog", "description": "Immutable append-only Recharge Management audit trail" },
+    "/barcode_registry/{barcodeKey}": { "schema": "BarcodeRegistryEntry", "description": "Database-level global barcode uniqueness registry preventing duplicate barcodes within or across branches" },
+    "/app_releases/{releaseId}": { "schema": "AppRelease", "description": "Admin-controlled MY ERP SHOP Electron desktop release metadata and version control history" },
+    "/shop_money_access/{recordId}": { "schema": "ShopMoneyAccessRecord", "description": "Strictly branch-isolated Shop Money Access separate ledger records with PENDING to ADJUSTED settlement tracking" },
+    "/warranty_diary_entries/{entryId}": { "schema": "WarrantyDiaryEntry", "description": "Strictly branch-isolated shop-level Receipt / Change / Return Diary (Warranty) records with zero stock or accounting impact" },
+    "/warranty_diary_contacts/{contactId}": { "schema": "WarrantyDiaryContact", "description": "Strictly branch-isolated Warranty Diary contact and supplier contact directory" },
+    "/branch_cash_collections/{collectionId}": { "schema": "BranchCashCollection", "description": "End-to-end Daily Branch Cash Closing -> Driver Collection -> Supervisor Handover workflow records" },
+    "/daily_cash_vouchers/{voucherId}": { "schema": "DailyCashVoucher", "description": "Automatically generated Daily Cash Receipt Vouchers with duplicate-prevention and audit trail" },
+    "/store_accounts/{storeId}": { "schema": "StoreAccount", "description": "Dedicated Wholesale/Supplier Store Accounts" },
+    "/store_payments/{paymentId}": { "schema": "StorePaymentEntry", "description": "Manual actual Store Payment entries separated from Driver/Supervisor cash flows" },
+    "/store_purchase_bills/{billId}": { "schema": "StorePurchaseBill", "description": "Store Purchase Bills linked to Store Accounts and Store Ledger" },
+    "/store_settlements/{settlementId}": { "schema": "StoreSettlementRecord", "description": "Weekly and Monthly Store Settlement & Receipt Reconciliation records" },
+    "/portal_activity_logs/{activityId}": { "schema": "PortalActivityLog", "description": "Immutable real-time activity feed for ERP, Supervisor, Driver, and Store Portals" }
+  }
+}

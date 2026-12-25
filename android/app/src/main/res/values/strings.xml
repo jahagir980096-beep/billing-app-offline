@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">MY ERP SHOP</string>
+    <string name="title_activity_main">MY ERP SHOP</string>
+    <string name="package_name">com.myshoperp.app</string>
+    <string name="custom_url_scheme">com.myshoperp.app</string>
+</resources>

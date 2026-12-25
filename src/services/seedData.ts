@@ -1,0 +1,248 @@
+import {
+  Branch,
+  ShopSettings,
+  EmployeeUser,
+  MobileDevice,
+  WatchItem,
+  AccessoryItem,
+  NoStockServiceItem,
+  Party,
+  PurchaseInvoice,
+  SalesInvoice,
+  ServiceJob,
+  CashbookEntry,
+  DailyCashRecord,
+  PaymentVoucher,
+  DriverCollection,
+  SalesReturn,
+  PurchaseReturn,
+  WarrantyTicket,
+  AttendanceRecord,
+  AdvanceLoan,
+  SalaryPayment,
+  DocumentRecord,
+  ModuleId,
+} from '../types/erp';
+import { hashSecretSync, encodeCostCode, DEFAULT_PRICE_CODE_MAPPING, DEFAULT_USER_PREFERENCES } from './security';
+
+const ALL_MODULES: ModuleId[] = [
+  'dashboard', 'sales_billing', 'mobile_accessories', 'watch_module', 'mobile_service', 'mobile_repairing',
+  'purchase_management', 'purchase_returns', 'sales_returns', 'inventory', 'customers',
+  'suppliers', 'customer_dues', 'supplier_payments', 'driver_collection', 'cashbook',
+  'daily_cash', 'expenses', 'employees', 'salary_advance',
+  'branch_management', 'reports', 'stock_history', 'role_management',
+  'settings', 'audit_logs', 'backup_restore', 'about_me',
+  'invoice', 'mobile_phones', 'mobile_purchase', 'mobile_sales', 'repair_service',
+  'service_management', 'watches', 'watch_purchase', 'watch_sales', 'sales_reports',
+  'profit_reports', 'barcode_mgmt', 'stock_adjustments', 'sales_return',
+  'warranty_management', 'warranty_collection', 'no_stock_service', 'item_profiles', 'party_statement',
+  'stock_checking', 'recharge_management', 'shop_money_access', 'warranty_diary',
+];
+
+import { APP_BRAND_NAME, APP_COMPANY_SUBTITLE, DEFAULT_SINGLE_BRANCH_ID } from '../config/offlineAppConfig';
+
+export const DEFAULT_BRANCH_MODULES: ModuleId[] = ALL_MODULES;
+
+// Offline Single-Branch Edition: 1 pre-configured Main Branch ready immediately offline (editable by Super Admin).
+export const initialBranches: Branch[] = [
+  {
+    id: DEFAULT_SINGLE_BRANCH_ID,
+    branchCode: 'BR-001',
+    barcodePrefix: '11',
+    barcodeStartNumber: '11000001',
+    shopName: APP_BRAND_NAME,
+    name: 'Main Branch',
+    address: 'Al Sadd Street, Doha, State of Qatar',
+    phone: '+9779800961009',
+    email: 'jahagir8525@gmail.com',
+    managerName: 'Jahagir',
+    username: 'branch1',
+    passwordHash: hashSecretSync('1234'),
+    pinHash: hashSecretSync('1234'),
+    permissions: ALL_MODULES,
+    isActive: true,
+    status: 'active',
+    approvalStatus: 'approved',
+    approvedBy: 'Jahagir (Super Admin)',
+    approvedAt: '2026-10-01T08:00:00Z',
+    createdBy: 'Jahagir (Super Admin)',
+    isDeleted: false,
+    createdAt: '2026-10-01T08:00:00Z',
+    updatedAt: '2026-10-01T08:00:00Z',
+  },
+];
+
+export const initialShopSettings: ShopSettings = {
+  shopNameEn: APP_BRAND_NAME,
+  companyName: APP_COMPANY_SUBTITLE,
+  phone: '+9779800961009',
+  email: 'jahagir8525@gmail.com',
+  addressEn: 'Al Sadd Street, Doha, State of Qatar',
+  crNumber: '10984523/QAR',
+  vatNumber: 'QA-VAT-30041928',
+  taxRatePercent: 0,
+  currency: 'QAR',
+  exchangeRates: {
+    QAR: 1,
+    NPR: 36.5,
+    INR: 22.8,
+  },
+  uiLanguage: 'en',
+  secondaryPrintLang: 'ar',
+  invoicePrefix: 'INV-QA',
+  invoiceNumberFormat: 'INV-YYYY-XXXX',
+  thermalPrinterWidth: '80mm',
+  a4FooterNote: 'Thank you & visit again',
+  termsEn: '1. Sold mobile devices have 1-year brand warranty. 2. Mobile service repairs carry 30-day warranty. 3. Physical/liquid damage voids warranty.',
+  ownerName: 'Jahagir',
+  ownerContact: '+9779800961009',
+  logoUrl: '',
+  mobileSalesEnabled: true,
+  watchSalesEnabled: true,
+  serviceSalesEnabled: true,
+  globalSalesEnabled: true,
+  dailyCashManagementEnforced: true,
+  hideProfitFromStaff: false,
+  hideCostGlobally: false,
+  hideSellingPriceGlobally: false,
+  hideSellingPriceFromStaff: false,
+  minProfitQar: 1,
+  cardProcessingFeePercent: 2.5,
+  cardServiceChargeEnabled: true,
+  cardServiceChargeQar: 1,
+  costCodeCipher: 'BCDEFGHIJA',
+  customExpenseCategories: ['rent', 'electricity', 'water', 'internet', 'transport', 'maintenance', 'shop_supplies', 'marketing'],
+  sessionTimeoutMinutes: 60,
+  // Central Settings Defaults
+  timeZone: 'Asia/Qatar',
+  dateFormat: 'YYYY-MM-DD',
+  defaultThemeMode: 'system',
+  priceCodeMapping: { ...DEFAULT_PRICE_CODE_MAPPING },
+  autoGeneratePriceCode: true,
+  priceCodeEnabled: true,
+  priceCodeShowOnBarcode: true,
+  salesmanPricePointEnabled: true,
+  autoGenerateBarcode: true,
+  barcodePrefix: '629104',
+  barcodeDefaultSize: '50mm',
+  barcodeFormat: 'CODE128',
+  barcodeShowCompanyName: true,
+  barcodeShowSecondaryName: true,
+  barcodeShowPriceCode: true,
+  imeiTrackingEnabled: true,
+  requireMandatoryImeiOnSale: false,
+  enableImeiCategories: ['mobile'],
+  imeiModelOverrides: {},
+  mobileColorEnabled: true,
+  mobileColors: ['Black', 'White', 'Blue', 'Green', 'Silver', 'Gold', 'Grey'],
+  customBrands: ['Samsung', 'Oppo', 'Vivo', 'Redmi', 'iPhone', 'Realme', 'Casio', 'Seiko'],
+  defaultWarrantyPeriod: '1 Year',
+  requireCategoryOnPurchase: true,
+  requireSupplierBillNumber: true,
+  allowInlineNewSupplier: true,
+  autoUpdateSellingPriceOnPurchase: false,
+  purchaseTableVisibleRows: 5,
+  vatEnabled: true,
+  discountEnabled: true,
+  allowManualSellingPrice: true,
+  fixedSellingPriceEnabled: false,
+  allowBelowCostWithAdminPin: true,
+  allowWalkInCustomer: true,
+  defaultReceiptCopies: 1,
+  posTableVisibleRows: 5,
+  cardPaymentEnabled: true,
+  notifyLowStock: true,
+  notifyIdExpiry: true,
+  notifyCashShortage: true,
+  lowStockThresholdDefault: 3,
+  blockNegativeStock: true,
+  salesmanWarrantyCollectionEnabled: true,
+  allowSalesReturns: true,
+  allowPurchaseReturns: true,
+  returnWindowDays: 14,
+  requireOpeningCash: false,
+  allowSplitPayments: true,
+  allowCreditSales: true,
+  defaultWorkingDaysPerMonth: 26,
+  autoDeductAdvanceInSalary: true,
+  maxDefaultAdvanceLimit: 5000,
+  requirePinForSensitiveActions: true,
+  lockoutAttempts: 5,
+  lockoutDurationSeconds: 30,
+  enforceBranchPasswordForStaff: true,
+  defaultWhatsappCountryCode: '+977',
+  strictOnlineSync: false,
+  adminBackupEmail: 'jahagir8525@gmail.com',
+  recoveryEmail: 'jahagir8525@gmail.com',
+  barcodePasswordHash: hashSecretSync('1234'),
+  autoWeeklySupplierVoucherEnabled: true,
+  supervisorCanConfirmDriverCollection: true,
+  adminOnlyManualVoucher: false,
+  autoDailyBackupEnabled: true,
+  autoWeeklyBackupEnabled: true,
+};
+
+// Only the real owner Super Admin recovery account is retained; zero dummy staff/workers are ever seeded.
+export const initialEmployees: EmployeeUser[] = [
+  {
+    id: 'emp-1',
+    employeeCode: 'EMP-001',
+    username: 'jahagir',
+    branchId: '',
+    authorizedBranchIds: [],
+    name: 'Jahagir (Super Admin)',
+    email: 'jahagir8525@gmail.com',
+    role: 'super_admin',
+    position: 'Store Owner & Super Admin',
+    pin: '1234',
+    pinHash: hashSecretSync('1234'),
+    passwordHash: hashSecretSync('admin1234'),
+    allowedModules: ALL_MODULES,
+    status: 'active',
+    phone: '+9779800961009',
+    joiningDate: '2025-01-01',
+    idNumber: 'QID-28899110022',
+    idExpiryDate: '2028-01-01',
+    monthlySalary: 12000,
+    canEditSellingPrice: true,
+    canViewCostPrice: true,
+    preferences: { ...DEFAULT_USER_PREFERENCES },
+    createdAt: '2026-10-01T08:00:00Z',
+  },
+];
+
+export const initialParties: Party[] = [
+  {
+    id: 'party-cash',
+    branchId: '',
+    code: 'CUST-CASH',
+    name: 'Cash Sale',
+    phone: '',
+    address: 'Walk-In POS Counter',
+    type: 'customer',
+    category: 'general',
+    openingBalance: 0,
+    currentBalance: 0,
+    creditLimit: 0,
+    createdAt: '2026-10-01',
+  },
+];
+
+export const initialMobilePhones: MobileDevice[] = [];
+export const initialWatches: WatchItem[] = [];
+export const initialAccessories: AccessoryItem[] = [];
+export const initialNoStockServices: NoStockServiceItem[] = [];
+export const initialServiceJobs: ServiceJob[] = [];
+export const initialPurchases: PurchaseInvoice[] = [];
+export const initialSales: SalesInvoice[] = [];
+export const initialCashbook: CashbookEntry[] = [];
+export const initialDailyCashRecords: DailyCashRecord[] = [];
+export const initialPaymentVouchers: PaymentVoucher[] = [];
+export const initialDriverCollections: DriverCollection[] = [];
+export const initialSalesReturns: SalesReturn[] = [];
+export const initialPurchaseReturns: PurchaseReturn[] = [];
+export const initialWarrantyTickets: WarrantyTicket[] = [];
+export const initialAttendance: AttendanceRecord[] = [];
+export const initialAdvances: AdvanceLoan[] = [];
+export const initialSalaries: SalaryPayment[] = [];
+export const initialDocuments: DocumentRecord[] = [];
