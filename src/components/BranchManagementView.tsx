@@ -426,8 +426,11 @@ export const BranchManagementView: React.FC<BranchManagementViewProps> = ({
     }
   };
 
-  const operationalBranches = erpStore.branches.filter((b) => !b.isDeleted && b.isActive !== false && b.status !== 'inactive');
-  const filteredBranches = erpStore.branches.filter((br) => {
+  const operationalBranchesRaw = erpStore.branches.filter((b) => !b.isDeleted && b.isActive !== false && b.status !== 'inactive');
+  const operationalBranches = SINGLE_BRANCH_MODE
+    ? operationalBranchesRaw.slice(0, MAX_ACTIVE_BRANCHES)
+    : operationalBranchesRaw;
+  const filteredBranchesRaw = erpStore.branches.filter((br) => {
     const isArch = Boolean(br.isDeleted);
     const isAct = !isArch && br.isActive !== false && br.status !== 'inactive';
     if (branchStatusFilter === 'active' && !isAct) return false;
@@ -444,6 +447,9 @@ export const BranchManagementView: React.FC<BranchManagementViewProps> = ({
       (br.address || '').toLowerCase().includes(q)
     );
   });
+  const filteredBranches = SINGLE_BRANCH_MODE
+    ? filteredBranchesRaw.slice(0, MAX_ACTIVE_BRANCHES)
+    : filteredBranchesRaw;
 
   return (
     <div dir={dir} className="space-y-5">

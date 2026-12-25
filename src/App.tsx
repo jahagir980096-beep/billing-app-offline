@@ -153,7 +153,7 @@ import { StockAdjustmentsView } from './components/StockAdjustmentsView';
 import { BarcodeScannerModal } from './components/BarcodeScannerModal';
 import { OfflineIndicator } from './components/OfflineIndicator';
 import { PWAInstallButton } from './components/PWAInstallButton';
-import { NotificationBell } from './components/NotificationBell';
+import { SINGLE_BRANCH_MODE, MAX_ACTIVE_BRANCHES } from './config/offlineAppConfig';
 import { ToastContainer } from './components/ToastContainer';
 import { SaveStatusBar } from './components/SaveStatusBar';
 import { DesktopUpdateBanner } from './components/DesktopUpdateBanner';
@@ -218,7 +218,11 @@ export default function App() {
     if (found) {
       if (isAdminRole(found.role)) {
         const savedBr = sess.branchId || 'ALL';
-        if (savedBr === 'ALL') {
+        if (SINGLE_BRANCH_MODE) {
+          const singleBr = erpStore.getDefaultBranchId(savedBr !== 'ALL' ? savedBr : undefined);
+          erpStore.activeBranchId = singleBr;
+          erpStore.openedBranchId = singleBr;
+        } else if (savedBr === 'ALL') {
           erpStore.activeBranchId = 'ALL';
           erpStore.openedBranchId = null;
         } else {
@@ -469,7 +473,12 @@ export default function App() {
         if (sessionBranchRestoredForUserRef.current !== found.id) {
           if (isAdminRole(found.role)) {
             const savedBr = sess.branchId || 'ALL';
-            if (savedBr === 'ALL') {
+            if (SINGLE_BRANCH_MODE) {
+              const singleBr = erpStore.getDefaultBranchId(savedBr !== 'ALL' ? savedBr : undefined);
+              erpStore.activeBranchId = singleBr;
+              erpStore.openedBranchId = singleBr;
+              updateAuthSessionBranch(singleBr);
+            } else if (savedBr === 'ALL') {
               erpStore.activeBranchId = 'ALL';
               erpStore.openedBranchId = null;
             } else {
@@ -1346,7 +1355,9 @@ export default function App() {
 
     const isAdminUser = isAdminRole(user.role);
     const resolvedBranchId = isAdminUser
-      ? loginFlow === 'admin'
+      ? SINGLE_BRANCH_MODE
+        ? erpStore.getDefaultBranchId(branchId && branchId !== 'ALL' ? branchId : undefined)
+        : loginFlow === 'admin'
         ? 'ALL'
         : branchId && branchId !== 'ALL'
         ? erpStore.resolveCanonicalBranchId(branchId)
@@ -2044,9 +2055,12 @@ export default function App() {
       : 'ALL'
     : lockedUserBranchId || erpStore.getDefaultBranchId();
   const isAllBranchesSelected = isAdmin && effectiveHeaderBranchId === 'ALL';
-  const headerSelectableBranches = isAdmin
+  const headerSelectableBranchesRaw = isAdmin
     ? erpStore.branches.filter((b) => !b.isDeleted)
     : erpStore.getAuthorizedBranches(currentUser);
+  const headerSelectableBranches = SINGLE_BRANCH_MODE
+    ? headerSelectableBranchesRaw.slice(0, MAX_ACTIVE_BRANCHES)
+    : headerSelectableBranchesRaw;
   const isDarkActive =
     activePrefs.themeMode === 'dark' ||
     (activePrefs.themeMode === 'system' &&
@@ -3554,44 +3568,56 @@ export default function App() {
                 <kbd className="erp-kbd hidden xl:inline-flex ltr-keep">Ctrl+Shift+F</kbd>
               </button>
 
-              {/* Multi-Branch Switcher (Locked strictly to opened branch; Super Admin switches from Admin Dashboard) */}
-              <div className="hidden lg:flex items-center gap-1 liquid-glass-control border rounded-xl px-2 py-1 text-xs shrink-0">
+              {/* Single-Branch Badge / Multi-Branch Switcher */}
+              <div className="hidden lg:flex items-center gap-1.5 liquid-glass-control border rounded-xl px-2.5 py-1 text-xs shrink-0">
                 <GitBranch className="w-3.5 h-3.5 text-[#0F766E] dark:text-[#99F6E4] shrink-0" />
-                <select
-                  value={effectiveHeaderBranchId}
-                  disabled={!isAdmin || Boolean(erpStore.openedBranchId)}
-                  onChange={(e) => handleQuickBranchSelect(e.target.value)}
-                  title={
-                    erpStore.openedBranchId
-                      ? t('Locked to opened branch. Click "Back to Admin Dashboard" to switch branch.')
-                      : t('Select Branch')
-                  }
-                  aria-label={t('Select Branch')}
-                  className="bg-transparent text-[#0F1F24] dark:text-white font-bold focus:outline-none disabled:opacity-90 disabled:cursor-default max-w-[118px] xl:max-w-[165px] 2xl:max-w-[205px] truncate"
-                >
-                  {isAdmin ? (
-                    <>
-                      <optgroup label={t('Branches')} className="bg-white dark:bg-slate-900">
-                        <option value="ALL" className="bg-white dark:bg-slate-900">{tr.allBranches}</option>
-                        {headerSelectableBranches.map((b) => (
-                          <option key={b.id} value={b.id} className="bg-white dark:bg-slate-900">
-                            {b.shopName?.trim() && b.shopName.trim().toLowerCase() !== b.name.trim().toLowerCase()
-                              ? `${b.shopName.trim()} — ${b.name}`
-                              : b.name} ({b.branchCode})
-                          </option>
-                        ))}
-                      </optgroup>
-                    </>
-                  ) : (
-                    headerSelectableBranches.map((b) => (
-                      <option key={b.id} value={b.id} className="bg-white dark:bg-slate-900">
-                        {b.shopName?.trim() && b.shopName.trim().toLowerCase() !== b.name.trim().toLowerCase()
-                          ? `${b.shopName.trim()} — ${b.name}`
-                          : b.name} ({b.branchCode})
-                      </option>
-                    ))
-                  )}
-                </select>
+                {SINGLE_BRANCH_MODE ? (
+                  <span className="text-[#0F1F24] dark:text-white font-bold max-w-[165px] 2xl:max-w-[220px] truncate">
+                    {(() => {
+                      const b = headerSelectableBranches[0];
+                      if (!b) return erpStore.settings.shopNameEn || 'Main Branch';
+                      return b.shopName?.trim() && b.shopName.trim().toLowerCase() !== b.name.trim().toLowerCase()
+                        ? `${b.shopName.trim()} — ${b.name}`
+                        : b.name;
+                    })()}
+                  </span>
+                ) : (
+                  <select
+                    value={effectiveHeaderBranchId}
+                    disabled={!isAdmin || Boolean(erpStore.openedBranchId)}
+                    onChange={(e) => handleQuickBranchSelect(e.target.value)}
+                    title={
+                      erpStore.openedBranchId
+                        ? t('Locked to opened branch. Click "Back to Admin Dashboard" to switch branch.')
+                        : t('Select Branch')
+                    }
+                    aria-label={t('Select Branch')}
+                    className="bg-transparent text-[#0F1F24] dark:text-white font-bold focus:outline-none disabled:opacity-90 disabled:cursor-default max-w-[118px] xl:max-w-[165px] 2xl:max-w-[205px] truncate"
+                  >
+                    {isAdmin ? (
+                      <>
+                        <optgroup label={t('Branches')} className="bg-white dark:bg-slate-900">
+                          <option value="ALL" className="bg-white dark:bg-slate-900">{tr.allBranches}</option>
+                          {headerSelectableBranches.map((b) => (
+                            <option key={b.id} value={b.id} className="bg-white dark:bg-slate-900">
+                              {b.shopName?.trim() && b.shopName.trim().toLowerCase() !== b.name.trim().toLowerCase()
+                                ? `${b.shopName.trim()} — ${b.name}`
+                                : b.name} ({b.branchCode})
+                            </option>
+                          ))}
+                        </optgroup>
+                      </>
+                    ) : (
+                      headerSelectableBranches.map((b) => (
+                        <option key={b.id} value={b.id} className="bg-white dark:bg-slate-900">
+                          {b.shopName?.trim() && b.shopName.trim().toLowerCase() !== b.name.trim().toLowerCase()
+                            ? `${b.shopName.trim()} — ${b.name}`
+                            : b.name} ({b.branchCode})
+                        </option>
+                      ))
+                    )}
+                  </select>
+                )}
               </div>
 
               {/* Per-User Quick Language Selector (Desktop lg+ in Header; Mobile in Sidebar Drawer) */}
@@ -3621,9 +3647,6 @@ export default function App() {
                 <CostVisibilityToggleButton compact />
                 <TotalSaleProfitToggleButton compact />
               </div>
-
-              {/* Universal Real-Time Notification Bell (All Viewports) */}
-              <NotificationBell currentUser={currentUser} onNavigate={handleNavigate} />
 
               {/* Per-User Light / Dark Mode Switch (All Viewports, compact fixed size on mobile) */}
               <button
@@ -3727,11 +3750,11 @@ export default function App() {
         );
       })()}
 
-      {/* Opened Branch Workspace Top Banner (Hidden when full-screen bar already displays it) */}
-      {!isFullScreenWorkspace && isAdmin && erpStore.openedBranchId && (() => {
+      {/* Opened Branch Workspace Top Banner (Hidden in Single-Branch Mode & Full-Screen Workspaces) */}
+      {!SINGLE_BRANCH_MODE && !isFullScreenWorkspace && isAdmin && erpStore.openedBranchId && (() => {
         const wsBranch = erpStore.branches.find((b) => b.id === erpStore.openedBranchId);
         return (
-          <div className="no-print bg-gradient-to-r from-[#0F766E] via-[#5E1438] to-[#134E4A] text-white px-4 py-2 text-xs flex flex-wrap items-center justify-between gap-2 shadow-sm border-b border-[#99F6E4]/25">
+          <div className="no-print bg-gradient-to-r from-[#0F766E] via-[#0D9488] to-[#134E4A] text-white px-4 py-2 text-xs flex flex-wrap items-center justify-between gap-2 shadow-sm border-b border-[#99F6E4]/25">
             <div className="flex items-center gap-2 font-black">
               <GitBranch className="w-4 h-4 text-[#99F6E4] shrink-0" />
               <span>
@@ -3914,7 +3937,7 @@ export default function App() {
                 aria-label={t('Active Branch Workspace')}
                 className="w-full bg-white dark:bg-slate-900 border border-cyan-300 dark:border-cyan-700 rounded-xl px-2.5 py-1.5 text-xs font-bold text-slate-900 dark:text-white disabled:opacity-90 disabled:cursor-default"
               >
-                {isAdmin ? (
+                {isAdmin && !SINGLE_BRANCH_MODE ? (
                   <>
                     <optgroup label={t('Branches')}>
                       <option value="ALL">{tr.allBranches}</option>

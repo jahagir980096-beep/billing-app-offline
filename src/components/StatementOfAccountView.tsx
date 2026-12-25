@@ -1844,10 +1844,6 @@ export const StatementOfAccountView: React.FC<StatementOfAccountViewProps> = ({
               <span className="hidden md:inline">Export</span>
             </button>
 
-            {/* Live Top Notification Bell — instant unread badge for Admin & Supervisor */}
-            <div className="shrink-0">
-              <NotificationBell currentUser={currentUser} onNavigate={onNavigate} />
-            </div>
           </div>
         </div>
 
