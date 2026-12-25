@@ -8,7 +8,7 @@ export const UI_LANGUAGES_ORDERED: { id: Language; number: number; label: string
 ];
 
 const en = {
-  appName: 'MY ERP SHOP',
+  appName: 'Billing App',
   tagline: 'Multi-Branch Retail & Service ERP — By Jahagir (+9779800961009)',
   currency: 'QAR',
   currencySymbol: 'QAR',

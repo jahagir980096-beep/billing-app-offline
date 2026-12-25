@@ -30,7 +30,7 @@ export class ErrorBoundary extends React.Component<
   }
 
   componentDidCatch(error: Error, info: React.ErrorInfo): void {
-    console.error('[MY ERP SHOP ErrorBoundary] Caught runtime error:', error, info?.componentStack);
+    console.error('[Billing App ErrorBoundary] Caught runtime error:', error, info?.componentStack);
   }
 
   private handleReload = () => {
@@ -65,7 +65,7 @@ export class ErrorBoundary extends React.Component<
             </div>
             <div className="space-y-1 min-w-0">
               <h1 className="text-base sm:text-lg font-black text-slate-900 dark:text-white">
-                MY ERP SHOP — Startup / Display Recovery
+                Billing App — Startup / Display Recovery
               </h1>
               <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
                 A browser or data initialization error interrupted the screen. Your existing Firestore cloud records and backup files remain completely intact and untouched.
@@ -90,7 +90,7 @@ export class ErrorBoundary extends React.Component<
               className="flex-1 min-w-[140px] py-2.5 px-4 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white font-black text-xs shadow transition flex items-center justify-center gap-2"
             >
               <RefreshCw className="w-4 h-4" />
-              Reload MY ERP SHOP
+              Reload Billing App
             </button>
             <button
               type="button"

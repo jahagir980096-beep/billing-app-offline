@@ -1,10 +1,10 @@
 import React from 'react';
 
 /**
- * Official MY ERP SHOP Software Brand Logo Assets.
+ * Official Billing App Software Brand Logo Assets.
  *
  * STRICT SEPARATION GUARANTEE:
- * - These constants represent ONLY the official MY ERP SHOP software brand identity.
+ * - These constants represent ONLY the official Billing App software brand identity.
  * - They must NEVER be overwritten by a Company Logo (erpStore.settings.logoUrl) or
  *   Branch Logo (branch.logoUrl).
  * - They must NEVER be used as a fallback or replacement for a Company/Branch logo
@@ -12,8 +12,8 @@ import React from 'react';
  */
 import { APP_BRAND_NAME } from '../config/offlineAppConfig';
 
-export const OFFICIAL_SOFTWARE_LOGO_URL = '/brand/my-erp-shop-logo.png';
-export const OFFICIAL_SOFTWARE_ICON_URL = '/brand/my-erp-shop-icon-64.png';
+export const OFFICIAL_SOFTWARE_LOGO_URL = '/brand/billing-app-logo.svg';
+export const OFFICIAL_SOFTWARE_ICON_URL = '/brand/billing-app-logo.svg';
 export const OFFICIAL_SOFTWARE_NAME = APP_BRAND_NAME;
 export const OFFICIAL_SOFTWARE_AUTHOR = 'by Jahagir';
 

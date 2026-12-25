@@ -1,5 +1,5 @@
 /**
- * MY ERP SHOP — Automatic Daily Excel (.xlsx) Backup & Power-Failure Protection Engine
+ * Billing App — Automatic Daily Excel (.xlsx) Backup & Power-Failure Protection Engine
  *
  * Guarantees:
  * 1. One separate .xlsx file per day: MY_ERP_BACKUPS/ERP_BACKUP_YYYY-MM-DD.xlsx
@@ -967,9 +967,9 @@ export async function buildProtectedDailyExcelBackup(
 
   const wb = XLSX.utils.book_new();
   wb.Props = {
-    Title: `MY ERP SHOP Daily Backup ${backupDate}`,
+    Title: `Billing App Daily Backup ${backupDate}`,
     Subject: 'Strict Read-Only Automated ERP Backup',
-    Author: 'MY ERP SHOP Backup Engine',
+    Author: 'Billing App Backup Engine',
     Comments: `READ-ONLY BACKUP | SHA256_PAYLOAD=${payloadHash} | DB_RECORDS=${dbRecordCount}`,
     CreatedDate: new Date(),
   };

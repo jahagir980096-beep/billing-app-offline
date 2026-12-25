@@ -140,7 +140,7 @@ export const MobileAccountsView: React.FC<MobileAccountsViewProps> = ({
         <div className="erp-m-card p-3.5">
           <div className="flex items-center justify-between">
             <span className="text-[11px] font-bold text-slate-500">{t('Monthly Profit')}</span>
-            <TrendingUp className="w-4 h-4 text-[#7D1747]" />
+            <TrendingUp className="w-4 h-4 text-[#0F766E]" />
           </div>
           <div className="text-base font-black font-mono text-slate-900 dark:text-white ltr-keep mt-1.5">
             {canShowMonthlyProfit ? `${currency} ${summary.monthly.monthlyProfit.toFixed(2)}` : MASKED_COST_TEXT}
@@ -185,7 +185,7 @@ export const MobileAccountsView: React.FC<MobileAccountsViewProps> = ({
           <button
             type="button"
             onClick={() => onNavigate('daily_cash')}
-            className="text-[11px] font-bold text-[#7D1747] dark:text-[#E9B7C8]"
+            className="text-[11px] font-bold text-[#0F766E] dark:text-[#99F6E4]"
           >
             {t('Daily Closing')} →
           </button>
@@ -225,7 +225,7 @@ export const MobileAccountsView: React.FC<MobileAccountsViewProps> = ({
               setVoucherMsg(null);
               setIsVoucherOpen(true);
             }}
-            className="min-h-[44px] rounded-2xl bg-[#7D1747] text-white text-xs font-extrabold flex items-center justify-center gap-1.5 shadow-sm erp-m-tap"
+            className="min-h-[44px] rounded-2xl bg-[#0F766E] text-white text-xs font-extrabold flex items-center justify-center gap-1.5 shadow-sm erp-m-tap"
           >
             <Plus className="w-4 h-4" />
             {t('Add Income / Expense')}

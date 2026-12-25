@@ -553,7 +553,7 @@ export const ShopMoneyAccessView: React.FC<ShopMoneyAccessViewProps> = ({
         });
         return;
       }
-      const companyName = erpStore.settings.shopNameEn || 'MY ERP SHOP';
+      const companyName = erpStore.settings.shopNameEn || 'Billing App';
       setPrintPayload({
         mode: 'receipt',
         record: check.record,
@@ -609,7 +609,7 @@ export const ShopMoneyAccessView: React.FC<ShopMoneyAccessViewProps> = ({
       },
       branchId: activeBranchId,
       branchName: activeBranchName,
-      companyName: erpStore.settings.shopNameEn || 'MY ERP SHOP',
+      companyName: erpStore.settings.shopNameEn || 'Billing App',
       filterLabel: filterParts.length > 0 ? filterParts.join(' · ') : undefined,
     });
   }, [branchResolution.ok, perms.print, filteredRecords, dateFrom, dateTo, statusFilter, activeBranchId, activeBranchName, t]);

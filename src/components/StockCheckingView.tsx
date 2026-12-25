@@ -2242,7 +2242,7 @@ export const StockCheckingView: React.FC<StockCheckingViewProps> = ({ currentUse
 
             <div ref={shortageBillRef} dir="ltr" data-erp-print-surface="true" className="erp-common-print-doc p-6 overflow-y-auto space-y-5 bg-white text-slate-900">
               <UnifiedPrintHeader
-                documentTitle="MY ERP SHOP – STOCK SHORTAGE BILL"
+                documentTitle="Billing App – STOCK SHORTAGE BILL"
                 branchId={activeBillModal.branchId || selectedBranchId}
                 rightMeta={
                   <>

@@ -170,7 +170,7 @@ export const MobilePartiesView: React.FC<MobilePartiesViewProps> = ({
           type="button"
           onClick={() => setMode('customer')}
           className={`min-h-[40px] rounded-xl text-xs font-extrabold flex items-center justify-center gap-1.5 erp-m-tap ${
-            mode === 'customer' ? 'bg-[#7D1747] text-white shadow-sm' : 'text-slate-700 dark:text-slate-300'
+            mode === 'customer' ? 'bg-[#0F766E] text-white shadow-sm' : 'text-slate-700 dark:text-slate-300'
           }`}
         >
           <Users className="w-3.5 h-3.5" />
@@ -180,7 +180,7 @@ export const MobilePartiesView: React.FC<MobilePartiesViewProps> = ({
           type="button"
           onClick={() => setMode('supplier')}
           className={`min-h-[40px] rounded-xl text-xs font-extrabold flex items-center justify-center gap-1.5 erp-m-tap ${
-            mode === 'supplier' ? 'bg-[#7D1747] text-white shadow-sm' : 'text-slate-700 dark:text-slate-300'
+            mode === 'supplier' ? 'bg-[#0F766E] text-white shadow-sm' : 'text-slate-700 dark:text-slate-300'
           }`}
         >
           <Wallet className="w-3.5 h-3.5" />
@@ -208,7 +208,7 @@ export const MobilePartiesView: React.FC<MobilePartiesViewProps> = ({
               setIsAddOpen(true);
             }}
             aria-label={mode === 'supplier' ? t('Add Supplier') : t('Add Customer')}
-            className="shrink-0 min-h-[44px] px-3.5 rounded-2xl bg-[#7D1747] text-white text-xs font-bold flex items-center gap-1 shadow-sm erp-m-tap"
+            className="shrink-0 min-h-[44px] px-3.5 rounded-2xl bg-[#0F766E] text-white text-xs font-bold flex items-center gap-1 shadow-sm erp-m-tap"
           >
             <Plus className="w-4 h-4" />
             {t('Add')}
@@ -231,7 +231,7 @@ export const MobilePartiesView: React.FC<MobilePartiesViewProps> = ({
             onClick={() => setBalanceFilter(f.id)}
             className={`px-3 py-1.5 rounded-full text-xs font-bold erp-m-tap ${
               balanceFilter === f.id
-                ? 'bg-[#7D1747] text-white'
+                ? 'bg-[#0F766E] text-white'
                 : 'erp-m-card text-slate-700 dark:text-slate-200'
             }`}
           >
@@ -308,7 +308,7 @@ export const MobilePartiesView: React.FC<MobilePartiesViewProps> = ({
             <form className="erp-m-sheet" onSubmit={handleAddParty} onClick={(e) => e.stopPropagation()}>
               <div className="px-4 py-3 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
                 <h3 className="text-sm font-black text-slate-900 dark:text-white flex items-center gap-2">
-                  <UserPlus className="w-4 h-4 text-[#7D1747]" />
+                  <UserPlus className="w-4 h-4 text-[#0F766E]" />
                   {mode === 'supplier' ? t('Add New Supplier') : t('Add New Customer')}
                 </h3>
                 <button type="button" onClick={() => setIsAddOpen(false)} className="w-9 h-9 rounded-xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center erp-m-tap">
@@ -340,7 +340,7 @@ export const MobilePartiesView: React.FC<MobilePartiesViewProps> = ({
                 <button type="button" onClick={() => setIsAddOpen(false)} className="min-h-[46px] px-4 rounded-2xl bg-slate-100 dark:bg-slate-800 text-xs font-bold erp-m-tap">
                   {t('Cancel')}
                 </button>
-                <button type="submit" className="flex-1 min-h-[46px] rounded-2xl bg-[#7D1747] text-white text-sm font-black erp-m-tap">
+                <button type="submit" className="flex-1 min-h-[46px] rounded-2xl bg-[#0F766E] text-white text-sm font-black erp-m-tap">
                   {t('Save')}
                 </button>
               </div>
@@ -374,7 +374,7 @@ export const MobilePartiesView: React.FC<MobilePartiesViewProps> = ({
                   </div>
                   <div className="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/80">
                     <div className="text-[10px] text-slate-500">{t('Current Balance')}</div>
-                    <div className="text-sm font-black font-mono text-[#7D1747] dark:text-[#E9B7C8] ltr-keep">
+                    <div className="text-sm font-black font-mono text-[#0F766E] dark:text-[#99F6E4] ltr-keep">
                       {currency} {Math.abs(Number(selectedParty.currentBalance || 0)).toFixed(2)}
                     </div>
                   </div>

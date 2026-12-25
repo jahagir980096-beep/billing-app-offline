@@ -2711,7 +2711,7 @@ export const PurchaseManagementView: React.FC<PurchaseManagementViewProps> = ({
                       );
                       if (dists.length === 0) return null;
                       return (
-                        <div className="mt-0.5 text-[10px] leading-tight font-semibold text-[#7D1747] dark:text-[#F8B4CB] truncate">
+                        <div className="mt-0.5 text-[10px] leading-tight font-semibold text-[#0F766E] dark:text-[#F8B4CB] truncate">
                           {t('Dist')}: {dists.join(', ')}
                         </div>
                       );
@@ -3358,7 +3358,7 @@ export const PurchaseManagementView: React.FC<PurchaseManagementViewProps> = ({
                                 className={`shrink-0 px-1.5 py-0.5 rounded-[4px] text-[9px] font-bold uppercase transition whitespace-nowrap ${
                                   row.isExpenseProduct
                                     ? 'bg-amber-600 text-white shadow-2xs ring-1 ring-amber-400'
-                                    : 'bg-[#FDE9EC] dark:bg-slate-800 text-[#7D1747] dark:text-slate-300 border border-[#DBC0C5] dark:border-slate-700 hover:bg-amber-100 hover:text-amber-800 hover:border-amber-400'
+                                    : 'bg-[#FDE9EC] dark:bg-slate-800 text-[#0F766E] dark:text-slate-300 border border-[#DBC0C5] dark:border-slate-700 hover:bg-amber-100 hover:text-amber-800 hover:border-amber-400'
                                 } disabled:opacity-60`}
                               >
                                 {row.isExpenseProduct ? `✓ ${t('EXPENSE')}` : t('EXPENSE')}

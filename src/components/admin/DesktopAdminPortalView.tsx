@@ -92,8 +92,6 @@ type AdminReportKey =
   | 'employee_sales';
 
 const VIEW_ONLY_ALLOWED_MODULES: ModuleId[] = [
-  'supervisor_portal',
-  'driver_portal',
   'branch_management',
   'barcode_mgmt',
   'reports',
@@ -304,13 +302,11 @@ export const DesktopAdminPortalView: React.FC<DesktopAdminPortalViewProps> = ({
     settingsSection?: SettingsSectionId;
   }> = (
     [
-      { id: 'fn-sup-portal', moduleId: 'supervisor_portal', label: t('Supervisor & Store Portal'), icon: Store, color: 'text-pink-700 bg-pink-50 dark:bg-pink-950/50' },
-      { id: 'fn-drv-portal', moduleId: 'driver_portal', label: t('Driver Cash Portal'), icon: Truck, color: 'text-emerald-700 bg-emerald-50 dark:bg-emerald-950/50' },
       { id: 'fn-branch', moduleId: 'branch_management', label: t('Branch Management'), icon: GitBranch, color: 'text-cyan-600 bg-cyan-50 dark:bg-cyan-950/50' },
-      { id: 'fn-sales', moduleId: 'sales_billing', label: t('Sales & POS'), icon: ShoppingBag, color: 'text-[#7D1747] bg-[#F8E9EF] dark:bg-[#7D1747]/30' },
+      { id: 'fn-sales', moduleId: 'sales_billing', label: t('Sales & POS'), icon: ShoppingBag, color: 'text-[#0F766E] bg-[#E6F4F1] dark:bg-[#0F766E]/30' },
       { id: 'fn-purchase', moduleId: 'purchase_management', label: t('Purchase'), icon: ShoppingCart, color: 'text-sky-600 bg-sky-50 dark:bg-sky-950/50' },
       { id: 'fn-inv', moduleId: 'inventory', label: t('Stock & Inventory'), icon: Boxes, color: 'text-fuchsia-600 bg-fuchsia-50 dark:bg-fuchsia-950/50' },
-      { id: 'fn-barcode', moduleId: 'barcode_mgmt', label: t('Barcode'), icon: Barcode, color: 'text-[#7D1747] bg-[#F8E9EF] dark:bg-[#7D1747]/30' },
+      { id: 'fn-barcode', moduleId: 'barcode_mgmt', label: t('Barcode'), icon: Barcode, color: 'text-[#0F766E] bg-[#E6F4F1] dark:bg-[#0F766E]/30' },
       { id: 'fn-cust', moduleId: 'customers', label: t('Customers'), icon: Users, color: 'text-emerald-600 bg-emerald-50 dark:bg-emerald-950/50' },
       { id: 'fn-supp', moduleId: 'suppliers', label: t('Suppliers'), icon: Wallet, color: 'text-blue-600 bg-blue-50 dark:bg-blue-950/50' },
       { id: 'fn-cashbook', moduleId: 'cashbook', label: t('Accounts & Cash'), icon: Banknote, color: 'text-teal-600 bg-teal-50 dark:bg-teal-950/50' },
@@ -323,7 +319,7 @@ export const DesktopAdminPortalView: React.FC<DesktopAdminPortalViewProps> = ({
       { id: 'fn-check', moduleId: 'stock_checking', label: t('Stock Checking'), icon: ClipboardCheck, color: 'text-indigo-700 bg-indigo-50 dark:bg-indigo-950/50' },
       { id: 'fn-adj', moduleId: 'stock_adjustments', label: t('Stock Adjustments'), icon: SlidersHorizontal, color: 'text-amber-700 bg-amber-50 dark:bg-amber-950/50' },
       { id: 'fn-backup', moduleId: 'backup_restore', label: t('Backup & Restore'), icon: DatabaseBackup, color: 'text-slate-700 bg-slate-100 dark:bg-slate-800' },
-      { id: 'fn-updates', moduleId: 'settings', label: t('Software Updates'), icon: RefreshCw, color: 'text-[#7D1747] bg-[#F8E9EF] dark:bg-[#7D1747]/30', settingsSection: 'software_updates' },
+      { id: 'fn-updates', moduleId: 'settings', label: t('Software Updates'), icon: RefreshCw, color: 'text-[#0F766E] bg-[#E6F4F1] dark:bg-[#0F766E]/30', settingsSection: 'software_updates' },
       { id: 'fn-settings', moduleId: 'settings', label: t('Settings'), icon: Settings, color: 'text-slate-700 bg-slate-100 dark:bg-slate-800' },
     ] as Array<{
       id: string;
@@ -472,8 +468,8 @@ export const DesktopAdminPortalView: React.FC<DesktopAdminPortalViewProps> = ({
       <div
         className={`rounded-2xl p-4 border flex flex-wrap items-center justify-between gap-3 ${
           isWorkingMode
-            ? 'bg-gradient-to-r from-[#4A102D] via-[#6D153F] to-[#4A102D] text-white border-[#E9B7C8]/30 shadow-lg'
-            : 'liquid-glass-card border-[#E9B7C8]/60 dark:border-slate-700/70'
+            ? 'bg-gradient-to-r from-[#134E4A] via-[#6D153F] to-[#134E4A] text-white border-[#99F6E4]/30 shadow-lg'
+            : 'liquid-glass-card border-[#99F6E4]/60 dark:border-slate-700/70'
         }`}
       >
         <div className="flex items-center gap-3 min-w-0">
@@ -481,7 +477,7 @@ export const DesktopAdminPortalView: React.FC<DesktopAdminPortalViewProps> = ({
             className={`w-11 h-11 rounded-2xl flex items-center justify-center shadow-md shrink-0 ${
               isWorkingMode
                 ? 'bg-white/15 text-white border border-white/25'
-                : 'bg-gradient-to-br from-[#4A102D] via-[#7D1747] to-[#A61E5E] text-white'
+                : 'bg-gradient-to-br from-[#134E4A] via-[#0F766E] to-[#A61E5E] text-white'
             }`}
           >
             <LayoutDashboard className="w-5 h-5" />
@@ -508,7 +504,7 @@ export const DesktopAdminPortalView: React.FC<DesktopAdminPortalViewProps> = ({
                 </span>
               )}
             </div>
-            <p className={`text-xs ${isWorkingMode ? 'text-[#F8E9EF]/90' : 'text-slate-500 dark:text-slate-400'}`}>
+            <p className={`text-xs ${isWorkingMode ? 'text-[#E6F4F1]/90' : 'text-slate-500 dark:text-slate-400'}`}>
               {currentUser.name} · {erpStore.settings.shopNameEn} ·{' '}
               <span className="font-mono ltr-keep">{todayStr}</span>
             </p>
@@ -522,7 +518,7 @@ export const DesktopAdminPortalView: React.FC<DesktopAdminPortalViewProps> = ({
               type="button"
               data-erp-back-all-branches-btn="true"
               onClick={onExitBranch}
-              className="px-3 py-2 rounded-xl bg-white text-[#4A102D] hover:bg-[#F8E9EF] text-xs font-black flex items-center gap-1.5 shadow-sm transition"
+              className="px-3 py-2 rounded-xl bg-white text-[#134E4A] hover:bg-[#E6F4F1] text-xs font-black flex items-center gap-1.5 shadow-sm transition"
             >
               <ArrowLeft className={`w-3.5 h-3.5 ${isRtl ? 'rotate-180' : ''}`} />
               {t('Back to All Branches')}
@@ -563,10 +559,10 @@ export const DesktopAdminPortalView: React.FC<DesktopAdminPortalViewProps> = ({
             onClick={() => setActiveTab('sales_history')}
             className={`px-3 py-2 rounded-xl text-xs font-extrabold flex items-center gap-1.5 transition ${
               activeTab === 'sales_history'
-                ? 'bg-[#7D1747] text-white shadow-sm ring-2 ring-white/40'
+                ? 'bg-[#0F766E] text-white shadow-sm ring-2 ring-white/40'
                 : isWorkingMode
                 ? 'bg-white/15 hover:bg-white/25 text-white border border-white/25'
-                : 'bg-white/80 dark:bg-slate-800 text-slate-800 dark:text-slate-100 border border-slate-200 dark:border-slate-700 hover:border-[#7D1747]'
+                : 'bg-white/80 dark:bg-slate-800 text-slate-800 dark:text-slate-100 border border-slate-200 dark:border-slate-700 hover:border-[#0F766E]'
             }`}
           >
             <History className="w-3.5 h-3.5" />
@@ -597,7 +593,7 @@ export const DesktopAdminPortalView: React.FC<DesktopAdminPortalViewProps> = ({
               className={`px-3 py-2 rounded-xl text-xs font-extrabold flex items-center gap-1.5 transition ${
                 isWorkingMode
                   ? 'bg-white/15 hover:bg-white/25 text-white border border-white/25'
-                  : 'bg-[#7D1747] hover:bg-[#5E1438] text-white shadow-sm'
+                  : 'bg-[#0F766E] hover:bg-[#5E1438] text-white shadow-sm'
               }`}
             >
               <Barcode className="w-3.5 h-3.5" />
@@ -610,7 +606,7 @@ export const DesktopAdminPortalView: React.FC<DesktopAdminPortalViewProps> = ({
       {/* ALL BRANCHES – TOTAL SALES Dashboard + Dynamic Branch Cards (Shown in Overview Mode) */}
       {!isWorkingMode && activeTab === 'overview' && (
         <div className="space-y-4" data-erp-all-branches-overview="true">
-          <div className="rounded-2xl p-4 bg-gradient-to-br from-[#4A102D] via-[#7D1747] to-[#5E1438] text-white shadow-lg space-y-3">
+          <div className="rounded-2xl p-4 bg-gradient-to-br from-[#134E4A] via-[#0F766E] to-[#5E1438] text-white shadow-lg space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
                 <div className="text-[11px] font-extrabold uppercase tracking-wider text-[#F8B4CB]">
@@ -627,12 +623,12 @@ export const DesktopAdminPortalView: React.FC<DesktopAdminPortalViewProps> = ({
             </div>
 
             <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5 text-xs font-mono ltr-keep">
-              <div className="p-2.5 rounded-xl bg-white/12 border border-white/15"><span className="text-[10px] font-sans text-[#F8E9EF]/80 block">{t('Total Purchase')}</span><strong className="text-sm">{isCostRevealed ? fmt(allBranchesOverview.totalPurchase) : MASKED_COST_TEXT}</strong></div>
-              <div className="p-2.5 rounded-xl bg-white/12 border border-white/15"><span className="text-[10px] font-sans text-[#F8E9EF]/80 block">{t('Total Cash')}</span><strong className="text-sm">{fmt(allBranchesOverview.totalCashCollection)}</strong></div>
-              <div className="p-2.5 rounded-xl bg-white/12 border border-white/15"><span className="text-[10px] font-sans text-[#F8E9EF]/80 block">{t('Total Card')}</span><strong className="text-sm">{fmt(allBranchesOverview.totalCardCollection)}</strong></div>
-              <div className="p-2.5 rounded-xl bg-white/12 border border-white/15"><span className="text-[10px] font-sans text-[#F8E9EF]/80 block">{t('Total Invoices')}</span><strong className="text-sm">{allBranchesOverview.totalInvoices}</strong></div>
-              <div className="p-2.5 rounded-xl bg-white/12 border border-white/15"><span className="text-[10px] font-sans text-[#F8E9EF]/80 block">{t('Total Customer Due')}</span><strong className="text-sm">{fmt(allBranchesOverview.totalCustomerDue)}</strong></div>
-              <div className="p-2.5 rounded-xl bg-white/12 border border-white/15"><span className="text-[10px] font-sans text-[#F8E9EF]/80 block">{t('Total Supplier Due')}</span><strong className="text-sm">{fmt(allBranchesOverview.totalSupplierDue)}</strong></div>
+              <div className="p-2.5 rounded-xl bg-white/12 border border-white/15"><span className="text-[10px] font-sans text-[#E6F4F1]/80 block">{t('Total Purchase')}</span><strong className="text-sm">{isCostRevealed ? fmt(allBranchesOverview.totalPurchase) : MASKED_COST_TEXT}</strong></div>
+              <div className="p-2.5 rounded-xl bg-white/12 border border-white/15"><span className="text-[10px] font-sans text-[#E6F4F1]/80 block">{t('Total Cash')}</span><strong className="text-sm">{fmt(allBranchesOverview.totalCashCollection)}</strong></div>
+              <div className="p-2.5 rounded-xl bg-white/12 border border-white/15"><span className="text-[10px] font-sans text-[#E6F4F1]/80 block">{t('Total Card')}</span><strong className="text-sm">{fmt(allBranchesOverview.totalCardCollection)}</strong></div>
+              <div className="p-2.5 rounded-xl bg-white/12 border border-white/15"><span className="text-[10px] font-sans text-[#E6F4F1]/80 block">{t('Total Invoices')}</span><strong className="text-sm">{allBranchesOverview.totalInvoices}</strong></div>
+              <div className="p-2.5 rounded-xl bg-white/12 border border-white/15"><span className="text-[10px] font-sans text-[#E6F4F1]/80 block">{t('Total Customer Due')}</span><strong className="text-sm">{fmt(allBranchesOverview.totalCustomerDue)}</strong></div>
+              <div className="p-2.5 rounded-xl bg-white/12 border border-white/15"><span className="text-[10px] font-sans text-[#E6F4F1]/80 block">{t('Total Supplier Due')}</span><strong className="text-sm">{fmt(allBranchesOverview.totalSupplierDue)}</strong></div>
             </div>
           </div>
 
@@ -640,7 +636,7 @@ export const DesktopAdminPortalView: React.FC<DesktopAdminPortalViewProps> = ({
           <div className="space-y-2.5" data-erp-portal-group="branches">
             <div className="flex flex-wrap items-center justify-between gap-2 px-1">
               <div className="flex items-center gap-2">
-                <span className="w-7 h-7 rounded-lg bg-[#7D1747]/15 text-[#7D1747] dark:text-[#F8B4CB] flex items-center justify-center">
+                <span className="w-7 h-7 rounded-lg bg-[#0F766E]/15 text-[#0F766E] dark:text-[#F8B4CB] flex items-center justify-center">
                   <GitBranch className="w-4 h-4" />
                 </span>
                 <div>
@@ -660,7 +656,7 @@ export const DesktopAdminPortalView: React.FC<DesktopAdminPortalViewProps> = ({
                   data-erp-branch-card={br.branchId}
                   className={`liquid-glass-card rounded-2xl p-4 space-y-3 border transition ${
                     erpStore.isSameBranch(activeBranchId, br.branchId)
-                      ? 'border-[#7D1747] ring-1 ring-[#7D1747]/40'
+                      ? 'border-[#0F766E] ring-1 ring-[#0F766E]/40'
                       : 'border-slate-200/80 dark:border-slate-700/70'
                   }`}
                 >
@@ -679,7 +675,7 @@ export const DesktopAdminPortalView: React.FC<DesktopAdminPortalViewProps> = ({
                   </div>
 
                   <div className="grid grid-cols-2 gap-2 text-[11px] font-mono ltr-keep">
-                    <div className="p-2 rounded-xl bg-slate-50 dark:bg-slate-800/70"><span className="text-[9.5px] font-sans text-slate-500 block">{t("Today's Sales")}</span><strong className="text-[#7D1747] dark:text-[#F8B4CB]">{fmt(br.todaySales)}</strong></div>
+                    <div className="p-2 rounded-xl bg-slate-50 dark:bg-slate-800/70"><span className="text-[9.5px] font-sans text-slate-500 block">{t("Today's Sales")}</span><strong className="text-[#0F766E] dark:text-[#F8B4CB]">{fmt(br.todaySales)}</strong></div>
                     <div className="p-2 rounded-xl bg-slate-50 dark:bg-slate-800/70"><span className="text-[9.5px] font-sans text-slate-500 block">{t("Today's Purchase")}</span><strong>{isCostRevealed ? fmt(br.todayPurchase) : MASKED_COST_TEXT}</strong></div>
                     <div className="p-2 rounded-xl bg-slate-50 dark:bg-slate-800/70"><span className="text-[9.5px] font-sans text-slate-500 block">{t('Cash Collection')}</span><strong className="text-emerald-700 dark:text-emerald-400">{fmt(br.cashCollection)}</strong></div>
                     <div className="p-2 rounded-xl bg-slate-50 dark:bg-slate-800/70"><span className="text-[9.5px] font-sans text-slate-500 block">{t('Card Collection')}</span><strong className="text-indigo-700 dark:text-indigo-400">{fmt(br.cardCollection)}</strong></div>
@@ -700,7 +696,7 @@ export const DesktopAdminPortalView: React.FC<DesktopAdminPortalViewProps> = ({
                       type="button"
                       data-erp-open-branch-btn={br.branchId}
                       onClick={() => onOpenBranch(br.branchId)}
-                      className="flex-1 px-3 py-2 rounded-xl bg-gradient-to-r from-[#4A102D] to-[#7D1747] hover:opacity-95 text-white text-xs font-black flex items-center justify-center gap-1.5 shadow-sm"
+                      className="flex-1 px-3 py-2 rounded-xl bg-gradient-to-r from-[#134E4A] to-[#0F766E] hover:opacity-95 text-white text-xs font-black flex items-center justify-center gap-1.5 shadow-sm"
                     >
                       <LogIn className="w-3.5 h-3.5" />
                       {t('OPEN BRANCH')}
@@ -709,204 +705,6 @@ export const DesktopAdminPortalView: React.FC<DesktopAdminPortalViewProps> = ({
                 </div>
               ))}
             </div>
-          </div>
-
-          {/* GROUP 2: SUPERVISOR PORTALS (Grouped Separately for Admin Inspection) */}
-          <div className="space-y-2.5" data-erp-portal-group="supervisors">
-            <div className="flex flex-wrap items-center justify-between gap-2 px-1">
-              <div className="flex items-center gap-2">
-                <span className="w-7 h-7 rounded-lg bg-pink-600/15 text-pink-700 dark:text-pink-300 flex items-center justify-center">
-                  <Store className="w-4 h-4" />
-                </span>
-                <div>
-                  <h3 className="text-xs font-black uppercase tracking-wider text-slate-900 dark:text-white">
-                    {t('Supervisor Portals')} ({rolePortalsSummary.supervisors.length})
-                  </h3>
-                  <p className="text-[11px] text-slate-500 dark:text-slate-400">
-                    {t('Inspect every Supervisor’s cash receiving, vouchers, store payments & approvals')}
-                  </p>
-                </div>
-              </div>
-              <button
-                type="button"
-                data-erp-open-all-supervisor-portal="true"
-                onClick={() => (onOpenSupervisorPortal ? onOpenSupervisorPortal(null) : onNavigate('supervisor_portal'))}
-                className="px-3 py-1.5 rounded-xl bg-gradient-to-r from-pink-700 to-fuchsia-600 hover:opacity-95 text-white text-xs font-black inline-flex items-center gap-1.5 shadow-sm"
-              >
-                <Store className="w-3.5 h-3.5" />
-                {t('Open All Supervisor Portal')}
-              </button>
-            </div>
-
-            {rolePortalsSummary.supervisors.length === 0 ? (
-              <div className="liquid-glass-card rounded-2xl p-4 border border-pink-200/80 dark:border-pink-900/50 flex flex-wrap items-center justify-between gap-3">
-                <div className="text-xs text-slate-600 dark:text-slate-300">
-                  {t('No active Supervisor accounts yet. You can still open the Supervisor & Store Portal directly.')}
-                </div>
-                <button
-                  type="button"
-                  onClick={() => (onOpenSupervisorPortal ? onOpenSupervisorPortal(null) : onNavigate('supervisor_portal'))}
-                  className="px-3 py-2 rounded-xl bg-pink-600 hover:bg-pink-700 text-white text-xs font-black inline-flex items-center gap-1.5"
-                >
-                  <LogIn className="w-3.5 h-3.5" /> {t('OPEN SUPERVISOR PORTAL')}
-                </button>
-              </div>
-            ) : (
-              <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3">
-                {rolePortalsSummary.supervisors.map((sup) => (
-                  <div
-                    key={sup.userId}
-                    data-erp-supervisor-portal-card={sup.userId}
-                    className="liquid-glass-card rounded-2xl p-4 space-y-3 border border-pink-200/80 dark:border-pink-800/60"
-                  >
-                    <div className="flex items-start justify-between gap-2">
-                      <div className="min-w-0">
-                        <h4 className="text-sm font-black text-slate-900 dark:text-white truncate">{sup.name}</h4>
-                        <div className="text-[10.5px] font-mono text-slate-500 ltr-keep truncate">
-                          @{sup.username || 'supervisor'} · {sup.branchScopeLabel}
-                        </div>
-                      </div>
-                      <span className="text-[10px] font-black uppercase px-2 py-0.5 rounded-full bg-pink-100 dark:bg-pink-950/60 text-pink-700 dark:text-pink-300 shrink-0">
-                        {t('Supervisor')}
-                      </span>
-                    </div>
-
-                    <div className="grid grid-cols-2 gap-2 text-[11px] font-mono ltr-keep">
-                      <div className="p-2 rounded-xl bg-pink-50/70 dark:bg-pink-950/30">
-                        <span className="text-[9.5px] font-sans text-slate-500 block">{t('Cash Received')}</span>
-                        <strong className="text-emerald-700 dark:text-emerald-400">{fmt(sup.cashReceivedTotal)}</strong>
-                      </div>
-                      <div className="p-2 rounded-xl bg-pink-50/70 dark:bg-pink-950/30">
-                        <span className="text-[9.5px] font-sans text-slate-500 block">{t('Pending Handovers')}</span>
-                        <strong className="text-amber-700 dark:text-amber-400">
-                          {sup.pendingHandoversCount} · {fmt(sup.pendingHandoversAmount)}
-                        </strong>
-                      </div>
-                      <div className="p-2 rounded-xl bg-slate-50 dark:bg-slate-800/70">
-                        <span className="text-[9.5px] font-sans text-slate-500 block">{t('Vouchers Created')}</span>
-                        <strong className="text-pink-700 dark:text-pink-300">
-                          {sup.vouchersCreatedCount} · {fmt(sup.vouchersCreatedTotal)}
-                        </strong>
-                      </div>
-                      <div className="p-2 rounded-xl bg-slate-50 dark:bg-slate-800/70">
-                        <span className="text-[9.5px] font-sans text-slate-500 block">{t('Store Payments')}</span>
-                        <strong>
-                          {sup.storePaymentsCount} · {fmt(sup.storePaymentsTotal)}
-                        </strong>
-                      </div>
-                    </div>
-
-                    <button
-                      type="button"
-                      data-erp-open-supervisor-portal-btn={sup.userId}
-                      onClick={() => (onOpenSupervisorPortal ? onOpenSupervisorPortal(sup.userId) : onNavigate('supervisor_portal'))}
-                      className="w-full px-3 py-2 rounded-xl bg-gradient-to-r from-[#8B0B52] to-pink-600 hover:opacity-95 text-white text-xs font-black flex items-center justify-center gap-1.5 shadow-sm"
-                    >
-                      <LogIn className="w-3.5 h-3.5" />
-                      {t('OPEN SUPERVISOR PORTAL')}
-                    </button>
-                  </div>
-                ))}
-              </div>
-            )}
-          </div>
-
-          {/* GROUP 3: DRIVER PORTALS (Grouped Separately for Admin Inspection) */}
-          <div className="space-y-2.5" data-erp-portal-group="drivers">
-            <div className="flex flex-wrap items-center justify-between gap-2 px-1">
-              <div className="flex items-center gap-2">
-                <span className="w-7 h-7 rounded-lg bg-emerald-600/15 text-emerald-700 dark:text-emerald-300 flex items-center justify-center">
-                  <Truck className="w-4 h-4" />
-                </span>
-                <div>
-                  <h3 className="text-xs font-black uppercase tracking-wider text-slate-900 dark:text-white">
-                    {t('Driver Portals')} ({rolePortalsSummary.drivers.length})
-                  </h3>
-                  <p className="text-[11px] text-slate-500 dark:text-slate-400">
-                    {t('Check every Driver’s branch cash collections, cash in hand, handovers & pending pickups')}
-                  </p>
-                </div>
-              </div>
-              <button
-                type="button"
-                data-erp-open-all-driver-portal="true"
-                onClick={() => (onOpenDriverPortal ? onOpenDriverPortal(null) : onNavigate('driver_portal'))}
-                className="px-3 py-1.5 rounded-xl bg-gradient-to-r from-emerald-700 to-teal-600 hover:opacity-95 text-white text-xs font-black inline-flex items-center gap-1.5 shadow-sm"
-              >
-                <Truck className="w-3.5 h-3.5" />
-                {t('Open All Driver Portal')}
-              </button>
-            </div>
-
-            {rolePortalsSummary.drivers.length === 0 ? (
-              <div className="liquid-glass-card rounded-2xl p-4 border border-emerald-200/80 dark:border-emerald-900/50 flex flex-wrap items-center justify-between gap-3">
-                <div className="text-xs text-slate-600 dark:text-slate-300">
-                  {t('No active Driver accounts yet. You can still open the Driver Cash Portal directly.')}
-                </div>
-                <button
-                  type="button"
-                  onClick={() => (onOpenDriverPortal ? onOpenDriverPortal(null) : onNavigate('driver_portal'))}
-                  className="px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-black inline-flex items-center gap-1.5"
-                >
-                  <LogIn className="w-3.5 h-3.5" /> {t('OPEN DRIVER PORTAL')}
-                </button>
-              </div>
-            ) : (
-              <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3">
-                {rolePortalsSummary.drivers.map((drv) => (
-                  <div
-                    key={drv.userId}
-                    data-erp-driver-portal-card={drv.userId}
-                    className="liquid-glass-card rounded-2xl p-4 space-y-3 border border-emerald-200/80 dark:border-emerald-800/60"
-                  >
-                    <div className="flex items-start justify-between gap-2">
-                      <div className="min-w-0">
-                        <h4 className="text-sm font-black text-slate-900 dark:text-white truncate">{drv.name}</h4>
-                        <div className="text-[10.5px] font-mono text-slate-500 ltr-keep truncate">
-                          @{drv.username || 'driver'} · {drv.branchScopeLabel}
-                        </div>
-                      </div>
-                      <span className="text-[10px] font-black uppercase px-2 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 shrink-0">
-                        {t('Driver')}
-                      </span>
-                    </div>
-
-                    <div className="grid grid-cols-2 gap-2 text-[11px] font-mono ltr-keep">
-                      <div className="p-2 rounded-xl bg-emerald-50/70 dark:bg-emerald-950/30">
-                        <span className="text-[9.5px] font-sans text-slate-500 block">{t('Cash Collected')}</span>
-                        <strong className="text-emerald-700 dark:text-emerald-400">{fmt(drv.cashCollectedTotal)}</strong>
-                      </div>
-                      <div className="p-2 rounded-xl bg-amber-50/70 dark:bg-amber-950/30">
-                        <span className="text-[9.5px] font-sans text-slate-500 block">{t('Cash In Hand')}</span>
-                        <strong className="text-amber-700 dark:text-amber-400">{fmt(drv.cashInHandAmount)}</strong>
-                      </div>
-                      <div className="p-2 rounded-xl bg-slate-50 dark:bg-slate-800/70">
-                        <span className="text-[9.5px] font-sans text-slate-500 block">{t('Handover Pending')}</span>
-                        <strong className="text-indigo-700 dark:text-indigo-300">
-                          {drv.handoverPendingCount} · {fmt(drv.handoverPendingAmount)}
-                        </strong>
-                      </div>
-                      <div className="p-2 rounded-xl bg-slate-50 dark:bg-slate-800/70">
-                        <span className="text-[9.5px] font-sans text-slate-500 block">{t('Completed Handovers')}</span>
-                        <strong>
-                          {drv.completedHandoversCount} · {fmt(drv.completedHandoversAmount)}
-                        </strong>
-                      </div>
-                    </div>
-
-                    <button
-                      type="button"
-                      data-erp-open-driver-portal-btn={drv.userId}
-                      onClick={() => (onOpenDriverPortal ? onOpenDriverPortal(drv.userId) : onNavigate('driver_portal'))}
-                      className="w-full px-3 py-2 rounded-xl bg-gradient-to-r from-emerald-700 to-teal-600 hover:opacity-95 text-white text-xs font-black flex items-center justify-center gap-1.5 shadow-sm"
-                    >
-                      <LogIn className="w-3.5 h-3.5" />
-                      {t('OPEN DRIVER PORTAL')}
-                    </button>
-                  </div>
-                ))}
-              </div>
-            )}
           </div>
         </div>
       )}
@@ -931,8 +729,8 @@ export const DesktopAdminPortalView: React.FC<DesktopAdminPortalViewProps> = ({
               onClick={() => setActiveTab(tab.id)}
               className={`px-3.5 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 transition ${
                 active
-                  ? 'bg-gradient-to-r from-[#4A102D] to-[#7D1747] text-white shadow-sm'
-                  : 'liquid-glass-card text-slate-700 dark:text-slate-200 hover:text-[#7D1747]'
+                  ? 'bg-gradient-to-r from-[#134E4A] to-[#0F766E] text-white shadow-sm'
+                  : 'liquid-glass-card text-slate-700 dark:text-slate-200 hover:text-[#0F766E]'
               }`}
             >
               <Icon className="w-3.5 h-3.5" />
@@ -948,7 +746,7 @@ export const DesktopAdminPortalView: React.FC<DesktopAdminPortalViewProps> = ({
           {/* 10 Live KPI Grid */}
           <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-5 gap-3">
             {[
-              { id: 'kpi-sales', label: t("Today's Total Sales"), value: fmt(kpis.todaySalesNet), sub: `${kpis.todaySalesCount} ${t('Bills Today')}`, accent: 'border-l-[#7D1747]', onClick: () => setActiveTab('sales_history') },
+              { id: 'kpi-sales', label: t("Today's Total Sales"), value: fmt(kpis.todaySalesNet), sub: `${kpis.todaySalesCount} ${t('Bills Today')}`, accent: 'border-l-[#0F766E]', onClick: () => setActiveTab('sales_history') },
               { id: 'kpi-purchase', label: t("Today's Total Purchase"), value: isCostRevealed ? fmt(kpis.todayPurchaseTotal) : MASKED_COST_TEXT, sub: `${kpis.todayPurchaseCount} ${t('Bills Today')}`, accent: 'border-l-sky-600', onClick: () => setActiveTab('purchase_history') },
               { id: 'kpi-cash', label: t('Cash in Hand'), value: fmt(kpis.cashInHand), sub: t('Live Cashbook'), accent: 'border-l-emerald-600', onClick: () => (isWorkingMode && canAccess('daily_cash') ? onNavigate('daily_cash') : (setReportKey('cash_card'), setActiveTab('reports'))) },
               { id: 'kpi-card', label: t('Card Collection'), value: fmt(kpis.cardNetToday), sub: `${t('Gross')}: ${kpis.cardGrossToday.toFixed(2)} · ${t('Tips')}: ${kpis.cardTipsToday.toFixed(2)}`, accent: 'border-l-indigo-600', onClick: () => (isWorkingMode && canAccess('daily_cash') ? onNavigate('daily_cash') : (setReportKey('cash_card'), setActiveTab('reports'))) },
@@ -985,7 +783,7 @@ export const DesktopAdminPortalView: React.FC<DesktopAdminPortalViewProps> = ({
               <div className="flex items-center justify-between gap-2">
                 <div>
                   <h3 className="text-sm font-black text-slate-900 dark:text-white flex items-center gap-2">
-                    <TrendingUp className="w-4 h-4 text-[#7D1747]" />
+                    <TrendingUp className="w-4 h-4 text-[#0F766E]" />
                     {chartMode === 'daily' ? t('Daily Sales vs Purchase Trend') : t('Monthly Sales vs Purchase Trend')}
                   </h3>
                   <p className="text-[11px] text-slate-500">{t('100% live ERP transactions for selected branch')}</p>
@@ -995,7 +793,7 @@ export const DesktopAdminPortalView: React.FC<DesktopAdminPortalViewProps> = ({
                     type="button"
                     onClick={() => setChartMode('daily')}
                     className={`px-2.5 py-1 rounded-lg font-bold ${
-                      chartMode === 'daily' ? 'bg-[#7D1747] text-white' : 'text-slate-600 dark:text-slate-300'
+                      chartMode === 'daily' ? 'bg-[#0F766E] text-white' : 'text-slate-600 dark:text-slate-300'
                     }`}
                   >
                     {t('Daily')}
@@ -1004,7 +802,7 @@ export const DesktopAdminPortalView: React.FC<DesktopAdminPortalViewProps> = ({
                     type="button"
                     onClick={() => setChartMode('monthly')}
                     className={`px-2.5 py-1 rounded-lg font-bold ${
-                      chartMode === 'monthly' ? 'bg-[#7D1747] text-white' : 'text-slate-600 dark:text-slate-300'
+                      chartMode === 'monthly' ? 'bg-[#0F766E] text-white' : 'text-slate-600 dark:text-slate-300'
                     }`}
                   >
                     {t('Monthly')}
@@ -1022,7 +820,7 @@ export const DesktopAdminPortalView: React.FC<DesktopAdminPortalViewProps> = ({
                         <div
                           title={`${pt.key} Sales: ${fmt(pt.salesNet)}`}
                           style={{ height: `${salesH}%` }}
-                          className="w-2.5 sm:w-3.5 rounded-t-md bg-gradient-to-t from-[#4A102D] to-[#A61E5E]"
+                          className="w-2.5 sm:w-3.5 rounded-t-md bg-gradient-to-t from-[#134E4A] to-[#A61E5E]"
                         />
                         <div
                           title={`${pt.key} Purchase: ${fmt(pt.purchaseTotal)}`}
@@ -1036,7 +834,7 @@ export const DesktopAdminPortalView: React.FC<DesktopAdminPortalViewProps> = ({
                 })}
               </div>
               <div className="flex items-center gap-4 text-[11px] font-bold text-slate-600 dark:text-slate-300 pt-1 border-t border-slate-200/70 dark:border-slate-700/60">
-                <span className="flex items-center gap-1.5"><span className="w-3 h-3 rounded bg-[#7D1747]" /> {t('Net Sales')}</span>
+                <span className="flex items-center gap-1.5"><span className="w-3 h-3 rounded bg-[#0F766E]" /> {t('Net Sales')}</span>
                 <span className="flex items-center gap-1.5"><span className="w-3 h-3 rounded bg-sky-500" /> {t('Purchase')}</span>
               </div>
             </div>
@@ -1048,7 +846,7 @@ export const DesktopAdminPortalView: React.FC<DesktopAdminPortalViewProps> = ({
                 <button
                   type="button"
                   onClick={() => setActiveTab('sales_history')}
-                  className="text-xs font-bold text-[#7D1747] dark:text-[#E9B7C8]"
+                  className="text-xs font-bold text-[#0F766E] dark:text-[#99F6E4]"
                 >
                   {t('Sales History')} →
                 </button>
@@ -1064,7 +862,7 @@ export const DesktopAdminPortalView: React.FC<DesktopAdminPortalViewProps> = ({
                       key={row.id}
                       type="button"
                       onClick={() => setViewingSale(row.raw)}
-                      className="w-full p-2.5 rounded-xl bg-white/75 dark:bg-slate-800/75 border border-slate-200/70 dark:border-slate-700/60 flex items-center justify-between gap-2 text-left hover:border-[#7D1747] transition"
+                      className="w-full p-2.5 rounded-xl bg-white/75 dark:bg-slate-800/75 border border-slate-200/70 dark:border-slate-700/60 flex items-center justify-between gap-2 text-left hover:border-[#0F766E] transition"
                     >
                       <div className="min-w-0">
                         <div className="text-xs font-bold text-slate-900 dark:text-white truncate">
@@ -1106,7 +904,7 @@ export const DesktopAdminPortalView: React.FC<DesktopAdminPortalViewProps> = ({
                         fn.settingsSection ? { settingsSection: fn.settingsSection } : undefined
                       )
                     }
-                    className="p-3 rounded-xl bg-white/80 dark:bg-slate-800/80 border border-slate-200/80 dark:border-slate-700/70 hover:border-[#7D1747] flex flex-col items-start gap-2 text-left transition"
+                    className="p-3 rounded-xl bg-white/80 dark:bg-slate-800/80 border border-slate-200/80 dark:border-slate-700/70 hover:border-[#0F766E] flex flex-col items-start gap-2 text-left transition"
                   >
                     <span className={`w-8 h-8 rounded-xl flex items-center justify-center ${fn.color}`}>
                       <Icon className="w-4 h-4" />
@@ -1128,7 +926,7 @@ export const DesktopAdminPortalView: React.FC<DesktopAdminPortalViewProps> = ({
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
               <h3 className="text-base font-black text-slate-900 dark:text-white flex items-center gap-2">
-                <History className="w-4 h-4 text-[#7D1747]" />
+                <History className="w-4 h-4 text-[#0F766E]" />
                 {t('Cash & Card Sales History')} ({salesHistory.rows.length})
               </h3>
               <p className="text-xs text-slate-500">
@@ -1162,7 +960,7 @@ export const DesktopAdminPortalView: React.FC<DesktopAdminPortalViewProps> = ({
                 onClick={() => setSalesPreset(p.id)}
                 className={`px-3 py-1.5 rounded-xl text-xs font-bold ${
                   salesPreset === p.id
-                    ? 'bg-[#7D1747] text-white'
+                    ? 'bg-[#0F766E] text-white'
                     : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200'
                 }`}
               >
@@ -1206,7 +1004,7 @@ export const DesktopAdminPortalView: React.FC<DesktopAdminPortalViewProps> = ({
             <div className="p-2.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/40"><span className="text-[10px] font-sans text-emerald-700 dark:text-emerald-300 block">{t('Cash')}</span><strong className="text-emerald-700 dark:text-emerald-300">{fmt(salesHistory.totalCash)}</strong></div>
             <div className="p-2.5 rounded-xl bg-indigo-50 dark:bg-indigo-950/40"><span className="text-[10px] font-sans text-indigo-700 dark:text-indigo-300 block">{t('Card Net')}</span><strong className="text-indigo-700 dark:text-indigo-300">{fmt(salesHistory.totalCardNet)}</strong></div>
             <div className="p-2.5 rounded-xl bg-amber-50 dark:bg-amber-950/40"><span className="text-[10px] font-sans text-amber-700 dark:text-amber-300 block">{t('Tips')}</span><strong className="text-amber-700 dark:text-amber-300">{fmt(salesHistory.totalTips)}</strong></div>
-            <div className="p-2.5 rounded-xl bg-[#F8E9EF] dark:bg-[#7D1747]/30"><span className="text-[10px] font-sans text-[#7D1747] dark:text-[#F8B4CB] block">{t('Net Revenue')}</span><strong className="text-[#7D1747] dark:text-[#F8B4CB]">{fmt(salesHistory.totalNet)}</strong></div>
+            <div className="p-2.5 rounded-xl bg-[#E6F4F1] dark:bg-[#0F766E]/30"><span className="text-[10px] font-sans text-[#0F766E] dark:text-[#F8B4CB] block">{t('Net Revenue')}</span><strong className="text-[#0F766E] dark:text-[#F8B4CB]">{fmt(salesHistory.totalNet)}</strong></div>
           </div>
 
           {/* Sales History Data Grid */}
@@ -1239,9 +1037,9 @@ export const DesktopAdminPortalView: React.FC<DesktopAdminPortalViewProps> = ({
                     <tr
                       key={r.id}
                       onClick={() => setViewingSale(r.raw)}
-                      className="cursor-pointer hover:bg-[#F8E9EF]/45 dark:hover:bg-[#7D1747]/20 transition"
+                      className="cursor-pointer hover:bg-[#E6F4F1]/45 dark:hover:bg-[#0F766E]/20 transition"
                     >
-                      <td className="px-2.5 py-2 font-mono font-bold text-[#7D1747] dark:text-[#E9B7C8] ltr-keep">{r.invoiceNumber}</td>
+                      <td className="px-2.5 py-2 font-mono font-bold text-[#0F766E] dark:text-[#99F6E4] ltr-keep">{r.invoiceNumber}</td>
                       <td className="px-2.5 py-2 font-mono ltr-keep whitespace-nowrap">{r.date} {r.time}</td>
                       <td className="px-2.5 py-2 font-semibold">{r.customerName}</td>
                       <td className="px-2.5 py-2 max-w-[220px] truncate">{r.productNames}</td>
@@ -1398,7 +1196,7 @@ export const DesktopAdminPortalView: React.FC<DesktopAdminPortalViewProps> = ({
                   onClick={() => setReportKey(rep.id)}
                   className={`px-2.5 py-1.5 rounded-xl text-xs font-bold ${
                     reportKey === rep.id
-                      ? 'bg-[#7D1747] text-white'
+                      ? 'bg-[#0F766E] text-white'
                       : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200'
                   }`}
                 >
@@ -1429,7 +1227,7 @@ export const DesktopAdminPortalView: React.FC<DesktopAdminPortalViewProps> = ({
               <button
                 type="button"
                 onClick={() => canAccess('reports') && onNavigate('reports')}
-                className="px-3 py-1.5 rounded-xl bg-[#7D1747] text-white font-bold flex items-center gap-1"
+                className="px-3 py-1.5 rounded-xl bg-[#0F766E] text-white font-bold flex items-center gap-1"
               >
                 <FileSpreadsheet className="w-3.5 h-3.5" /> {t('Full 35 Reports')}
               </button>
@@ -1603,7 +1401,7 @@ export const DesktopAdminPortalView: React.FC<DesktopAdminPortalViewProps> = ({
                     onQuickBranchSelect(br.branchId);
                     setActiveTab('overview');
                   }}
-                  className="px-3 py-1.5 rounded-xl bg-[#7D1747] text-white text-xs font-bold"
+                  className="px-3 py-1.5 rounded-xl bg-[#0F766E] text-white text-xs font-bold"
                 >
                   {t('Switch Branch')}
                 </button>

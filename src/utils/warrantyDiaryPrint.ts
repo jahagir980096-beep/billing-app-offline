@@ -518,7 +518,7 @@ function getShopMonogram(name: string): string {
 }
 
 function resolveBranding(payload: WarrantyDiaryPrintPayload, labels: WarrantyDiaryPrintLabels) {
-  const shopNameEn = (payload.shopNameEn || payload.branchName || labels.appName || 'MY ERP SHOP').trim();
+  const shopNameEn = (payload.shopNameEn || payload.branchName || labels.appName || 'Billing App').trim();
   const shopNameAr = (payload.shopNameAr || '').trim();
   const branchTitle = (payload.branchTitle || payload.branchName || '').trim();
   const showBranchLine =
@@ -682,7 +682,7 @@ function buildThermalReceiptHtml(
         ${settings.customFooterText ? `<div class="wd-t-custom">${escapeHtml(settings.customFooterText)}</div>` : ''}
         <div class="wd-t-footnote">${escapeHtml(labels.nonInventoryFootnote)}</div>
         <div class="wd-t-thanks" dir="rtl">شكراً لزيارتكم</div>
-        <div class="wd-t-powered">Power by my ERP • Create by Jahangir</div>
+        <div class="wd-t-powered">Power by Billing App • Create by Jahangir</div>
       </footer>`
     : '';
 
@@ -832,7 +832,7 @@ function buildSalesInvoiceFooterHtml(
       <div class="wd-inv-footnote">${escapeHtml(labels.nonInventoryFootnote)}</div>
       <div class="wd-inv-powered">
         <span>${escapeHtml(branding.shopNameEn)} — ${escapeHtml(branding.branchTitle || payload.branchName)} (${entriesCount} ${escapeHtml(labels.totalRecords)})</span>
-        <span><strong>Power by my ERP</strong> • Create by Jahangir</span>
+        <span><strong>Power by Billing App</strong> • Create by Jahangir</span>
       </div>
     </footer>`;
 }

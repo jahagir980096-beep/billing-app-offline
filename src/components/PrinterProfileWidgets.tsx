@@ -658,7 +658,7 @@ export const PrinterProfilesSettingsCard: React.FC<PrinterProfilesSettingsCardPr
         notify(res.ok ? 'ok' : 'err', res.message);
       } else {
         const billPayload = buildEpsonTmU220TestPrintEscPos(
-          targetBranchObj?.shopName || erpStore.settings.shopNameEn || 'MY ERP SHOP',
+          targetBranchObj?.shopName || erpStore.settings.shopNameEn || 'Billing App',
           targetBranchObj?.shopNameAr || erpStore.settings.shopNameAr || '',
           targetBranchObj?.address || erpStore.settings.addressEn || '',
           targetBranchObj?.phone || erpStore.settings.phone || '',

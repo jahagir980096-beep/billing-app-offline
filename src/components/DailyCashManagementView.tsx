@@ -92,8 +92,6 @@ const SHIFT_OPTIONS: { key: ShiftSlot; label: string; timeRange: string }[] = [
 
 const ROLE_OPTIONS: { key: CashCollectorRole; label: string }[] = [
   { key: 'admin', label: 'Admin' },
-  { key: 'supervisor', label: 'Supervisor' },
-  { key: 'driver', label: 'Driver' },
   { key: 'shift_in_charge', label: 'Shift In-Charge' },
 ];
 
@@ -1032,7 +1030,7 @@ export const DailyCashManagementView: React.FC<DailyCashManagementViewProps> = (
             type="text"
             value={empFilter}
             onChange={(e) => setEmpFilter(e.target.value)}
-            placeholder={t('Filter by Employee / Salesman / Driver...')}
+            placeholder={t('Filter by Employee / Salesman...')}
             className="px-2.5 py-1.5 rounded-lg bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 flex-1 min-w-[180px] text-base md:text-xs"
           />
         </div>
@@ -2591,7 +2589,7 @@ export const DailyCashManagementView: React.FC<DailyCashManagementViewProps> = (
           <div className="p-2.5 bg-cyan-50/70 dark:bg-slate-900 rounded-xl border border-cyan-200 dark:border-slate-800 text-[10.5px] text-cyan-800 dark:text-cyan-300 flex items-center gap-2 font-mono">
             <HelpCircle className="w-3.5 h-3.5 shrink-0" />
             <span>
-              {t('Expected Cash')} = {t('Opening')} ({liveSummary.openingCash.toFixed(2)}) + {t('Sales')} ({liveSummary.cashSales.toFixed(2)}) + {t('Dues')} ({liveSummary.customerPayments.toFixed(2)}) + {t('Driver')} ({liveSummary.driverCollections.toFixed(2)}) - {t('Cash Pur.')} ({liveSummary.cashPurchasesOnly.toFixed(2)}) - {t('Expense')} ({Math.max(0, liveSummary.cashExpenses - liveSummary.teaExpenses).toFixed(2)}) - {t('Tea Expense')} ({liveSummary.teaExpenses.toFixed(2)}) - {t('Suppliers')} ({liveSummary.supplierPayments.toFixed(2)}) - {t('HR')} ({liveSummary.salaryAndAdvancesOut.toFixed(2)}) - {t('Sales Return')} ({liveSummary.salesReturnCashRefunds.toFixed(2)})
+              {t('Expected Cash')} = {t('Opening')} ({liveSummary.openingCash.toFixed(2)}) + {t('Sales')} ({liveSummary.cashSales.toFixed(2)}) + {t('Dues')} ({liveSummary.customerPayments.toFixed(2)}) - {t('Cash Pur.')} ({liveSummary.cashPurchasesOnly.toFixed(2)}) - {t('Expense')} ({Math.max(0, liveSummary.cashExpenses - liveSummary.teaExpenses).toFixed(2)}) - {t('Tea Expense')} ({liveSummary.teaExpenses.toFixed(2)}) - {t('Suppliers')} ({liveSummary.supplierPayments.toFixed(2)}) - {t('HR')} ({liveSummary.salaryAndAdvancesOut.toFixed(2)}) - {t('Sales Return')} ({liveSummary.salesReturnCashRefunds.toFixed(2)})
               {liveSummary.otherCashRefunds > 0 ? ` - ${t('Other Refunds')} (${liveSummary.otherCashRefunds.toFixed(2)})` : ''}
             </span>
           </div>

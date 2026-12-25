@@ -370,7 +370,7 @@ export const MobilePurchaseView: React.FC<MobilePurchaseViewProps> = ({ currentU
           onClick={() => setSubTab('new')}
           className={`min-h-[40px] rounded-xl text-xs font-extrabold flex items-center justify-center gap-1.5 erp-m-tap ${
             subTab === 'new'
-              ? 'bg-[#7D1747] text-white shadow-sm'
+              ? 'bg-[#0F766E] text-white shadow-sm'
               : 'text-slate-700 dark:text-slate-300'
           }`}
         >
@@ -382,7 +382,7 @@ export const MobilePurchaseView: React.FC<MobilePurchaseViewProps> = ({ currentU
           onClick={() => setSubTab('history')}
           className={`min-h-[40px] rounded-xl text-xs font-extrabold flex items-center justify-center gap-1.5 erp-m-tap ${
             subTab === 'history'
-              ? 'bg-[#7D1747] text-white shadow-sm'
+              ? 'bg-[#0F766E] text-white shadow-sm'
               : 'text-slate-700 dark:text-slate-300'
           }`}
         >
@@ -547,7 +547,7 @@ export const MobilePurchaseView: React.FC<MobilePurchaseViewProps> = ({ currentU
                       <span className="text-slate-600 dark:text-slate-300 font-bold">
                         {t('Cost')}: {currency} {Number(item.purchasePrice || 0).toFixed(2)}
                       </span>
-                      <span className="text-[#7D1747] dark:text-[#E9B7C8] font-black">
+                      <span className="text-[#0F766E] dark:text-[#99F6E4] font-black">
                         {t('Sell')}: {currency} {Number(item.sellingPrice || 0).toFixed(2)}
                       </span>
                     </div>

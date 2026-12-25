@@ -1,5 +1,5 @@
 /**
- * MY ERP SHOP — End-to-End Microsoft Access (.mdb / .accdb) Extraction,
+ * Billing App — End-to-End Microsoft Access (.mdb / .accdb) Extraction,
  * Multi-Module Smart Schema Classifier, Financial Reconciliation & Safe Import Mapper
  *
  * Architecture:
@@ -8,7 +8,7 @@
  * - Automatic verified fallback to browser-native `mdb-reader` when deployed as a static SPA
  *   (e.g., Cloudflare Workers / offline Electron shell) where Express routes are not mounted.
  * - Strict binary Jet/ACE header validation before upload or parse (never parses .mdb as JSON/CSV).
- * - Full 20-module auto-classification for MY ERP SHOP (demoting auxiliary tables like ProPrevPrice)
+ * - Full 20-module auto-classification for Billing App (demoting auxiliary tables like ProPrevPrice)
  *   with pre-import preview, duplicate detection, and post-import financial reconciliation reports.
  */
 
@@ -1552,7 +1552,7 @@ export function computeImportPreviewStats(
 const AUXILIARY_TABLE_REGEX =
   /(prevprice|pricehist|price_log|oldprice|proprev|autoprev|temp|tmp_|backup|bak_|_bak|audit|loginlog|syslog|printset|printer|config|setting|report|rpt_|label|barcodeprint|numbering|counter|sequence|version|update)/i;
 
-/** Detects columns for any of the 20 MY ERP SHOP migration modules. */
+/** Detects columns for any of the 20 Billing App migration modules. */
 export function detectModuleColumnMap(columns: string[], mod: ErpMigrationModule): Record<string, string> {
   const out: Record<string, string> = {};
   const setIf = (key: string, val?: string) => {
@@ -1676,7 +1676,7 @@ export function detectModuleColumnMap(columns: string[], mod: ErpMigrationModule
 }
 
 /**
- * Classifies an Access table into one of the 20 MY ERP SHOP modules using BOTH table name
+ * Classifies an Access table into one of the 20 Billing App modules using BOTH table name
  * and column-signature heuristics. Explicitly demotes auxiliary/price-history tables
  * (such as `ProPrevPrice` from the user's screenshot!) so they are NEVER mis-imported as Products.
  */
@@ -1815,7 +1815,7 @@ export function classifyMdbTable(table: ParsedMdbTable): TableClassificationResu
     tableName: name,
     module: 'unmapped',
     confidence: 'low',
-    reason: `No clear MY ERP SHOP module signature matched for "${normName || name}".`,
+    reason: `No clear Billing App module signature matched for "${normName || name}".`,
     priorityScore: 10,
     mappedColumns: {},
     unmappedColumns: [...cols],
@@ -2117,7 +2117,7 @@ export function resolveMdbRelationships(parseResult: MdbParseResult): {
 /**
  * Builds a complete, read-only pre-import migration preview across ALL tables in an `.mdb` file:
  * - Resolves multi-table relationships (Categories, Suppliers, Brands, Child Barcodes)
- * - Classifies every table into its MY ERP SHOP module (or `unmapped`)
+ * - Classifies every table into its Billing App module (or `unmapped`)
  * - Applies optional manual column mapping overrides and validates mappings before import
  * - Computes valid rows, skipped rows, missing fields count, and estimated duplicates against existing ERP records
  * - Includes real mapped product previews (Product Name, Description, Barcode, Purchase/Sale Price, Qty, Supplier, Category)

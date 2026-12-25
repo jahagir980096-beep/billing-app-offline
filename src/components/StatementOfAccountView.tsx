@@ -1657,7 +1657,7 @@ export const StatementOfAccountView: React.FC<StatementOfAccountViewProps> = ({
       saveLocalVerifications(nextLocal);
 
       setLiveBanner({
-        message: `Notification sent to Admin & Supervisor: ${notificationMessage}`,
+        message: `Notification sent to Admin: ${notificationMessage}`,
         timestamp: nowIso,
       });
 
@@ -2927,7 +2927,7 @@ export const StatementOfAccountView: React.FC<StatementOfAccountViewProps> = ({
 
               <p className="text-[11px] text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 rounded-lg px-2.5 py-1.5">
                 Upon password verification, an instant real-time alert will be sent to all{' '}
-                <strong>Admin</strong> and <strong>Supervisor</strong> accounts.
+                <strong>Admin</strong> accounts.
               </p>
 
               <div className="flex justify-end gap-2 pt-1">

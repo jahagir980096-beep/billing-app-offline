@@ -302,7 +302,7 @@ export const MobileBarcodeView: React.FC<MobileBarcodeViewProps> = () => {
         <button
           type="button"
           onClick={() => setIsScannerOpen(true)}
-          className="shrink-0 min-h-[44px] px-3.5 rounded-2xl bg-[#7D1747] text-white text-xs font-bold flex items-center gap-1.5 shadow-sm erp-m-tap"
+          className="shrink-0 min-h-[44px] px-3.5 rounded-2xl bg-[#0F766E] text-white text-xs font-bold flex items-center gap-1.5 shadow-sm erp-m-tap"
         >
           <Camera className="w-4 h-4" />
           {t('Scan')}
@@ -388,7 +388,7 @@ export const MobileBarcodeView: React.FC<MobileBarcodeViewProps> = () => {
                   : groupedVariants.map((g) => pickRepresentativeUnit(g))
               )
             }
-            className="px-3 py-1.5 rounded-xl bg-[#7D1747] hover:bg-[#641139] disabled:opacity-40 text-white text-[11px] font-black flex items-center gap-1.5 shadow-sm"
+            className="px-3 py-1.5 rounded-xl bg-[#0F766E] hover:bg-[#641139] disabled:opacity-40 text-white text-[11px] font-black flex items-center gap-1.5 shadow-sm"
           >
             <Printer className="w-3.5 h-3.5" />
             {selectedUnits.length > 0
@@ -465,7 +465,7 @@ export const MobileBarcodeView: React.FC<MobileBarcodeViewProps> = () => {
               <div
                 key={grp.variantKey}
                 className={`erp-m-card p-3 space-y-2 transition ${
-                  isSelected ? 'ring-2 ring-[#7D1747]' : ''
+                  isSelected ? 'ring-2 ring-[#0F766E]' : ''
                 }`}
               >
                 <div className="flex items-start justify-between gap-2">
@@ -475,7 +475,7 @@ export const MobileBarcodeView: React.FC<MobileBarcodeViewProps> = () => {
                     className="flex items-start gap-2 text-left min-w-0 flex-1"
                   >
                     {isSelected ? (
-                      <CheckSquare className="w-4 h-4 text-[#7D1747] shrink-0 mt-0.5" />
+                      <CheckSquare className="w-4 h-4 text-[#0F766E] shrink-0 mt-0.5" />
                     ) : (
                       <Square className="w-4 h-4 text-slate-400 shrink-0 mt-0.5" />
                     )}
@@ -528,7 +528,7 @@ export const MobileBarcodeView: React.FC<MobileBarcodeViewProps> = () => {
                   </div>
                   <div>
                     <span className="text-slate-500">Sell: </span>
-                    <strong className="text-[#7D1747] dark:text-[#E9B7C8]">
+                    <strong className="text-[#0F766E] dark:text-[#99F6E4]">
                       {currency} {grp.sellingPrice.toFixed(2)}
                     </strong>
                   </div>

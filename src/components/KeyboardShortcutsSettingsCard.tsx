@@ -98,10 +98,10 @@ export const KeyboardShortcutsSettingsCard: React.FC<KeyboardShortcutsSettingsCa
             <Keyboard className="w-4 h-4 text-white" />
           </div>
           <div>
-            <h4 className="text-sm font-black text-[#251923] dark:text-white">
+            <h4 className="text-sm font-black text-[#0F1F24] dark:text-white">
               {t('Global Keyboard Shortcuts')}
             </h4>
-            <p className="text-[11px] text-[#81717B] dark:text-slate-400">
+            <p className="text-[11px] text-[#4E676E] dark:text-slate-400">
               {t('Customize shortcuts with automatic conflict detection. Preserved function keys F2–F11 cannot be overwritten.')}
             </p>
           </div>
@@ -155,20 +155,20 @@ export const KeyboardShortcutsSettingsCard: React.FC<KeyboardShortcutsSettingsCa
               key={def.id}
               className={`p-3 rounded-xl border flex items-center justify-between gap-2.5 transition ${
                 isRecording
-                  ? 'bg-[#F8E9EF] dark:bg-[#7D1747]/35 border-[#7D1747] dark:border-[#E9B7C8]'
-                  : 'bg-white/65 dark:bg-slate-900/55 border-[#E9B7C8]/50 dark:border-slate-700/70'
+                  ? 'bg-[#E6F4F1] dark:bg-[#0F766E]/35 border-[#0F766E] dark:border-[#99F6E4]'
+                  : 'bg-white/65 dark:bg-slate-900/55 border-[#99F6E4]/50 dark:border-slate-700/70'
               }`}
             >
               <div className="min-w-0">
-                <div className="font-bold text-[#251923] dark:text-white flex items-center gap-1.5 flex-wrap">
+                <div className="font-bold text-[#0F1F24] dark:text-white flex items-center gap-1.5 flex-wrap">
                   <span>{t(def.label)}</span>
                   {def.posOnly && (
-                    <span className="px-1.5 py-0.5 rounded bg-[#F8E9EF] dark:bg-[#7D1747]/40 text-[#7D1747] dark:text-[#E9B7C8] text-[9px] font-black uppercase">
+                    <span className="px-1.5 py-0.5 rounded bg-[#E6F4F1] dark:bg-[#0F766E]/40 text-[#0F766E] dark:text-[#99F6E4] text-[9px] font-black uppercase">
                       {t('POS Only')}
                     </span>
                   )}
                 </div>
-                <div className="text-[10.5px] text-[#81717B] dark:text-slate-400 leading-snug mt-0.5">
+                <div className="text-[10.5px] text-[#4E676E] dark:text-slate-400 leading-snug mt-0.5">
                   {t(def.description)}
                 </div>
               </div>
@@ -189,7 +189,7 @@ export const KeyboardShortcutsSettingsCard: React.FC<KeyboardShortcutsSettingsCa
                   className={`px-2 py-1 rounded-lg border font-mono text-[10.5px] font-bold ltr-keep transition ${
                     isRecording
                       ? 'erp-btn-primary text-white animate-pulse'
-                      : 'liquid-glass-control text-[#4A102D] dark:text-[#F8E9EF] disabled:opacity-60'
+                      : 'liquid-glass-control text-[#134E4A] dark:text-[#E6F4F1] disabled:opacity-60'
                   }`}
                 >
                   {isRecording ? (
@@ -210,7 +210,7 @@ export const KeyboardShortcutsSettingsCard: React.FC<KeyboardShortcutsSettingsCa
                     type="button"
                     onClick={() => handleResetSingle(def.id)}
                     title={t('Restore Default')}
-                    className="p-1.5 rounded-lg liquid-glass-control border text-[#81717B] hover:text-[#7D1747] dark:hover:text-[#E9B7C8]"
+                    className="p-1.5 rounded-lg liquid-glass-control border text-[#4E676E] hover:text-[#0F766E] dark:hover:text-[#99F6E4]"
                   >
                     <RotateCcw className="w-3 h-3" />
                   </button>

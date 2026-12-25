@@ -63,7 +63,7 @@ export const MobileDashboardView: React.FC<MobileDashboardViewProps> = ({
     return erpStore.getBranchProfile(activeBranchId);
   }, [activeBranchId, storeTick]);
 
-  const shopName = branchProfile?.shopName || erpStore.settings.shopNameEn || 'MY ERP SHOP';
+  const shopName = branchProfile?.shopName || erpStore.settings.shopNameEn || 'Billing App';
   const branchName =
     activeBranchId === 'ALL'
       ? t('All Branches')
@@ -189,7 +189,7 @@ export const MobileDashboardView: React.FC<MobileDashboardViewProps> = ({
       value: fmt(metrics.todaySalesNet),
       sub: `${metrics.todaySalesCount} ${t('Bills')}`,
       icon: ShoppingBag,
-      accent: 'from-[#7D1747] to-[#A61E5E]',
+      accent: 'from-[#0F766E] to-[#A61E5E]',
       targetModule: 'sales_billing',
     },
     {
@@ -272,7 +272,7 @@ export const MobileDashboardView: React.FC<MobileDashboardViewProps> = ({
       id: 'new_sale',
       label: t('New Sale'),
       icon: Plus,
-      color: 'bg-[#7D1747] text-white',
+      color: 'bg-[#0F766E] text-white',
       onClick: () => onNavigate('sales_billing'),
       visible: canAccess('sales_billing'),
     },
@@ -336,7 +336,7 @@ export const MobileDashboardView: React.FC<MobileDashboardViewProps> = ({
       id: 'barcode_scan',
       label: t('Barcode'),
       icon: Barcode,
-      color: 'bg-[#7D1747] text-white',
+      color: 'bg-[#0F766E] text-white',
       onClick: () => onNavigate('barcode_mgmt'),
       visible: canAccess('barcode_mgmt'),
     },
@@ -401,14 +401,14 @@ export const MobileDashboardView: React.FC<MobileDashboardViewProps> = ({
   return (
     <div className="erp-m-page-enter px-3 pt-3 pb-4 space-y-4" data-erp-mobile-dashboard="true">
       {/* Welcome Hero Card */}
-      <div className="rounded-3xl p-4 bg-gradient-to-br from-[#4A102D] via-[#7D1747] to-[#5E1438] text-white shadow-lg relative overflow-hidden">
+      <div className="rounded-3xl p-4 bg-gradient-to-br from-[#134E4A] via-[#0F766E] to-[#5E1438] text-white shadow-lg relative overflow-hidden">
         <div className="flex items-start justify-between gap-2">
           <div className="min-w-0">
-            <p className="text-[11px] font-semibold text-[#F8E9EF]/85 uppercase tracking-wider">
+            <p className="text-[11px] font-semibold text-[#E6F4F1]/85 uppercase tracking-wider">
               {t('Welcome back')}, {currentUser.name}
             </p>
             <h2 className="text-lg font-black leading-tight truncate mt-0.5">{shopName}</h2>
-            <p className="text-xs text-[#F8E9EF]/90 font-medium truncate mt-0.5">
+            <p className="text-xs text-[#E6F4F1]/90 font-medium truncate mt-0.5">
               {branchName} · <span className="font-mono ltr-keep">{todayStr}</span>
             </p>
           </div>
@@ -449,7 +449,7 @@ export const MobileDashboardView: React.FC<MobileDashboardViewProps> = ({
           <h3 className="text-xs font-extrabold uppercase tracking-wider text-slate-600 dark:text-slate-300">
             {t('Quick Actions')}
           </h3>
-          <span className="text-[10px] font-bold text-[#7D1747] dark:text-[#E9B7C8]">
+          <span className="text-[10px] font-bold text-[#0F766E] dark:text-[#99F6E4]">
             {quickActions.length} {t('Modules')}
           </span>
         </div>
@@ -538,7 +538,7 @@ export const MobileDashboardView: React.FC<MobileDashboardViewProps> = ({
             <button
               type="button"
               onClick={() => onNavigate('sales_billing')}
-              className="text-[11px] font-bold text-[#7D1747] dark:text-[#E9B7C8]"
+              className="text-[11px] font-bold text-[#0F766E] dark:text-[#99F6E4]"
             >
               {t('View All')}
             </button>

@@ -627,7 +627,6 @@ export const InvoiceModal: React.FC<InvoiceModalProps> = ({
         { label: 'Opening Drawer Cash', amt: cashRec.openingCash || 0 },
         { label: 'Total Cash Sales (+)', amt: cashRec.cashSales || 0 },
         { label: 'Customer Dues Collected (+)', amt: cashRec.customerPayments || 0 },
-        { label: 'Driver Cash Collections (+)', amt: cashRec.driverCollections || 0 },
         { label: 'Cash Purchases Out (-)', amt: cashRec.cashPurchasesOnly || 0 }
       );
       if (teaExpForPrint > 0) {
@@ -2110,7 +2109,7 @@ export const InvoiceModal: React.FC<InvoiceModalProps> = ({
                             <span> · {salesReprintInfo.reprintTimestampText}</span>
                           </div>
                         )}
-                        <div>Power by my ERP</div>
+                        <div>Power by Billing App</div>
                         <div>Create by Jahangir</div>
                       </div>
                     </div>
@@ -2747,7 +2746,7 @@ export const InvoiceModal: React.FC<InvoiceModalProps> = ({
                         <span> · {salesReprintInfo.reprintTimestampText}</span>
                       </div>
                     )}
-                    <div>Power by my ERP</div>
+                    <div>Power by Billing App</div>
                     <div>Create by Jahangir</div>
                   </div>
                 </div>
@@ -3288,7 +3287,7 @@ export const InvoiceModal: React.FC<InvoiceModalProps> = ({
                         </div>
                       )}
                       <div className="text-[0.7em] leading-tight opacity-80 pt-0.5 break-words">
-                        <div>Power by my ERP</div>
+                        <div>Power by Billing App</div>
                         <div>Create by Jahangir</div>
                       </div>
                     </div>

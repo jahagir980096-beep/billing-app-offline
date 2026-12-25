@@ -132,7 +132,7 @@ export interface DocumentActionBarProps {
 }
 
 /**
- * Direct-Print-Only Document Action Bar for MY ERP SHOP.
+ * Direct-Print-Only Document Action Bar for Billing App.
  * Zero PDF generation and zero file downloads — bills & documents open strictly to print directly.
  */
 export const DocumentActionBar: React.FC<DocumentActionBarProps> = ({
@@ -177,7 +177,7 @@ export const DocumentActionBar: React.FC<DocumentActionBarProps> = ({
     documentData?.documentTitle ||
     documentData?.title ||
     erpStore.settings.shopNameEn ||
-    'MY ERP SHOP';
+    'Billing App';
 
   const resolveElement = (): HTMLElement | null => {
     if (getTargetElement) return getTargetElement();

@@ -90,7 +90,7 @@ interface LoginScreenProps {
   sessionNotice?: string | null;
 }
 
-type LoginFlow = 'select' | 'admin' | 'staff' | 'supervisor' | 'driver';
+type LoginFlow = 'select' | 'admin' | 'staff';
 type GlassQuality = 'on' | 'reduced' | 'off';
 type UiAnimMode = 'smooth' | 'off';
 
@@ -103,15 +103,9 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
   const { language, setLanguage, t, dir, isRtl, supportedLanguages } = useLanguage();
   const initialHintRef = useRef(loadRememberedLoginHint());
   const [flow, setFlow] = useState<LoginFlow>(() => {
-    if (typeof window !== 'undefined') {
-      const params = new URLSearchParams(window.location.search);
-      if (params.get('portal') === 'driver' || window.location.hash === '#driver') {
-        return 'driver';
-      }
-    }
     const hint = initialHintRef.current;
-    if (hint?.rememberMe && hint.flow && ['admin', 'staff', 'supervisor', 'driver'].includes(hint.flow)) {
-      return hint.flow;
+    if (hint?.rememberMe && hint.flow && ['admin', 'staff'].includes(hint.flow)) {
+      return hint.flow as LoginFlow;
     }
     return 'select';
   });
@@ -821,11 +815,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
       ? t('Login Portal')
       : flow === 'admin'
       ? t('ADMIN LOGIN')
-      : flow === 'staff'
-      ? t('SALESMAN / STAFF LOGIN')
-      : flow === 'supervisor'
-      ? t('STORE & SUPERVISOR PORTAL')
-      : t('DRIVER PORTAL');
+      : t('SALESMAN / STAFF LOGIN');
 
   const portalCapabilities = [
     { icon: Layers, label: t('Multi-Branch Management') },
@@ -852,7 +842,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
           <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-2xl bg-white/90 dark:bg-white/15 p-0.5 shadow-lg shadow-pink-500/25 ring-1 ring-white/60 flex items-center justify-center shrink-0 overflow-hidden">
             <SoftwareBrandLogo
               size="sm"
-              alt="MY ERP SHOP Official Logo"
+              alt="Billing App Official Logo"
               className="w-full h-full rounded-[14px]"
             />
           </div>
@@ -1247,7 +1237,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
               <div className="w-14 h-14 sm:w-16 sm:h-16 lg:w-[60px] lg:h-[60px] rounded-[18px] bg-white/90 dark:bg-white/15 p-1 shadow-xl shadow-pink-500/30 ring-2 ring-white/70 dark:ring-pink-200/40 flex items-center justify-center overflow-hidden">
                 <SoftwareBrandLogo
                   size="md"
-                  alt="MY ERP SHOP Official Logo"
+                  alt="Billing App Official Logo"
                   className="w-full h-full rounded-[14px]"
                 />
               </div>
@@ -1316,24 +1306,24 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
                 <CloudLoadDiagnosticBanner compact onConnectCloud={handleConnectCloudFromBanner} />
               </div>
 
-              {/* STEP 0: FOUR PREMIUM LIQUID GLASS PORTAL CARDS */}
+              {/* STEP 0: TWO PREMIUM LIQUID GLASS PORTAL CARDS */}
               {flow === 'select' && (
                 <div key="flow-select" className="login-flow-enter space-y-4">
-                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 lg:gap-4">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 max-w-2xl mx-auto gap-4">
                     {/* CARD 1: ADMIN LOGIN */}
                     <button
                       type="button"
                       onClick={() => resetInputs('admin')}
-                      className="login-portal-card login-portal-card--admin group flex flex-col items-center text-center p-4 sm:p-5 min-h-[218px] lg:min-h-[224px] justify-between focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-400"
+                      className="login-portal-card login-portal-card--admin group flex flex-col items-center text-center p-4 sm:p-5 min-h-[218px] lg:min-h-[224px] justify-between focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-400"
                     >
                       <div className="relative z-10 flex flex-col items-center w-full">
-                        <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-violet-500 via-purple-600 to-indigo-600 text-white shadow-lg shadow-violet-600/40 ring-2 ring-white/55 flex items-center justify-center mb-3 transition-transform duration-150 group-hover:scale-105">
+                        <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-teal-500 via-teal-600 to-cyan-700 text-white shadow-lg shadow-teal-700/40 ring-2 ring-white/55 flex items-center justify-center mb-3 transition-transform duration-150 group-hover:scale-105">
                           <Crown className="w-6 h-6 text-amber-200" />
                         </div>
                         <h3 className="text-[15px] sm:text-base font-extrabold text-slate-900 dark:text-white leading-snug">
                           {t('ADMIN LOGIN')}
                         </h3>
-                        <p className="text-[11px] font-semibold text-violet-700 dark:text-violet-200 mt-0.5">
+                        <p className="text-[11px] font-semibold text-teal-700 dark:text-teal-200 mt-0.5">
                           {t('Super Admin / Branch Admin')}
                         </p>
                         <p className="text-[11.5px] text-slate-600 dark:text-slate-200/85 mt-2 leading-snug max-w-[24ch]">
@@ -1342,7 +1332,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
                       </div>
 
                       <div className="relative z-10 w-full mt-3.5">
-                        <span className="w-full min-h-[44px] px-4 py-2 rounded-full bg-gradient-to-r from-violet-600 via-purple-600 to-indigo-600 group-hover:brightness-110 text-white font-bold text-xs sm:text-[13px] shadow-lg shadow-violet-700/35 ring-1 ring-white/30 inline-flex items-center justify-center gap-2 transition">
+                        <span className="w-full min-h-[44px] px-4 py-2 rounded-full bg-gradient-to-r from-teal-600 via-teal-700 to-cyan-700 group-hover:brightness-110 text-white font-bold text-xs sm:text-[13px] shadow-lg shadow-teal-800/35 ring-1 ring-white/30 inline-flex items-center justify-center gap-2 transition">
                           <LogIn className="w-4 h-4 shrink-0" />
                           <span className="whitespace-nowrap">{t('Enter Portal')}</span>
                           <ArrowRight className={`w-4 h-4 shrink-0 ${isRtl ? 'rotate-180' : ''}`} />
@@ -1354,16 +1344,16 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
                     <button
                       type="button"
                       onClick={() => resetInputs('staff')}
-                      className="login-portal-card login-portal-card--staff group flex flex-col items-center text-center p-4 sm:p-5 min-h-[218px] lg:min-h-[224px] justify-between focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
+                      className="login-portal-card login-portal-card--staff group flex flex-col items-center text-center p-4 sm:p-5 min-h-[218px] lg:min-h-[224px] justify-between focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
                     >
                       <div className="relative z-10 flex flex-col items-center w-full">
-                        <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-emerald-400 via-emerald-600 to-teal-600 text-white shadow-lg shadow-emerald-600/40 ring-2 ring-white/55 flex items-center justify-center mb-3 transition-transform duration-150 group-hover:scale-105">
+                        <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-amber-500 via-orange-500 to-amber-600 text-white shadow-lg shadow-amber-600/40 ring-2 ring-white/55 flex items-center justify-center mb-3 transition-transform duration-150 group-hover:scale-105">
                           <Users className="w-6 h-6 text-white" />
                         </div>
                         <h3 className="text-[15px] sm:text-base font-extrabold text-slate-900 dark:text-white leading-snug">
                           {t('SALESMAN / STAFF LOGIN')}
                         </h3>
-                        <p className="text-[11px] font-semibold text-emerald-700 dark:text-emerald-200 mt-0.5">
+                        <p className="text-[11px] font-semibold text-amber-700 dark:text-amber-200 mt-0.5">
                           {t('Branch Staff')}
                         </p>
                         <p className="text-[11.5px] text-slate-600 dark:text-slate-200/85 mt-2 leading-snug max-w-[24ch]">
@@ -1372,69 +1362,9 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
                       </div>
 
                       <div className="relative z-10 w-full mt-3.5">
-                        <span className="w-full min-h-[44px] px-4 py-2 rounded-full bg-gradient-to-r from-emerald-500 via-emerald-600 to-teal-600 group-hover:brightness-110 text-white font-bold text-xs sm:text-[13px] shadow-lg shadow-emerald-700/35 ring-1 ring-white/30 inline-flex items-center justify-center gap-2 transition">
+                        <span className="w-full min-h-[44px] px-4 py-2 rounded-full bg-gradient-to-r from-amber-500 via-orange-500 to-amber-600 group-hover:brightness-110 text-white font-bold text-xs sm:text-[13px] shadow-lg shadow-amber-700/35 ring-1 ring-white/30 inline-flex items-center justify-center gap-2 transition">
                           <GitBranch className="w-4 h-4 shrink-0" />
                           <span className="whitespace-nowrap">{t('Select Branch')}</span>
-                          <ArrowRight className={`w-4 h-4 shrink-0 ${isRtl ? 'rotate-180' : ''}`} />
-                        </span>
-                      </div>
-                    </button>
-
-                    {/* CARD 3: STORE & SUPERVISOR PORTAL */}
-                    <button
-                      type="button"
-                      onClick={() => resetInputs('supervisor')}
-                      className="login-portal-card login-portal-card--supervisor group flex flex-col items-center text-center p-4 sm:p-5 min-h-[218px] lg:min-h-[224px] justify-between focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
-                    >
-                      <div className="relative z-10 flex flex-col items-center w-full">
-                        <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-amber-400 via-orange-500 to-amber-600 text-white shadow-lg shadow-amber-600/40 ring-2 ring-white/55 flex items-center justify-center mb-3 transition-transform duration-150 group-hover:scale-105">
-                          <ClipboardCheck className="w-6 h-6 text-white" />
-                        </div>
-                        <h3 className="text-[15px] sm:text-base font-extrabold text-slate-900 dark:text-white leading-snug">
-                          {t('STORE & SUPERVISOR PORTAL')}
-                        </h3>
-                        <p className="text-[11px] font-semibold text-amber-700 dark:text-amber-200 mt-0.5">
-                          {t('Main Store · Supervisor')}
-                        </p>
-                        <p className="text-[11.5px] text-slate-600 dark:text-slate-200/85 mt-2 leading-snug max-w-[24ch]">
-                          {t('Store management, cash handover confirmation and monitoring.')}
-                        </p>
-                      </div>
-
-                      <div className="relative z-10 w-full mt-3.5">
-                        <span className="w-full min-h-[44px] px-4 py-2 rounded-full bg-gradient-to-r from-amber-500 via-orange-500 to-amber-600 group-hover:brightness-110 text-white font-bold text-xs sm:text-[13px] shadow-lg shadow-amber-700/35 ring-1 ring-white/30 inline-flex items-center justify-center gap-2 transition">
-                          <BarChart3 className="w-4 h-4 shrink-0" />
-                          <span className="whitespace-nowrap">{t('Supervisor Login')}</span>
-                          <ArrowRight className={`w-4 h-4 shrink-0 ${isRtl ? 'rotate-180' : ''}`} />
-                        </span>
-                      </div>
-                    </button>
-
-                    {/* CARD 4: DRIVER PORTAL */}
-                    <button
-                      type="button"
-                      onClick={() => resetInputs('driver')}
-                      className="login-portal-card login-portal-card--driver group flex flex-col items-center text-center p-4 sm:p-5 min-h-[218px] lg:min-h-[224px] justify-between focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400"
-                    >
-                      <div className="relative z-10 flex flex-col items-center w-full">
-                        <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-sky-400 via-blue-600 to-blue-700 text-white shadow-lg shadow-blue-600/40 ring-2 ring-white/55 flex items-center justify-center mb-3 transition-transform duration-150 group-hover:scale-105">
-                          <Truck className="w-6 h-6 text-white" />
-                        </div>
-                        <h3 className="text-[15px] sm:text-base font-extrabold text-slate-900 dark:text-white leading-snug">
-                          {t('DRIVER PORTAL')}
-                        </h3>
-                        <p className="text-[11px] font-semibold text-blue-700 dark:text-sky-200 mt-0.5">
-                          {t('Delivery / Collection')}
-                        </p>
-                        <p className="text-[11.5px] text-slate-600 dark:text-slate-200/85 mt-2 leading-snug max-w-[24ch]">
-                          {t('Assigned delivery cash pickup and supervisor portal.')}
-                        </p>
-                      </div>
-
-                      <div className="relative z-10 w-full mt-3.5">
-                        <span className="w-full min-h-[44px] px-4 py-2 rounded-full bg-gradient-to-r from-sky-500 via-blue-600 to-blue-700 group-hover:brightness-110 text-white font-bold text-xs sm:text-[13px] shadow-lg shadow-blue-700/35 ring-1 ring-white/30 inline-flex items-center justify-center gap-2 transition">
-                          <Truck className="w-4 h-4 shrink-0" />
-                          <span className="whitespace-nowrap">{t('Driver Login')}</span>
                           <ArrowRight className={`w-4 h-4 shrink-0 ${isRtl ? 'rotate-180' : ''}`} />
                         </span>
                       </div>
@@ -1710,195 +1640,6 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
               >
                 <Lock className="w-4 h-4" />
                 <span>{t('Verify Branch & Sign In as Staff')}</span>
-              </button>
-            </form>
-          )}
-
-          {/* FLOW 3: SUPERVISOR LOGIN */}
-          {flow === 'supervisor' && (
-            <form
-              key="flow-supervisor"
-              onSubmit={handleSupervisorSubmit}
-              className="login-flow-enter login-glass-form-panel p-5 sm:p-6 space-y-4 max-w-md mx-auto"
-            >
-              <div className="flex items-center justify-between gap-2">
-                <button
-                  type="button"
-                  onClick={() => resetInputs('select')}
-                  className="inline-flex items-center gap-1 text-xs font-bold text-slate-600 dark:text-sky-200 hover:text-amber-700 dark:hover:text-white min-h-[36px]"
-                >
-                  <ChevronLeft className={`w-4 h-4 ${isRtl ? 'rotate-180' : ''}`} />
-                  <span>{t('Back to Role Selection')}</span>
-                </button>
-                <div className="flex items-center gap-2">
-                  <span className="text-[11px] font-extrabold uppercase tracking-wide text-amber-700 dark:text-amber-200">
-                    {t('SUPERVISOR LOGIN')}
-                  </span>
-                  <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-amber-400 to-orange-600 text-white flex items-center justify-center shadow">
-                    <ClipboardCheck className="w-5 h-5" />
-                  </div>
-                </div>
-              </div>
-
-              <div className="p-3 rounded-xl bg-amber-500/15 dark:bg-amber-500/20 border border-amber-500/35 text-[11.5px] text-amber-900 dark:text-amber-100 font-medium leading-relaxed">
-                {t('Store & Supervisor Portal login for Main Store operations, cash handover confirmation, and authorized branch monitoring.')}
-              </div>
-
-              <div className="space-y-3 text-xs">
-                <div>
-                  <label className="block font-semibold text-slate-700 dark:text-sky-100 mb-1.5">
-                    {t('Supervisor Username / Employee Code *')}
-                  </label>
-                  <input
-                    type="text"
-                    required
-                    autoFocus
-                    autoComplete="off"
-                    value={supUser}
-                    onChange={(e) => setSupUser(e.target.value)}
-                    placeholder={t('Enter supervisor ID or username')}
-                    className="login-glass-input px-3.5 py-2.5"
-                  />
-                </div>
-                <div>
-                  <label className="block font-semibold text-slate-700 dark:text-sky-100 mb-1.5">
-                    {t('Password *')}
-                  </label>
-                  <div className="relative">
-                    <input
-                      type={showSupPass ? 'text' : 'password'}
-                      required
-                      autoComplete="off"
-                      value={supPass}
-                      onChange={(e) => setSupPass(e.target.value)}
-                      placeholder={t('Enter password')}
-                      className={`login-glass-input px-3.5 py-2.5 ${isRtl ? 'pl-11' : 'pr-11'} font-mono`}
-                    />
-                    <button
-                      type="button"
-                      onClick={() => setShowSupPass(!showSupPass)}
-                      aria-label={showSupPass ? t('Hide password') : t('Show password')}
-                      className={`absolute ${isRtl ? 'left-3' : 'right-3'} top-1/2 -translate-y-1/2 text-slate-500 dark:text-sky-200/70 hover:text-slate-900 dark:hover:text-white p-1`}
-                    >
-                      {showSupPass ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-                    </button>
-                  </div>
-                </div>
-              </div>
-
-              <label className="flex items-center gap-2 text-xs text-slate-700 dark:text-sky-100/85 cursor-pointer select-none">
-                <input
-                  type="checkbox"
-                  checked={rememberMe}
-                  onChange={(e) => {
-                    const checked = e.target.checked;
-                    setRememberMe(checked);
-                    if (!checked) clearRememberedLoginHint();
-                  }}
-                  className="w-4 h-4 rounded border-slate-300 text-amber-600 focus:ring-amber-500"
-                />
-                <span>{t('Remember Me on this device (stay logged in for 30 days)')}</span>
-              </label>
-
-              <button
-                type="submit"
-                disabled={lockoutSeconds > 0}
-                className="w-full min-h-[46px] py-3 rounded-full bg-gradient-to-r from-amber-500 via-orange-500 to-amber-600 hover:brightness-110 disabled:opacity-50 text-white font-bold text-xs sm:text-sm shadow-lg shadow-amber-700/35 ring-1 ring-white/25 transition flex items-center justify-center gap-2"
-              >
-                <UserCheck className="w-4 h-4" />
-                <span>{t('Sign In to Supervisor Monitor')}</span>
-              </button>
-            </form>
-          )}
-
-          {/* FLOW 4: DRIVER PORTAL LOGIN */}
-          {flow === 'driver' && (
-            <form
-              key="flow-driver"
-              onSubmit={handleDriverSubmit}
-              className="login-flow-enter login-glass-form-panel p-5 sm:p-6 space-y-4 max-w-md mx-auto"
-            >
-              <div className="flex items-center justify-between gap-2">
-                <button
-                  type="button"
-                  onClick={() => resetInputs('select')}
-                  className="inline-flex items-center gap-1 text-xs font-bold text-slate-600 dark:text-sky-200 hover:text-blue-700 dark:hover:text-white min-h-[36px]"
-                >
-                  <ChevronLeft className={`w-4 h-4 ${isRtl ? 'rotate-180' : ''}`} />
-                  <span>{t('Back to Role Selection')}</span>
-                </button>
-                <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-sky-400 to-blue-700 text-white flex items-center justify-center shadow">
-                  <Truck className="w-5 h-5" />
-                </div>
-              </div>
-
-              <div className="p-3 rounded-xl bg-blue-500/15 dark:bg-sky-500/20 border border-blue-500/35 text-[11.5px] text-blue-950 dark:text-sky-100 font-medium leading-relaxed">
-                {t('Isolated Driver Portal: View assigned cash pickup bills, record collected cash, and submit challans to Supervisor.')}
-              </div>
-
-              <div className="space-y-3 text-xs">
-                <div>
-                  <label className="block font-semibold text-slate-700 dark:text-sky-100 mb-1.5">
-                    {t('Driver Username / Employee Code *')}
-                  </label>
-                  <input
-                    type="text"
-                    required
-                    autoFocus
-                    autoComplete="off"
-                    value={driverIdentifier}
-                    onChange={(e) => setDriverIdentifier(e.target.value)}
-                    placeholder={t('Enter driver username or ID')}
-                    className="login-glass-input px-3.5 py-2.5"
-                  />
-                </div>
-                <div>
-                  <label className="block font-semibold text-slate-700 dark:text-sky-100 mb-1.5">
-                    {t('Driver Password *')}
-                  </label>
-                  <div className="relative">
-                    <input
-                      type={showDriverPass ? 'text' : 'password'}
-                      required
-                      autoComplete="off"
-                      value={driverPassword}
-                      onChange={(e) => setDriverPassword(e.target.value)}
-                      placeholder={t('Enter password')}
-                      className={`login-glass-input px-3.5 py-2.5 ${isRtl ? 'pl-11' : 'pr-11'} font-mono`}
-                    />
-                    <button
-                      type="button"
-                      onClick={() => setShowDriverPass(!showDriverPass)}
-                      aria-label={showDriverPass ? t('Hide password') : t('Show password')}
-                      className={`absolute ${isRtl ? 'left-3' : 'right-3'} top-1/2 -translate-y-1/2 text-slate-500 dark:text-sky-200/70 hover:text-slate-900 dark:hover:text-white p-1`}
-                    >
-                      {showDriverPass ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-                    </button>
-                  </div>
-                </div>
-              </div>
-
-              <label className="flex items-center gap-2 text-xs text-slate-700 dark:text-sky-100/85 cursor-pointer select-none">
-                <input
-                  type="checkbox"
-                  checked={rememberMe}
-                  onChange={(e) => {
-                    const checked = e.target.checked;
-                    setRememberMe(checked);
-                    if (!checked) clearRememberedLoginHint();
-                  }}
-                  className="w-4 h-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500"
-                />
-                <span>{t('Remember Me on this device (stay logged in for 30 days)')}</span>
-              </label>
-
-              <button
-                type="submit"
-                disabled={lockoutSeconds > 0}
-                className="w-full min-h-[46px] py-3 rounded-full bg-gradient-to-r from-sky-500 via-blue-600 to-blue-700 hover:brightness-110 disabled:opacity-50 text-white font-bold text-xs sm:text-sm shadow-lg shadow-blue-700/35 ring-1 ring-white/25 transition flex items-center justify-center gap-2"
-              >
-                <Truck className="w-4 h-4" />
-                <span>{t('Sign In to Driver Portal')}</span>
               </button>
             </form>
           )}

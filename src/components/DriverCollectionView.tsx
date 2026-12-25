@@ -747,7 +747,7 @@ export const DriverCollectionView: React.FC<DriverCollectionViewProps> = ({ curr
         <div className="space-y-4">
           {driverCashSummary.length > 0 && (
             <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 shadow-sm space-y-2.5">
-              <div className="text-[11px] font-black uppercase tracking-wider text-[#7D1747] dark:text-rose-300 flex items-center gap-1.5">
+              <div className="text-[11px] font-black uppercase tracking-wider text-[#0F766E] dark:text-rose-300 flex items-center gap-1.5">
                 <Truck className="w-3.5 h-3.5" />
                 {t('Driver-Wise Cash Summary (Branch Closings)')}
               </div>
@@ -759,7 +759,7 @@ export const DriverCollectionView: React.FC<DriverCollectionViewProps> = ({ curr
                   >
                     <div className="flex items-center justify-between gap-2">
                       <span className="font-extrabold text-slate-900 dark:text-white truncate">{ds.driverName}</span>
-                      <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#FCE7EF] text-[#7D1747] dark:bg-rose-950 dark:text-rose-200 tabular-nums">
+                      <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#FCE7EF] text-[#0F766E] dark:bg-rose-950 dark:text-rose-200 tabular-nums">
                         {ds.count} {t('Entries')}
                       </span>
                     </div>
@@ -841,7 +841,7 @@ export const DriverCollectionView: React.FC<DriverCollectionViewProps> = ({ curr
                       return (
                         <tr key={c.id} className="hover:bg-slate-50 dark:hover:bg-slate-800/40">
                           <td className="p-2.5 font-mono">
-                            <div className="font-bold text-[#7D1747] dark:text-rose-300">{c.closingRefNumber}</div>
+                            <div className="font-bold text-[#0F766E] dark:text-rose-300">{c.closingRefNumber}</div>
                             {c.collectionRefNumber && <div className="text-[10px] text-slate-500">{c.collectionRefNumber}</div>}
                             <div className="text-[10px] text-slate-400">{c.closingDate} {c.closingTime || ''}</div>
                           </td>
