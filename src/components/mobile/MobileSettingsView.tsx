@@ -436,15 +436,6 @@ export const MobileSettingsView: React.FC<MobileSettingsViewProps> = ({
           <span>{syncing ? t('Syncing...') : t('Sync Cloud Data Now')}</span>
         </button>
 
-        <button
-          type="button"
-          onClick={() => setShowMobileUpdates(true)}
-          className="w-full py-2.5 px-3 rounded-xl bg-[#0F766E] text-white text-xs font-extrabold flex items-center justify-center gap-2 erp-m-tap"
-        >
-          <RefreshCw className="w-4 h-4" />
-          <span>{t('Software Updates')} (v{APP_VERSION})</span>
-        </button>
-
         {isAdmin && (
           <button
             type="button"

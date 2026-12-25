@@ -16,6 +16,7 @@ import {
   RefreshCw,
   Search,
   Settings,
+  ShieldCheck,
   ShoppingBag,
   ShoppingCart,
   Sun,
@@ -67,6 +68,7 @@ export interface MobileAppShellProps {
   onOpenDriverPortal?: (driverId?: string | null) => void;
   onExitBranch: () => void;
   onRequestLogout: () => void;
+  onOpenSuperAdminSwitch?: () => void;
   /** Renders any remaining specialized ERP modules (Settings, Staff HR, Daily Cash, Branches, etc.) */
   renderFallbackModule: () => React.ReactNode;
 }
@@ -130,6 +132,7 @@ export const MobileAppShell: React.FC<MobileAppShellProps> = ({
   onOpenDriverPortal,
   onExitBranch,
   onRequestLogout,
+  onOpenSuperAdminSwitch,
   renderFallbackModule,
 }) => {
   const { t, dir, isRtl } = useLanguage();
@@ -457,14 +460,6 @@ export const MobileAppShell: React.FC<MobileAppShellProps> = ({
         </div>
       </header>
 
-      {/* Unified Live Update Notification Banner (Mobile Web & Android APK) */}
-      <DesktopUpdateBanner
-        currentUser={currentUser}
-        onOpenUpdates={() =>
-          onNavigate('settings', undefined, { settingsSection: 'desktop_updates' })
-        }
-      />
-
       {/* Main Scrollable Screen */}
       <main className="erp-mobile-main">{renderMobileScreen()}</main>
 
@@ -570,7 +565,14 @@ export const MobileAppShell: React.FC<MobileAppShellProps> = ({
         <div className="erp-m-sheet-backdrop" onClick={() => setIsProfileOpen(false)}>
           <div className="erp-m-sheet" onClick={(e) => e.stopPropagation()}>
             <div className="px-4 py-3 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
-              <div className="min-w-0">
+              <div
+                className={`min-w-0 ${onOpenSuperAdminSwitch ? 'cursor-pointer' : ''}`}
+                onClick={() => {
+                  if (!onOpenSuperAdminSwitch) return;
+                  setIsProfileOpen(false);
+                  onOpenSuperAdminSwitch();
+                }}
+              >
                 <h3 className="text-sm font-black text-slate-900 dark:text-white truncate">{currentUser.name}</h3>
                 <p className="text-[11px] text-slate-500 uppercase font-bold">{currentUser.role}</p>
               </div>
@@ -583,6 +585,20 @@ export const MobileAppShell: React.FC<MobileAppShellProps> = ({
               </button>
             </div>
             <div className="p-4 space-y-3 overflow-y-auto">
+              {onOpenSuperAdminSwitch && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setIsProfileOpen(false);
+                    onOpenSuperAdminSwitch();
+                  }}
+                  className="w-full min-h-[46px] rounded-2xl bg-gradient-to-r from-[#0F766E] to-[#0D9488] text-white text-xs font-black flex items-center justify-center gap-2 shadow erp-m-tap"
+                >
+                  <ShieldCheck className="w-4 h-4" />
+                  {t('Switch to Super Admin')}
+                </button>
+              )}
+
               {isAdmin && (
                 <div>
                   <label className="text-[11px] font-bold text-slate-600 dark:text-slate-300 flex items-center gap-1 mb-1">
@@ -610,17 +626,6 @@ export const MobileAppShell: React.FC<MobileAppShellProps> = ({
                 <span className="font-bold text-slate-600 dark:text-slate-300">
                   Billing App · <span className="font-mono font-black text-slate-900 dark:text-white ltr-keep">v{APP_VERSION}</span>
                 </span>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setIsProfileOpen(false);
-                    onNavigate('settings', undefined, { settingsSection: 'desktop_updates' });
-                  }}
-                  className="px-2.5 py-1 rounded-xl bg-[#0F766E] text-white font-extrabold text-[11px] flex items-center gap-1 erp-m-tap"
-                >
-                  <RefreshCw className="w-3 h-3" />
-                  <span>{t('Updates')}</span>
-                </button>
               </div>
 
               <button

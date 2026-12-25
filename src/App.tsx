@@ -254,6 +254,11 @@ export default function App() {
   const [isGlobalScannerOpen, setIsGlobalScannerOpen] = useState(false);
   const [isShortcutsHelpOpen, setIsShortcutsHelpOpen] = useState(false);
   const [isGlobalSearchOpen, setIsGlobalSearchOpen] = useState(false);
+  const [superAdminSwitchOpen, setSuperAdminSwitchOpen] = useState(false);
+  const [switchAdminUser, setSwitchAdminUser] = useState('');
+  const [switchAdminPass, setSwitchAdminPass] = useState('');
+  const [switchAdminShowPass, setSwitchAdminShowPass] = useState(false);
+  const [switchAdminError, setSwitchAdminError] = useState<string | null>(null);
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [desktopSidebarVisible, setDesktopSidebarVisible] = useState<boolean>(() => {
     try {
@@ -1408,6 +1413,54 @@ export default function App() {
     setActiveModule('dashboard');
   };
 
+  const openSuperAdminSwitchModal = () => {
+    setSwitchAdminError(null);
+    setSwitchAdminUser('');
+    setSwitchAdminPass('');
+    setSwitchAdminShowPass(false);
+    setSuperAdminSwitchOpen(true);
+  };
+
+  const closeSuperAdminSwitchModal = () => {
+    setSuperAdminSwitchOpen(false);
+    setSwitchAdminError(null);
+    setSwitchAdminPass('');
+    setSwitchAdminShowPass(false);
+  };
+
+  const handleSuperAdminSwitchSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    setSwitchAdminError(null);
+    const identifier = switchAdminUser.trim();
+    if (!identifier || !switchAdminPass) {
+      setSwitchAdminError(t('Please enter Super Admin username and password.'));
+      return;
+    }
+    try {
+      const adminUser = erpStore.authenticateAdmin(identifier, switchAdminPass);
+      if (!isSuperAdmin(adminUser.role)) {
+        setSwitchAdminError(t('Only Super Admin credentials can unlock full access.'));
+        return;
+      }
+      if (currentUser) {
+        erpStore.addAuditLog(
+          'SWITCH_TO_SUPER_ADMIN',
+          'security',
+          adminUser.id,
+          `Switched directly from ${currentUser.name} (${currentUser.role}) to Super Admin ${adminUser.name}`,
+          adminUser.name,
+          adminUser.role,
+          erpStore.activeBranchId
+        );
+      }
+      closeSuperAdminSwitchModal();
+      setSwitchAdminUser('');
+      handleAuthenticated(adminUser, 'admin', erpStore.getDefaultBranchId(), true);
+    } catch (err: any) {
+      setSwitchAdminError(err?.message || t('Invalid Super Admin username or password.'));
+    }
+  };
+
   const executeLogoutDirect = () => {
     if (currentUser) {
       erpStore.addAuditLog(
@@ -2318,7 +2371,6 @@ export default function App() {
     { id: 'settings', label: tr.nav.settings, icon: Settings },
     { id: 'audit_logs', label: tr.nav.audit_logs, icon: FileSearch, adminOnly: true },
     { id: 'backup_restore', label: tr.nav.backup_restore, icon: DatabaseBackup },
-    { id: 'software_updates', label: t('Software Updates'), icon: RefreshCw },
     { id: 'about_me', label: tr.nav.about_me, icon: User },
   ];
 
@@ -2340,7 +2392,6 @@ export default function App() {
     'settings',
     'audit_logs',
     'backup_restore',
-    'software_updates',
     'about_me',
   ];
 
@@ -2940,6 +2991,117 @@ export default function App() {
     isAdmin ? erpStore.openedBranchId : null
   );
 
+  const superAdminSwitchModalNode = superAdminSwitchOpen ? (
+    <div
+      className="fixed inset-0 z-[70] flex items-center justify-center bg-slate-900/65 dark:bg-black/75 liquid-glass-backdrop p-4 no-print"
+      onClick={closeSuperAdminSwitchModal}
+    >
+      <div
+        className="liquid-glass-modal border border-teal-300/80 dark:border-teal-700/70 rounded-2xl max-w-md w-full p-6 space-y-4 text-xs shadow-2xl"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <div className="flex items-start justify-between gap-3">
+          <div className="flex items-start gap-3">
+            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-[#0F766E] to-[#134E4A] text-white flex items-center justify-center shrink-0 shadow">
+              <ShieldCheck className="w-5 h-5" />
+            </div>
+            <div className="space-y-0.5">
+              <h3 className="text-base font-black text-slate-900 dark:text-white">
+                {t('Switch to Super Admin')}
+              </h3>
+              <p className="text-[11px] text-slate-600 dark:text-slate-300 leading-relaxed">
+                {t('Enter Super Admin username and password to unlock full access.')}
+              </p>
+            </div>
+          </div>
+          <button
+            type="button"
+            onClick={closeSuperAdminSwitchModal}
+            aria-label={t('Close')}
+            className="w-8 h-8 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 flex items-center justify-center text-slate-600 dark:text-slate-300 shrink-0"
+          >
+            <X className="w-4 h-4" />
+          </button>
+        </div>
+
+        <form onSubmit={handleSuperAdminSwitchSubmit} className="space-y-3">
+          <div className="space-y-1">
+            <label className="block text-[11px] font-bold text-slate-700 dark:text-slate-200">
+              {t('Super Admin Username')}
+            </label>
+            <div className="relative">
+              <User className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <input
+                type="text"
+                autoFocus
+                autoComplete="username"
+                value={switchAdminUser}
+                onChange={(e) => {
+                  setSwitchAdminUser(e.target.value);
+                  if (switchAdminError) setSwitchAdminError(null);
+                }}
+                placeholder={t('Enter Super Admin username')}
+                className="w-full pl-9 pr-3 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white font-semibold focus:outline-none focus:ring-2 focus:ring-teal-500"
+              />
+            </div>
+          </div>
+
+          <div className="space-y-1">
+            <label className="block text-[11px] font-bold text-slate-700 dark:text-slate-200">
+              {t('Password')}
+            </label>
+            <div className="relative">
+              <Lock className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <input
+                type={switchAdminShowPass ? 'text' : 'password'}
+                autoComplete="current-password"
+                value={switchAdminPass}
+                onChange={(e) => {
+                  setSwitchAdminPass(e.target.value);
+                  if (switchAdminError) setSwitchAdminError(null);
+                }}
+                placeholder={t('Enter Super Admin password')}
+                className="w-full pl-9 pr-10 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white font-semibold focus:outline-none focus:ring-2 focus:ring-teal-500"
+              />
+              <button
+                type="button"
+                onClick={() => setSwitchAdminShowPass((v) => !v)}
+                aria-label={switchAdminShowPass ? t('Hide password') : t('Show password')}
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200"
+              >
+                {switchAdminShowPass ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+              </button>
+            </div>
+          </div>
+
+          {switchAdminError && (
+            <div className="p-2.5 rounded-xl bg-rose-50 dark:bg-rose-950/60 border border-rose-300 dark:border-rose-700 text-rose-700 dark:text-rose-300 font-semibold flex items-start gap-2">
+              <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
+              <span>{switchAdminError}</span>
+            </div>
+          )}
+
+          <div className="flex justify-end gap-2 pt-2 border-t border-slate-200 dark:border-slate-800">
+            <button
+              type="button"
+              onClick={closeSuperAdminSwitchModal}
+              className="px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 font-bold"
+            >
+              {t('Cancel')}
+            </button>
+            <button
+              type="submit"
+              className="px-4 py-2 rounded-xl bg-gradient-to-r from-[#0F766E] to-[#0D9488] hover:from-[#115E59] hover:to-[#0F766E] text-white font-black shadow flex items-center gap-1.5"
+            >
+              <ShieldCheck className="w-4 h-4" />
+              {t('Login as Super Admin')}
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  ) : null;
+
   if (isMobileViewport) {
     return (
       <CostVisibilityProvider currentUser={currentUser} defaultRevealed>
@@ -2967,6 +3129,7 @@ export default function App() {
             onOpenDriverPortal={handleOpenDriverPortal}
             onExitBranch={handleExitBranchWorkspace}
             onRequestLogout={handleRequestLogout}
+            onOpenSuperAdminSwitch={!isSuper ? openSuperAdminSwitchModal : undefined}
             renderFallbackModule={() => {
               if (activeModule === 'purchase_returns') {
                 return <ReturnsView currentUser={currentUser} initialMode="purchase" onDirtyChange={setIsWorkspaceDirty} />;
@@ -3104,6 +3267,7 @@ export default function App() {
             onNavigate={(mod, recId) => handleNavigate(mod, recId)}
           />
           <ToastContainer currentUser={currentUser} onNavigate={handleNavigate} />
+          {superAdminSwitchModalNode}
 
           {/* Mobile Safe Exit & Logout Bottom Sheet */}
           {logoutModalOpen && (
@@ -3715,11 +3879,21 @@ export default function App() {
                 );
               })()}
 
-              {/* Signed-in Operator Badge (Desktop lg+) */}
+              {/* Signed-in Operator Badge (Desktop lg+) — Clicking Salesman/Staff name opens quick Super Admin login */}
               <div
-                onClick={() => handleNavigate('about_me')}
-                title={`${currentUser.name} (${translateRole(currentUser.role)})`}
-                className="hidden lg:flex items-center gap-1.5 px-2 py-1 rounded-xl bg-[#E6F4F1]/85 dark:bg-[#0F766E]/30 border border-[#99F6E4]/85 dark:border-[#99F6E4]/30 text-xs text-[#0F1F24] dark:text-white cursor-pointer shrink-0 liquid-glass-btn-press"
+                onClick={() => {
+                  if (!isSuper) {
+                    openSuperAdminSwitchModal();
+                  } else {
+                    handleNavigate('about_me');
+                  }
+                }}
+                title={
+                  !isSuper
+                    ? `${currentUser.name} (${translateRole(currentUser.role)}) — ${t('Click to switch to Super Admin')}`
+                    : `${currentUser.name} (${translateRole(currentUser.role)})`
+                }
+                className="hidden lg:flex items-center gap-1.5 px-2 py-1 rounded-xl bg-[#E6F4F1]/85 dark:bg-[#0F766E]/30 hover:bg-[#CCFBF1]/90 dark:hover:bg-[#0F766E]/50 border border-[#99F6E4]/85 dark:border-[#99F6E4]/30 text-xs text-[#0F1F24] dark:text-white cursor-pointer shrink-0 liquid-glass-btn-press"
               >
                 <div className="w-5 h-5 rounded-md bg-gradient-to-br from-[#0F766E] to-[#134E4A] flex items-center justify-center text-[10px] font-black text-white">
                   {currentUser.name.charAt(0)}
@@ -3730,6 +3904,9 @@ export default function App() {
                     {translateRole(currentUser.role)}
                   </span>
                 </div>
+                {!isSuper && (
+                  <ShieldCheck className="w-3.5 h-3.5 text-[#0F766E] dark:text-[#99F6E4] shrink-0" />
+                )}
               </div>
 
               {/* Single Explicit Exit & Backup Button (Desktop + Mobile — no duplicate in sidebar) */}
@@ -3838,15 +4015,6 @@ export default function App() {
           } finally {
             setCloudConnecting(false);
           }
-        }}
-      />
-
-      {/* Electron Desktop & Cloud Auto-Update Notification Banner (Renders only when update active) */}
-      <DesktopUpdateBanner
-        currentUser={currentUser}
-        onOpenUpdates={() => {
-          setSettingsInitialSection('desktop_updates');
-          handleNavigate('settings', undefined, { settingsSection: 'desktop_updates' });
         }}
       />
 
@@ -4628,6 +4796,7 @@ export default function App() {
           }
         }}
       />
+      {superAdminSwitchModalNode}
     </div>
     </CancelGuardProvider>
     </CostVisibilityProvider>

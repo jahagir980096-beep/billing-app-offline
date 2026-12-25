@@ -234,7 +234,6 @@ export const MobileAdminPortalView: React.FC<MobileAdminPortalViewProps> = ({
       { id: 'm-chk', moduleId: 'stock_checking', label: t('Stock Check'), icon: ClipboardCheck, color: 'bg-indigo-700' },
       { id: 'm-adj', moduleId: 'stock_adjustments', label: t('Adjustments'), icon: SlidersHorizontal, color: 'bg-orange-600' },
       { id: 'm-bkp', moduleId: 'backup_restore', label: t('Backup'), icon: DatabaseBackup, color: 'bg-slate-700' },
-      { id: 'm-upd', moduleId: 'settings', label: t('Updates'), icon: RefreshCw, color: 'bg-[#0F766E]', settingsSection: 'desktop_updates' },
       { id: 'm-set', moduleId: 'settings', label: t('Settings'), icon: Settings, color: 'bg-slate-600' },
     ] as Array<{
       id: string;
