@@ -20109,7 +20109,7 @@ class ErpDataStore {
     const atmPayments = cardSalesNet;
     const otherPaymentTransactions = addMoney(bankSalesTotal, nonCashOtherPaymentsIn);
 
-    const rechargeProfitEntries = includeGlobalCashbook
+    const rawRechargeProfitEntries = includeGlobalCashbook
       ? this.cashbook.filter(
           (c) =>
             !c.isDeleted &&
@@ -20119,6 +20119,17 @@ class ErpDataStore {
             matchBr(c.branchId)
         )
       : [];
+    const monthlyClosingKeys = new Set(
+      rawRechargeProfitEntries
+        .filter((c) => c.category === 'recharge_monthly_closing' && c.rechargeMonthKey)
+        .map((c) => `${this.resolveCanonicalBranchId(c.branchId)}::${c.rechargeMonthKey}`)
+    );
+    const rechargeProfitEntries = rawRechargeProfitEntries.filter(
+      (c) =>
+        c.category === 'recharge_monthly_closing' ||
+        !c.rechargeMonthKey ||
+        !monthlyClosingKeys.has(`${this.resolveCanonicalBranchId(c.branchId)}::${c.rechargeMonthKey}`)
+    );
     const rechargeDailySales = rechargeProfitEntries.reduce(
       (sum, c) => addMoney(sum, Number(c.rechargeSalesTotal ?? 0)),
       0
@@ -22085,9 +22096,22 @@ class ErpDataStore {
 
     // 2. Service Lab & Finalized Recharge Income
     const serviceIncome = roundMoney(monthServiceJobs.reduce((sum, j) => sum + Number(j.totalAmount || 0), 0));
+    const rawRechargeCashEntries = monthCashbook.filter(
+      (c) => c.type === 'cash_in' && (c.category === 'recharge_daily_profit' || c.category === 'recharge_monthly_closing')
+    );
+    const monthlyClosingKeys = new Set(
+      rawRechargeCashEntries
+        .filter((c) => c.category === 'recharge_monthly_closing' && c.rechargeMonthKey)
+        .map((c) => `${this.resolveCanonicalBranchId(c.branchId)}::${c.rechargeMonthKey}`)
+    );
     const rechargeProfit = roundMoney(
-      monthCashbook
-        .filter((c) => c.type === 'cash_in' && (c.category === 'recharge_daily_profit' || c.category === 'recharge_monthly_closing'))
+      rawRechargeCashEntries
+        .filter(
+          (c) =>
+            c.category === 'recharge_monthly_closing' ||
+            !c.rechargeMonthKey ||
+            !monthlyClosingKeys.has(`${this.resolveCanonicalBranchId(c.branchId)}::${c.rechargeMonthKey}`)
+        )
         .reduce((sum, c) => sum + Number(c.rechargeProfitTotal ?? c.amount ?? 0), 0)
     );
 
