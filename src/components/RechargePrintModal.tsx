@@ -14,6 +14,7 @@ import { printElementInHiddenIframe } from '../utils/directPrint';
 import { UnifiedPrintHeader } from './UnifiedPrintHeader';
 import { UnifiedPrintModalChrome } from './UnifiedPrintModalChrome';
 import { resolveCommonPrintHeaderData } from '../utils/commonPrintHeader';
+import { erpStore } from '../services/erpStore';
 
 export type RechargePrintPayload =
   | {
@@ -56,6 +57,7 @@ export const RechargePrintModal: React.FC<RechargePrintModalProps> = ({
   currentUser,
   onClose,
 }) => {
+  const currency = erpStore.settings.currency || 'QAR';
   const [paperSize, setPaperSize] = useState<'a4' | '76mm'>(
     payload.type === 'transaction_receipt' ? '76mm' : 'a4'
   );
@@ -239,7 +241,7 @@ export const RechargePrintModal: React.FC<RechargePrintModalProps> = ({
                     </tbody>
                     <tfoot>
                       <tr className="bg-slate-200 font-extrabold">
-                        <td className="border border-slate-400 px-2 py-2">CONSOLIDATED TOTAL (QAR)</td>
+                        <td className="border border-slate-400 px-2 py-2">CONSOLIDATED TOTAL ({currency})</td>
                         <td className="border border-slate-400 px-2 py-2 text-right tabular-nums">
                           {formatAmountPlain(payload.closing.totalOpeningBalance)}
                         </td>
@@ -283,7 +285,7 @@ export const RechargePrintModal: React.FC<RechargePrintModalProps> = ({
                         </div>
                         <div className="flex justify-between font-bold">
                           <span>Closing Bal:</span>
-                          <span>{formatQar(op.closingBalance)}</span>
+                          <span>{formatQar(op.closingBalance, currency)}</span>
                         </div>
                       </div>
                     ))}
@@ -294,7 +296,7 @@ export const RechargePrintModal: React.FC<RechargePrintModalProps> = ({
                   <div className="rounded border border-slate-400 p-2.5">
                     <div className="text-[10px] font-bold uppercase text-slate-600">Total Recharge Sales</div>
                     <div className="text-base font-extrabold tabular-nums">
-                      {formatQar(payload.closing.totalRechargeSales)}
+                      {formatQar(payload.closing.totalRechargeSales, currency)}
                     </div>
                   </div>
                   <div className="rounded border border-slate-900 bg-slate-100 p-2.5">
@@ -302,13 +304,13 @@ export const RechargePrintModal: React.FC<RechargePrintModalProps> = ({
                       Total Recharge Profit (Transferred)
                     </div>
                     <div className="text-base font-extrabold tabular-nums">
-                      {formatQar(payload.closing.totalMonthlyProfit)}
+                      {formatQar(payload.closing.totalMonthlyProfit, currency)}
                     </div>
                   </div>
                   <div className="rounded border border-slate-400 p-2.5">
                     <div className="text-[10px] font-bold uppercase text-slate-600">Closing Machine Balances</div>
                     <div className="text-base font-extrabold tabular-nums">
-                      {formatQar(payload.closing.totalClosingBalance)}
+                      {formatQar(payload.closing.totalClosingBalance, currency)}
                     </div>
                   </div>
                 </div>
@@ -326,8 +328,8 @@ export const RechargePrintModal: React.FC<RechargePrintModalProps> = ({
                           <tr className="bg-slate-100 text-left">
                             <th className="border border-slate-400 px-2 py-1 font-bold">Transaction Date</th>
                             <th className="border border-slate-400 px-2 py-1 text-center font-bold">Txns</th>
-                            <th className="border border-slate-400 px-2 py-1 text-right font-bold">Recharge Sales (QAR)</th>
-                            <th className="border border-slate-400 px-2 py-1 text-right font-bold">Recharge Profit (QAR)</th>
+                            <th className="border border-slate-400 px-2 py-1 text-right font-bold">Recharge Sales ({currency})</th>
+                            <th className="border border-slate-400 px-2 py-1 text-right font-bold">Recharge Profit ({currency})</th>
                             <th className="border border-slate-400 px-2 py-1 font-bold">ERP Transfer Category</th>
                           </tr>
                         </thead>
@@ -427,11 +429,11 @@ export const RechargePrintModal: React.FC<RechargePrintModalProps> = ({
                 <div className="mt-2 space-y-1 border-b border-dashed border-slate-600 pb-2 text-xs">
                   <div className="flex justify-between font-bold">
                     <span>RECHARGE AMOUNT:</span>
-                    <span className="tabular-nums">{formatQar(payload.tx.rechargeAmount)}</span>
+                    <span className="tabular-nums">{formatQar(payload.tx.rechargeAmount, currency)}</span>
                   </div>
                   <div className="flex justify-between font-extrabold">
                     <span>AMOUNT PAID:</span>
-                    <span className="tabular-nums">{formatQar(payload.tx.customerPaid)}</span>
+                    <span className="tabular-nums">{formatQar(payload.tx.customerPaid, currency)}</span>
                   </div>
                 </div>
 

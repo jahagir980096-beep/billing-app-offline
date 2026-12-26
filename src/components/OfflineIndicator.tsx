@@ -208,7 +208,7 @@ export const OfflineIndicator: React.FC = () => {
       {/* Permanent Admin Cloud Connection Status */}
       {adminCloudActive ? (
         <div
-          title={`${t('Admin Google Cloud Connected')} (${erpStore.adminCloudStatus.email || erpStore.firebaseUser?.email || t('Authorized Admin')}) • ${tr.offlineSync.lastSync}: ${formatSafeSyncDateTime(lastSyncTime, t('Live'))}`}
+          title={`${t('Cloud Connected')} • ${tr.offlineSync.lastSync}: ${formatSafeSyncDateTime(lastSyncTime, t('Live'))}`}
           className="hidden md:flex items-center gap-1.5 px-2.5 py-1 rounded-xl border text-[11px] font-semibold bg-cyan-50 dark:bg-cyan-950/40 border-cyan-200 dark:border-cyan-800 text-cyan-800 dark:text-cyan-300"
         >
           <Cloud className="w-3.5 h-3.5 text-cyan-600 dark:text-cyan-400" />

@@ -658,7 +658,7 @@ export const MobileSalesPosView: React.FC<MobileSalesPosViewProps> = ({ currentU
                 </div>
                 <div className="text-right shrink-0">
                   <div className="text-xs font-mono font-black text-[#0F766E] dark:text-[#99F6E4]">
-                    QAR {erpStore.getSaleNetRevenue(sale).toFixed(2)}
+                    {currency} {erpStore.getSaleNetRevenue(sale).toFixed(2)}
                   </div>
                   <div className="text-[10px] font-bold text-emerald-600 dark:text-emerald-400">
                     {t('View / Print')}

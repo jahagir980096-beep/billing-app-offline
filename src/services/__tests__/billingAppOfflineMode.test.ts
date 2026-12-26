@@ -55,10 +55,10 @@ describe('Billing App — 100% Offline Single-Branch Mode', () => {
     const backupJson = erpStore.exportFullDatabase();
     const parsed = JSON.parse(backupJson);
     expect(parsed).toBeTruthy();
-    expect(Array.isArray(parsed.branches)).toBe(true);
-    expect(parsed.branches.length).toBeGreaterThanOrEqual(1);
-    expect(Array.isArray(parsed.employees)).toBe(true);
-    expect(parsed.employees.some((e: any) => e.role === 'super_admin')).toBe(true);
+    expect(Array.isArray(parsed.database?.branches)).toBe(true);
+    expect(parsed.database.branches.length).toBeGreaterThanOrEqual(1);
+    expect(Array.isArray(parsed.database?.employees)).toBe(true);
+    expect(parsed.database.employees.some((e: any) => e.role === 'super_admin')).toBe(true);
     expect(erpStore.getPendingSyncCount()).toBe(0);
     expect(erpStore.cloudLoadDiagnostic).toBeNull();
   });

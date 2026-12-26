@@ -39,8 +39,10 @@ import {
 } from '../services/backupRestoreCenterService';
 import {
   getSavedLocalBackupFolder,
+  saveSilentLocalAutoBackup,
   selectLocalBackupFolder,
 } from '../services/localFolderBackup';
+import { OFFLINE_ONLY_MODE } from '../config/offlineAppConfig';
 
 export interface DailyExcelBackupPanelProps {
   currentUser: EmployeeUser;
@@ -362,6 +364,16 @@ export const DailyExcelBackupPanel: React.FC<DailyExcelBackupPanelProps> = ({
     setStatusMsg(null);
     setErrorMsg(null);
     try {
+      if (OFFLINE_ONLY_MODE) {
+        const flushed = await erpStore.flushOfflineSnapshotNow('manual');
+        const silentRes = await saveSilentLocalAutoBackup(erpStore.exportFullDatabase()).catch(() => null);
+        setStatusMsg(
+          flushed || silentRes?.ok
+            ? 'Local Auto-Save & Disk Snapshot verified cleanly. All data is safely saved offline.'
+            : 'Local offline database is active and protected.'
+        );
+        return;
+      }
       await erpStore.retryCloudConnectionAndSync();
       setStatusMsg('Cloud Sync checked cleanly. Local offline data preserved.');
     } catch {
@@ -698,9 +710,19 @@ export const DailyExcelBackupPanel: React.FC<DailyExcelBackupPanelProps> = ({
               onClick={() => void handleCloudSyncCheck()}
               className="p-3 rounded-xl border border-purple-200 dark:border-purple-800 bg-purple-50/70 dark:bg-purple-950/30 hover:bg-purple-100/70 text-left space-y-1"
             >
-              <Cloud className="w-5 h-5 text-purple-600" />
-              <div className="text-xs font-black text-slate-900 dark:text-white">Cloud Sync Check</div>
-              <div className="text-[10px] text-slate-500">Safe cloud pull (never wipes local data)</div>
+              {OFFLINE_ONLY_MODE ? (
+                <ShieldCheck className="w-5 h-5 text-emerald-600" />
+              ) : (
+                <Cloud className="w-5 h-5 text-purple-600" />
+              )}
+              <div className="text-xs font-black text-slate-900 dark:text-white">
+                {OFFLINE_ONLY_MODE ? 'Verify Local Auto-Save' : 'Cloud Sync Check'}
+              </div>
+              <div className="text-[10px] text-slate-500">
+                {OFFLINE_ONLY_MODE
+                  ? 'Save & verify IndexedDB + PC disk snapshot'
+                  : 'Safe cloud pull (never wipes local data)'}
+              </div>
             </button>
           </div>
 

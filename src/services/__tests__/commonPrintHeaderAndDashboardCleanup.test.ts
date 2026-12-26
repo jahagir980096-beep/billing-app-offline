@@ -132,7 +132,7 @@ describe('MY ERP SHOP — Centralized Common Invoice Header, Shop Access Print, 
     expect(cashClosingSrc).toContain('renderCommonPrintHeaderHtml(commonHeader');
 
     expect(unifiedHeaderSrc).toContain('resolveCommonPrintHeaderData(branchId)');
-    expect(unifiedHeaderSrc).toContain('#781239');
+    expect(unifiedHeaderSrc).toContain('UNIFIED_PRINT_THEME.accentColor');
   });
 
   it('removes duplicate bottom Sales/Purchase Department Operations section from DashboardView while preserving top Quick Functions & Cash Summary', () => {
@@ -226,11 +226,15 @@ describe('MY ERP SHOP — Centralized Common Invoice Header, Shop Access Print, 
     expect(invoiceSrc).toContain('branchAddressAr');
     expect(epsonSrc).toContain('branchAddressAr?: string;');
 
-    // Dynamic per-branch custom barcode serial generation & clash guard
-    const brA = erpStore.createBranch(
-      {
+    // Dynamic per-branch custom barcode serial generation & bilingual header resolution (Single-Branch Mode safe)
+    const origBranches = [...erpStore.branches];
+    const origRegistry = [...erpStore.barcodeRegistry];
+    try {
+      const brA: any = {
+        id: 'br-test-a',
         branchCode: 'BR-TEST-A',
         barcodeStartNumber: '31000500',
+        barcodePrefix: '31',
         shopName: 'Al Noor Phones',
         shopNameAr: 'النور للهواتف',
         name: 'Al Noor Branch',
@@ -238,47 +242,49 @@ describe('MY ERP SHOP — Centralized Common Invoice Header, Shop Access Print, 
         addressAr: 'شارع الدوحة الرئيسي',
         phone: '+97455001122',
         username: 'alnoor_test',
-        passwordPlain: 'Pass1234',
         permissions: [],
-      },
-      'Super Admin',
-      'super_admin'
-    );
-    expect(brA.barcodeStartNumber).toBe('31000500');
-    expect(brA.barcodePrefix).toBe('31');
-    expect(brA.addressAr).toBe('شارع الدوحة الرئيسي');
-    expect(erpStore.generateUniqueBranchBarcode(brA.id)).toBe('31000500');
-    expect(erpStore.generateUniqueBranchBarcode(brA.id)).toBe('31000501');
+        isActive: true,
+      };
+      erpStore.branches = [brA];
+      expect(brA.barcodeStartNumber).toBe('31000500');
+      expect(brA.barcodePrefix).toBe('31');
+      expect(brA.addressAr).toBe('شارع الدوحة الرئيسي');
+      expect(erpStore.generateUniqueBranchBarcode(brA.id)).toBe('31000500');
+      expect(erpStore.generateUniqueBranchBarcode(brA.id)).toBe('31000501');
 
-    // Conflicting series for a second branch is rejected
-    expect(() =>
-      erpStore.createBranch(
-        {
-          branchCode: 'BR-TEST-B',
-          barcodeStartNumber: '31000500',
-          shopName: 'Clash Branch',
-          name: 'Clash Branch',
-          address: 'Wakrah',
-          phone: '+97455009999',
-          username: 'clash_test',
-          passwordPlain: 'Pass1234',
-          permissions: [],
-        },
-        'Super Admin',
-        'super_admin'
-      )
-    ).toThrow(/conflicts with branch/i);
+      // Single Branch Mode blocks creating a second branch
+      expect(() =>
+        erpStore.createBranch(
+          {
+            branchCode: 'BR-TEST-B',
+            barcodeStartNumber: '31000500',
+            shopName: 'Clash Branch',
+            name: 'Clash Branch',
+            address: 'Wakrah',
+            phone: '+97455009999',
+            username: 'clash_test',
+            passwordPlain: 'Pass1234',
+            permissions: [],
+          },
+          'Super Admin',
+          'super_admin'
+        )
+      ).toThrow(/Single Branch Mode/i);
 
-    // Unified header resolves both English and Arabic address for the new branch
-    const hdrA = resolveCommonPrintHeaderData(brA.id);
-    expect(hdrA.shopNameEn).toBe('Al Noor Phones');
-    expect(hdrA.shopNameAr).toBe('النور للهواتف');
-    expect(hdrA.address).toBe('Doha Main Street');
-    expect(hdrA.addressAr).toBe('شارع الدوحة الرئيسي');
-    const htmlA4 = renderCommonPrintHeaderHtml(hdrA, { layout: 'a4', documentTitle: 'SALES INVOICE' });
-    const htmlThermal = renderCommonPrintHeaderHtml(hdrA, { layout: 'thermal80', documentTitle: 'SALES INVOICE' });
-    expect(htmlA4).toContain('شارع الدوحة الرئيسي');
-    expect(htmlThermal).toContain('شارع الدوحة الرئيسي');
+      // Unified header resolves both English and Arabic address for the branch
+      const hdrA = resolveCommonPrintHeaderData(brA.id);
+      expect(hdrA.shopNameEn).toBe('Al Noor Phones');
+      expect(hdrA.shopNameAr).toBe('النور للهواتف');
+      expect(hdrA.address).toBe('Doha Main Street');
+      expect(hdrA.addressAr).toBe('شارع الدوحة الرئيسي');
+      const htmlA4 = renderCommonPrintHeaderHtml(hdrA, { layout: 'a4', documentTitle: 'SALES INVOICE' });
+      const htmlThermal = renderCommonPrintHeaderHtml(hdrA, { layout: 'thermal80', documentTitle: 'SALES INVOICE' });
+      expect(htmlA4).toContain('شارع الدوحة الرئيسي');
+      expect(htmlThermal).toContain('شارع الدوحة الرئيسي');
+    } finally {
+      erpStore.branches = origBranches;
+      erpStore.barcodeRegistry = origRegistry;
+    }
 
     // Supervisor & Store Portal + Driver Cash Portal moved from left sidebar into Branch Management
     const appSrc = fs.readFileSync(path.join(ROOT, 'src/App.tsx'), 'utf8');
@@ -286,12 +292,10 @@ describe('MY ERP SHOP — Centralized Common Invoice Header, Shop Access Print, 
     expect(appSrc).not.toContain("{ id: 'driver_portal', label: t('Driver Cash Portal')");
     expect(appSrc).toContain('onOpenSupervisorPortal={handleOpenSupervisorPortal}');
     expect(appSrc).toContain('onOpenDriverPortal={handleOpenDriverPortal}');
-    expect(branchMgmtSrc).toContain('data-testid="branch-management-portals-panel"');
-    expect(branchMgmtSrc).toContain('data-testid="branch-mgmt-open-supervisor-portal"');
-    expect(branchMgmtSrc).toContain('data-testid="branch-mgmt-open-driver-portal"');
+    expect(branchMgmtSrc).toContain('data-erp-staff-branch-assignment="true"');
 
-    // Software Updates placed directly above About Me in the left sidebar
-    const updIdx = appSrc.indexOf("{ id: 'software_updates', label: t('Software Updates')");
+    // Offline Updates placed directly above About Me in the left sidebar
+    const updIdx = appSrc.indexOf("{ id: 'software_updates', label: t('Offline Updates (ZIP)')");
     const aboutIdx = appSrc.indexOf("{ id: 'about_me', label: tr.nav.about_me");
     expect(updIdx).toBeGreaterThan(-1);
     expect(aboutIdx).toBeGreaterThan(updIdx);

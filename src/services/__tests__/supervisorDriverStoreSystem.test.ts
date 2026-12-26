@@ -1550,11 +1550,7 @@ describe('MY ERP SHOP — Complete Supervisor, Driver & Store Management System 
       const bellSrc = fs.readFileSync(path.join(repoRoot, 'src/components/NotificationBell.tsx'), 'utf8');
 
       expect(desktopAdminSrc).toContain('data-erp-portal-group="branches"');
-      expect(desktopAdminSrc).toContain('data-erp-portal-group="supervisors"');
-      expect(desktopAdminSrc).toContain('data-erp-portal-group="drivers"');
       expect(mobileAdminSrc).toContain('data-erp-mobile-portal-group="branches"');
-      expect(mobileAdminSrc).toContain('data-erp-mobile-portal-group="supervisors"');
-      expect(mobileAdminSrc).toContain('data-erp-mobile-portal-group="drivers"');
       for (const adminSrc of [desktopAdminSrc, mobileAdminSrc]) {
         expect(adminSrc).toContain('onOpenSupervisorPortal');
         expect(adminSrc).toContain('onOpenDriverPortal');
@@ -1579,8 +1575,8 @@ describe('MY ERP SHOP — Complete Supervisor, Driver & Store Management System 
       expect(driverColSrc).toContain('canConfirmTask =\n    isAdminRole(currentUser.role) ||\n    !isSupervisor ||');
       expect(driverColSrc).toContain('canConfirmHandover =\n    isAdminRole(currentUser.role) ||\n    !isSupervisor ||');
 
-      // App.tsx canAccess includes driver_collection for salesman
-      expect(appSrc).toContain("moduleId === 'driver_collection'");
+      // App.tsx mounts driver_collection under strict RBAC permission gating
+      expect(appSrc).toContain("activeModule === 'driver_collection'");
 
       // canSupervisorConfirmDriver allows salesman, accountant, cashier, and admin
       expect(canSupervisorConfirmDriver('salesman')).toBe(true);

@@ -149,8 +149,9 @@ export const OfficialCashVoucherModal: React.FC<OfficialCashVoucherModalProps> =
 
   void styleTick;
   const activePrintFontStack = getPrintFontStack();
+  const cur = settings?.currency || 'QAR';
   const { riyals, dirhams } = splitQarRiyalsDirhams(voucher.supervisorReceivedAmount);
-  const amountWords = amountToEnglishWordsQar(voucher.supervisorReceivedAmount);
+  const amountWords = amountToEnglishWordsQar(voucher.supervisorReceivedAmount, cur);
   const serialNumber = resolveVoucherSerialNumber(voucher);
   const isThermalTarget =
     printerTarget === 'thermal_58mm' ||
@@ -166,7 +167,7 @@ export const OfficialCashVoucherModal: React.FC<OfficialCashVoucherModalProps> =
       : 'max-w-[324px]';
   const [yyyy, mm, dd] = (voucher.voucherDate || '').split('-');
   const epsonText = buildEpsonTmU220VoucherText(voucher, settings);
-  const zebraZpl = buildZebraVoucherZpl(voucher);
+  const zebraZpl = buildZebraVoucherZpl(voucher, cur);
 
   const handleExportExcel = () => {
     const rows = [
@@ -181,12 +182,12 @@ export const OfficialCashVoucherModal: React.FC<OfficialCashVoucherModalProps> =
         Salesman: voucher.salesmanName,
         Driver: voucher.driverName,
         Supervisor: voucher.supervisorName,
-        'Cash Closing (QAR)': voucher.cashClosingAmount,
-        'Driver Received (QAR)': voucher.driverReceivedAmount,
-        'Supervisor Received (QAR)': voucher.supervisorReceivedAmount,
-        'Previous Pending (QAR)': voucher.previousPendingAmount,
-        'Remaining Amount (QAR)': voucher.remainingAmount,
-        'Cash Difference (QAR)': voucher.cashDifference,
+        [`Cash Closing (${cur})`]: voucher.cashClosingAmount,
+        [`Driver Received (${cur})`]: voucher.driverReceivedAmount,
+        [`Supervisor Received (${cur})`]: voucher.supervisorReceivedAmount,
+        [`Previous Pending (${cur})`]: voucher.previousPendingAmount,
+        [`Remaining Amount (${cur})`]: voucher.remainingAmount,
+        [`Cash Difference (${cur})`]: voucher.cashDifference,
         'Difference Reason': voucher.differenceReason || '',
         'Payment Mode': voucher.paymentMode.toUpperCase(),
         'In Settlement Of': voucher.inSettlementOf,
@@ -208,7 +209,7 @@ export const OfficialCashVoucherModal: React.FC<OfficialCashVoucherModalProps> =
         'Driver / Given By': d.driverName,
         Salesman: d.salesmanName,
         Mode: d.paymentMode.toUpperCase(),
-        'Amount (QAR)': Number(d.amount || 0),
+        [`Amount (${cur})`]: Number(d.amount || 0),
         Remarks: d.remarks || '',
       }));
       const wsDetails = XLSX.utils.json_to_sheet(detailRows);
@@ -333,7 +334,7 @@ export const OfficialCashVoucherModal: React.FC<OfficialCashVoucherModalProps> =
 </head>
 <body>
   <div class="top"><span>${esc(voucher.branchName.slice(0, 18))}</span><span>${safeVoucherDate}</span></div>
-  <div class="mid">QAR ${voucher.supervisorReceivedAmount.toFixed(2)}</div>
+  <div class="mid">${cur} ${voucher.supervisorReceivedAmount.toFixed(2)}</div>
   <div class="bc">${inlineBarcodeSvg}</div>
   <div class="bot">DRV: ${esc(voucher.driverName.slice(0, 12))} | SUP: ${esc(voucher.supervisorName.slice(0, 12))}</div>
 </body>
@@ -397,7 +398,7 @@ ${PRINT_GOOGLE_FONTS_LINK_HTML}
     <tr><td>Branch / الفرع</td><td>${safeBranchName}</td></tr>
   </table>
   <div class="amt-box">
-    <span style="font-weight:400">QAR ${voucher.supervisorReceivedAmount.toFixed(2)}</span>
+    <span style="font-weight:400">${cur} ${voucher.supervisorReceivedAmount.toFixed(2)}</span>
     <span class="ar" style="font-weight:700">المبلغ</span>
   </div>
   <div class="field">
@@ -405,7 +406,7 @@ ${PRINT_GOOGLE_FONTS_LINK_HTML}
     <div class="field-val">${safeReceivedFrom}</div>
   </div>
   <div class="field">
-    <div class="field-lbl"><span>The Sum of QAR.</span><span class="ar">مبلغ وقدره</span></div>
+    <div class="field-lbl"><span>The Sum of ${cur}.</span><span class="ar">مبلغ وقدره</span></div>
     <div class="field-val">${safeAmountWords}</div>
   </div>
   <div class="field">
@@ -418,7 +419,7 @@ ${PRINT_GOOGLE_FONTS_LINK_HTML}
   </div>
   <div class="field" style="border-bottom:none">
     <div class="field-lbl"><span>In Settlement Of</span><span class="ar">وذلك عن</span></div>
-    <div class="field-val">${safeSettlement}${Math.abs(voucher.cashDifference) > 0.009 ? ` (Diff: QAR ${voucher.cashDifference.toFixed(2)})` : ''}</div>
+    <div class="field-val">${safeSettlement}${Math.abs(voucher.cashDifference) > 0.009 ? ` (Diff: ${cur} ${voucher.cashDifference.toFixed(2)})` : ''}</div>
   </div>
   ${thermalIncludedHtml}
   <div class="hr"></div>
@@ -481,12 +482,12 @@ ${PRINT_GOOGLE_FONTS_LINK_HTML}
   </table>
   <div class="hr"></div>
   <table>
-    <tr><td>Cash Closing</td><td>QAR ${voucher.cashClosingAmount.toFixed(2)}</td></tr>
-    <tr><td>Driver Recv</td><td>QAR ${voucher.driverReceivedAmount.toFixed(2)}</td></tr>
-    <tr><td style="font-weight:700">Total Received</td><td style="font-weight:400">QAR ${voucher.supervisorReceivedAmount.toFixed(2)}</td></tr>
-    <tr><td>Prev Pending</td><td>QAR ${voucher.previousPendingAmount.toFixed(2)}</td></tr>
-    <tr><td>Remaining</td><td>QAR ${voucher.remainingAmount.toFixed(2)}</td></tr>
-    ${Math.abs(voucher.cashDifference) > 0.009 ? `<tr><td>Difference</td><td>QAR ${voucher.cashDifference.toFixed(2)}</td></tr>` : ''}
+    <tr><td>Cash Closing</td><td>${cur} ${voucher.cashClosingAmount.toFixed(2)}</td></tr>
+    <tr><td>Driver Recv</td><td>${cur} ${voucher.driverReceivedAmount.toFixed(2)}</td></tr>
+    <tr><td style="font-weight:700">Total Received</td><td style="font-weight:400">${cur} ${voucher.supervisorReceivedAmount.toFixed(2)}</td></tr>
+    <tr><td>Prev Pending</td><td>${cur} ${voucher.previousPendingAmount.toFixed(2)}</td></tr>
+    <tr><td>Remaining</td><td>${cur} ${voucher.remainingAmount.toFixed(2)}</td></tr>
+    ${Math.abs(voucher.cashDifference) > 0.009 ? `<tr><td>Difference</td><td>${cur} ${voucher.cashDifference.toFixed(2)}</td></tr>` : ''}
   </table>
   ${thermalIncludedHtml}
   <div class="hr"></div>
@@ -589,7 +590,7 @@ ${PRINT_GOOGLE_FONTS_LINK_HTML}
 
     <div class="amount-row">
       <table class="amt-table">
-        <tr><th></th><th>QAR ريال</th><th>Dh درهم</th><th></th></tr>
+        <tr><th></th><th>${cur} ريال</th><th>Dh درهم</th><th></th></tr>
         <tr>
           <td class="amt-label">Amount</td>
           <td>${safeRiyals}</td>
@@ -608,7 +609,7 @@ ${PRINT_GOOGLE_FONTS_LINK_HTML}
         <span class="ar">استلمنا من السيد / السادة</span>
       </div>
       <div class="field-row">
-        <span>The Sum of QAR.</span>
+        <span>The Sum of ${cur}.</span>
         <span class="field-val">${safeAmountWords}</span>
         <span class="ar">مبلغ و قدره</span>
       </div>
@@ -624,7 +625,7 @@ ${PRINT_GOOGLE_FONTS_LINK_HTML}
       </div>
       <div class="field-row" style="border-bottom:none">
         <span>In Settlement of</span>
-        <span class="field-val">${safeSettlement}${Math.abs(voucher.cashDifference) > 0.009 ? ` (Diff: QAR ${voucher.cashDifference.toFixed(2)} — ${safeDiffReason})` : ''}</span>
+        <span class="field-val">${safeSettlement}${Math.abs(voucher.cashDifference) > 0.009 ? ` (Diff: ${cur} ${voucher.cashDifference.toFixed(2)} — ${safeDiffReason})` : ''}</span>
         <span class="ar">وذلك عن</span>
       </div>
     </div>
@@ -701,17 +702,17 @@ ${PRINT_GOOGLE_FONTS_LINK_HTML}
         </table>
         <div class="summary">
           <table style="margin:0">
-            <tr><td>Cash Closing Amount</td><td class="num">QAR ${voucher.cashClosingAmount.toFixed(2)}</td></tr>
-            <tr><td>Driver Received Amount</td><td class="num">QAR ${voucher.driverReceivedAmount.toFixed(2)}</td></tr>
-            <tr><td style="font-weight:700">Total Received Amount</td><td class="num" style="color:#047857;font-size:15px">QAR ${voucher.supervisorReceivedAmount.toFixed(2)}</td></tr>
-            <tr><td>Previous Pending</td><td class="num">QAR ${voucher.previousPendingAmount.toFixed(2)}</td></tr>
-            <tr><td>Remaining Amount</td><td class="num">QAR ${voucher.remainingAmount.toFixed(2)}</td></tr>
-            ${Math.abs(voucher.cashDifference) > 0.009 ? `<tr><td>Cash Difference</td><td class="num" style="color:#dc2626">QAR ${voucher.cashDifference.toFixed(2)}</td></tr>` : ''}
+            <tr><td>Cash Closing Amount</td><td class="num">${cur} ${voucher.cashClosingAmount.toFixed(2)}</td></tr>
+            <tr><td>Driver Received Amount</td><td class="num">${cur} ${voucher.driverReceivedAmount.toFixed(2)}</td></tr>
+            <tr><td style="font-weight:700">Total Received Amount</td><td class="num" style="color:#047857;font-size:15px">${cur} ${voucher.supervisorReceivedAmount.toFixed(2)}</td></tr>
+            <tr><td>Previous Pending</td><td class="num">${cur} ${voucher.previousPendingAmount.toFixed(2)}</td></tr>
+            <tr><td>Remaining Amount</td><td class="num">${cur} ${voucher.remainingAmount.toFixed(2)}</td></tr>
+            ${Math.abs(voucher.cashDifference) > 0.009 ? `<tr><td>Cash Difference</td><td class="num" style="color:#dc2626">${cur} ${voucher.cashDifference.toFixed(2)}</td></tr>` : ''}
           </table>
         </div>
       </div>
       ${detailedIncludedHtml}
-      <p style="font-size:12px;margin-top:8px;font-weight:400"><strong>The Sum of QAR.:</strong> <span style="font-weight:400">${safeAmountWords}</span></p>
+      <p style="font-size:12px;margin-top:8px;font-weight:400"><strong>The Sum of ${cur}.:</strong> <span style="font-weight:400">${safeAmountWords}</span></p>
       <p style="font-size:12px;font-weight:400"><strong>Remarks:</strong> ${safeRemarks}</p>
       ${voucher.differenceReason ? `<p style="font-size:12px;color:#b91c1c;font-weight:400"><strong>Difference Reason:</strong> ${safeDiffReason}</p>` : ''}
       <div class="sigs">
@@ -962,7 +963,7 @@ ${PRINT_GOOGLE_FONTS_LINK_HTML}
                   <span>{voucher.voucherDate}</span>
                 </div>
                 <div className="text-center text-sm font-black">
-                  QAR {voucher.supervisorReceivedAmount.toFixed(2)}
+                  {cur} {voucher.supervisorReceivedAmount.toFixed(2)}
                 </div>
                 <div className="flex justify-center">
                   <svg ref={barcodeSvgRef} className="max-h-11" />
@@ -1049,7 +1050,7 @@ ${PRINT_GOOGLE_FONTS_LINK_HTML}
                     </div>
 
                     <div className="border border-slate-900 rounded px-2 py-1.5 my-1.5 flex items-center justify-between bg-slate-50">
-                      <span className="text-xs font-normal tabular-nums">QAR {voucher.supervisorReceivedAmount.toFixed(2)}</span>
+                      <span className="text-xs font-normal tabular-nums">{cur} {voucher.supervisorReceivedAmount.toFixed(2)}</span>
                       <span className="text-[10.5px] font-bold" dir="rtl">المبلغ</span>
                     </div>
 
@@ -1066,7 +1067,7 @@ ${PRINT_GOOGLE_FONTS_LINK_HTML}
 
                     <div className="border-b border-dotted border-slate-400 pb-1">
                       <div className="flex justify-between text-[9.5px] font-bold text-slate-700">
-                        <span>The Sum of QAR.</span>
+                        <span>The Sum of {cur}.</span>
                         <span dir="rtl">مبلغ وقدره</span>
                       </div>
                       <div className="font-normal text-slate-900 leading-snug">{amountWords}</div>
@@ -1143,34 +1144,34 @@ ${PRINT_GOOGLE_FONTS_LINK_HTML}
 
                     <div className="flex justify-between">
                       <span className="font-bold">Cash Closing:</span>
-                      <span className="tabular-nums font-normal">QAR {voucher.cashClosingAmount.toFixed(2)}</span>
+                      <span className="tabular-nums font-normal">{cur} {voucher.cashClosingAmount.toFixed(2)}</span>
                     </div>
                     <div className="flex justify-between">
                       <span className="font-bold">Driver Recv:</span>
-                      <span className="tabular-nums font-normal">QAR {voucher.driverReceivedAmount.toFixed(2)}</span>
+                      <span className="tabular-nums font-normal">{cur} {voucher.driverReceivedAmount.toFixed(2)}</span>
                     </div>
                     <div className="flex justify-between text-xs">
                       <span className="font-bold">Total Received:</span>
-                      <span className="tabular-nums font-normal text-emerald-700">QAR {voucher.supervisorReceivedAmount.toFixed(2)}</span>
+                      <span className="tabular-nums font-normal text-emerald-700">{cur} {voucher.supervisorReceivedAmount.toFixed(2)}</span>
                     </div>
                     <div className="flex justify-between">
                       <span className="font-bold">Prev Pending:</span>
-                      <span className="tabular-nums font-normal">QAR {voucher.previousPendingAmount.toFixed(2)}</span>
+                      <span className="tabular-nums font-normal">{cur} {voucher.previousPendingAmount.toFixed(2)}</span>
                     </div>
                     <div className="flex justify-between">
                       <span className="font-bold">Remaining:</span>
-                      <span className="tabular-nums font-normal">QAR {voucher.remainingAmount.toFixed(2)}</span>
+                      <span className="tabular-nums font-normal">{cur} {voucher.remainingAmount.toFixed(2)}</span>
                     </div>
                     {Math.abs(voucher.cashDifference) > 0.009 && (
                       <div className="flex justify-between text-rose-700">
                         <span className="font-bold">Difference:</span>
-                        <span className="tabular-nums font-normal">QAR {voucher.cashDifference.toFixed(2)}</span>
+                        <span className="tabular-nums font-normal">{cur} {voucher.cashDifference.toFixed(2)}</span>
                       </div>
                     )}
 
                     <div className="border-t border-dashed border-slate-800 my-1.5" />
                     <div className="text-[9.5px] leading-snug font-normal">
-                      <span className="font-bold">The Sum of QAR.:</span> <span className="font-normal">{amountWords}</span>
+                      <span className="font-bold">The Sum of {cur}.:</span> <span className="font-normal">{amountWords}</span>
                     </div>
                     <div className="text-[9.5px] font-normal">
                       <span className="font-bold">Status:</span> {voucher.approvalStatus.toUpperCase()}
@@ -1274,7 +1275,7 @@ ${PRINT_GOOGLE_FONTS_LINK_HTML}
                   <thead>
                     <tr className="text-[11px] font-bold">
                       <th></th>
-                      <th className="px-2 pb-0.5 font-bold">QAR ريال</th>
+                      <th className="px-2 pb-0.5 font-bold">{cur} ريال</th>
                       <th className="px-2 pb-0.5 font-bold">Dh درهم</th>
                       <th></th>
                     </tr>
@@ -1322,7 +1323,7 @@ ${PRINT_GOOGLE_FONTS_LINK_HTML}
                 </div>
 
                 <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-dotted border-[#9E0B57] pb-1.5">
-                  <span className="font-bold">The Sum of QAR.</span>
+                  <span className="font-bold">The Sum of {cur}.</span>
                   <span className="flex-1 text-center text-slate-900 text-sm font-normal">{amountWords}</span>
                   <span className="font-bold" dir="rtl">مبلغ و قدره</span>
                 </div>
@@ -1352,7 +1353,7 @@ ${PRINT_GOOGLE_FONTS_LINK_HTML}
                     {voucher.inSettlementOf}
                     {Math.abs(voucher.cashDifference) > 0.009 && (
                       <span className="ml-2 text-red-600">
-                        (Diff: QAR {voucher.cashDifference.toFixed(2)} — {voucher.differenceReason || 'Noted'})
+                        (Diff: {cur} {voucher.cashDifference.toFixed(2)} — {voucher.differenceReason || 'Noted'})
                       </span>
                     )}
                   </span>
@@ -1434,26 +1435,26 @@ ${PRINT_GOOGLE_FONTS_LINK_HTML}
                 <div className="rounded-lg bg-slate-50 border border-slate-200 p-3 space-y-1.5">
                   <div className="flex justify-between">
                     <span className="font-bold text-slate-700">Cash Closing Amount</span>
-                    <span className="tabular-nums font-normal">QAR {voucher.cashClosingAmount.toFixed(2)}</span>
+                    <span className="tabular-nums font-normal">{cur} {voucher.cashClosingAmount.toFixed(2)}</span>
                   </div>
                   <div className="flex justify-between">
                     <span className="font-bold text-slate-700">Driver Received Amount</span>
-                    <span className="tabular-nums font-normal">QAR {voucher.driverReceivedAmount.toFixed(2)}</span>
+                    <span className="tabular-nums font-normal">{cur} {voucher.driverReceivedAmount.toFixed(2)}</span>
                   </div>
                   <div className="flex justify-between">
                     <span className="font-bold text-slate-800">Total Received Amount</span>
                     <span className="font-normal text-emerald-700 tabular-nums text-sm">
-                      QAR {voucher.supervisorReceivedAmount.toFixed(2)}
+                      {cur} {voucher.supervisorReceivedAmount.toFixed(2)}
                     </span>
                   </div>
                   <div className="flex justify-between">
                     <span className="font-bold text-slate-700">Previous Pending</span>
-                    <span className="tabular-nums font-normal">QAR {voucher.previousPendingAmount.toFixed(2)}</span>
+                    <span className="tabular-nums font-normal">{cur} {voucher.previousPendingAmount.toFixed(2)}</span>
                   </div>
                   <div className="flex justify-between border-t border-slate-200 pt-1.5">
                     <span className="font-bold text-slate-800">Remaining Amount</span>
                     <span className="text-blue-900 tabular-nums font-normal">
-                      QAR {voucher.remainingAmount.toFixed(2)}
+                      {cur} {voucher.remainingAmount.toFixed(2)}
                     </span>
                   </div>
                   {Math.abs(voucher.cashDifference) > 0.009 && (
@@ -1461,13 +1462,13 @@ ${PRINT_GOOGLE_FONTS_LINK_HTML}
                       <span className="flex items-center gap-1 font-bold">
                         <AlertTriangle className="w-3.5 h-3.5" /> Cash Difference
                       </span>
-                      <span className="tabular-nums font-normal">QAR {voucher.cashDifference.toFixed(2)}</span>
+                      <span className="tabular-nums font-normal">{cur} {voucher.cashDifference.toFixed(2)}</span>
                     </div>
                   )}
                 </div>
 
                 <div className="text-[11px] text-slate-700 font-normal">
-                  <span className="font-bold">The Sum of QAR.: </span>
+                  <span className="font-bold">The Sum of {cur}.: </span>
                   <span className="font-normal text-slate-900">{amountWords}</span>
                 </div>
 

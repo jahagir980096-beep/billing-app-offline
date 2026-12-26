@@ -768,7 +768,7 @@ export default function App() {
       if (cancelled || inFlight) return;
       if (!canPersistSafeSnapshot()) return;
       const now = Date.now();
-      if (now - lastContinuousSaveAt < 3_500) return;
+      if (now - lastContinuousSaveAt < 2_000) return;
 
       inFlight = true;
       lastContinuousSaveAt = now;
@@ -790,7 +790,7 @@ export default function App() {
       changeDebounceTimer = window.setTimeout(() => {
         changeDebounceTimer = null;
         void runContinuousSilentBackup();
-      }, 4_000);
+      }, 2_000);
     };
 
     const maybeRunDailyBackup = async (fromActivity: boolean) => {
@@ -4047,7 +4047,7 @@ export default function App() {
               <TotalSaleProfitToggleButton className="w-full py-2 rounded-xl" />
             </div>
 
-            {isAdmin && !isSupervisor && isSuper && (
+            {!OFFLINE_ONLY_MODE && isAdmin && !isSupervisor && isSuper && (
               <div className="grid grid-cols-1 gap-2">
                 {(() => {
                   const cloudActive = erpStore.isAdminCloudActive() || Boolean(erpStore.firebaseUser?.email);

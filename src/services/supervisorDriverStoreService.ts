@@ -337,10 +337,10 @@ function chunkToEnglishWords(n: number): string {
   return parts.join(' ');
 }
 
-export function amountToEnglishWordsQar(amount: number): string {
+export function amountToEnglishWordsQar(amount: number, currencyCode: string = 'QAR'): string {
   const safe = Math.max(0, roundMoney(amount));
-  const riyals = Math.floor(safe);
-  const dirhams = Math.round((safe - riyals) * 100);
+  const majorVal = Math.floor(safe);
+  const minorVal = Math.round((safe - majorVal) * 100);
 
   const toWords = (num: number): string => {
     if (num === 0) return 'Zero';
@@ -360,11 +360,22 @@ export function amountToEnglishWordsQar(amount: number): string {
     return parts.join(' ');
   };
 
-  const riyalText = `${toWords(riyals)} Qatari Riyal${riyals === 1 ? '' : 's'}`;
-  if (dirhams > 0) {
-    return `${riyalText} and ${toWords(dirhams)} Dirham${dirhams === 1 ? '' : 's'} Only`;
+  const code = String(currencyCode || 'QAR').toUpperCase();
+  const unitMap: Record<string, { major: string; majorPlural: string; minor: string; minorPlural: string }> = {
+    QAR: { major: 'Qatari Riyal', majorPlural: 'Qatari Riyals', minor: 'Dirham', minorPlural: 'Dirhams' },
+    INR: { major: 'Indian Rupee', majorPlural: 'Indian Rupees', minor: 'Paisa', minorPlural: 'Paise' },
+    NPR: { major: 'Nepalese Rupee', majorPlural: 'Nepalese Rupees', minor: 'Paisa', minorPlural: 'Paise' },
+    USD: { major: 'US Dollar', majorPlural: 'US Dollars', minor: 'Cent', minorPlural: 'Cents' },
+    AED: { major: 'UAE Dirham', majorPlural: 'UAE Dirhams', minor: 'Fils', minorPlural: 'Fils' },
+    SAR: { major: 'Saudi Riyal', majorPlural: 'Saudi Riyals', minor: 'Halala', minorPlural: 'Halalas' },
+  };
+  const units = unitMap[code] || { major: code, majorPlural: code, minor: 'Cents', minorPlural: 'Cents' };
+
+  const majorText = `${toWords(majorVal)} ${majorVal === 1 ? units.major : units.majorPlural}`;
+  if (minorVal > 0) {
+    return `${majorText} and ${toWords(minorVal)} ${minorVal === 1 ? units.minor : units.minorPlural} Only`;
   }
-  return `${riyalText} Only`;
+  return `${majorText} Only`;
 }
 
 export function splitQarRiyalsDirhams(amount: number): { riyals: string; dirhams: string } {
@@ -1215,22 +1226,22 @@ export function buildEpsonTmU220VoucherText(voucher: DailyCashVoucher, settings?
     kv('Driver:', voucher.driverName),
     kv('Supervisor:', displaySupervisor),
     line,
-    kv('Cash Closing:', `QAR ${voucher.cashClosingAmount.toFixed(2)}`),
-    kv('Driver Recv:', `QAR ${voucher.driverReceivedAmount.toFixed(2)}`),
-    kv('Sup. Recv:', `QAR ${voucher.supervisorReceivedAmount.toFixed(2)}`),
-    kv('Prev Pending:', `QAR ${voucher.previousPendingAmount.toFixed(2)}`),
-    kv('Remaining:', `QAR ${voucher.remainingAmount.toFixed(2)}`),
+    kv('Cash Closing:', `${settings?.currency || 'QAR'} ${voucher.cashClosingAmount.toFixed(2)}`),
+    kv('Driver Recv:', `${settings?.currency || 'QAR'} ${voucher.driverReceivedAmount.toFixed(2)}`),
+    kv('Sup. Recv:', `${settings?.currency || 'QAR'} ${voucher.supervisorReceivedAmount.toFixed(2)}`),
+    kv('Prev Pending:', `${settings?.currency || 'QAR'} ${voucher.previousPendingAmount.toFixed(2)}`),
+    kv('Remaining:', `${settings?.currency || 'QAR'} ${voucher.remainingAmount.toFixed(2)}`),
     Math.abs(voucher.cashDifference) > 0.009
-      ? kv('Difference:', `QAR ${voucher.cashDifference.toFixed(2)}`)
+      ? kv('Difference:', `${settings?.currency || 'QAR'} ${voucher.cashDifference.toFixed(2)}`)
       : '',
     ...(voucher.includedReceiveDetails && voucher.includedReceiveDetails.length > 0
       ? [
           line,
           `INCLUDED RECEIPTS (${voucher.includedReceiveDetails.length}):`,
           ...voucher.includedReceiveDetails.map((d) =>
-            kv(`${d.receiveRefNumber} ${d.driverName.slice(0, 11)}`, `QAR ${d.amount.toFixed(2)}`),
+            kv(`${d.receiveRefNumber} ${d.driverName.slice(0, 11)}`, `${settings?.currency || 'QAR'} ${d.amount.toFixed(2)}`),
           ),
-          kv('TOTAL VOUCHER:', `QAR ${voucher.supervisorReceivedAmount.toFixed(2)}`),
+          kv('TOTAL VOUCHER:', `${settings?.currency || 'QAR'} ${voucher.supervisorReceivedAmount.toFixed(2)}`),
         ]
       : []),
     line,
@@ -1252,10 +1263,10 @@ export function buildEpsonTmU220VoucherText(voucher: DailyCashVoucher, settings?
 /**
  * Generates 52x25mm (203 DPI: 416x200 dots) ZPL barcode sticker for Zebra GC420t.
  */
-export function buildZebraVoucherZpl(voucher: DailyCashVoucher): string {
+export function buildZebraVoucherZpl(voucher: DailyCashVoucher, currencyCode: string = 'QAR'): string {
   const code = voucher.voucherNumber.replace(/[^A-Za-z0-9-]/g, '');
   const branch = (voucher.branchName || 'BRANCH').slice(0, 22);
-  const amt = `QAR ${voucher.supervisorReceivedAmount.toFixed(2)}`;
+  const amt = `${currencyCode || 'QAR'} ${voucher.supervisorReceivedAmount.toFixed(2)}`;
   return [
     '^XA',
     '^PW416',

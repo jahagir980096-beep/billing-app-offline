@@ -80,9 +80,9 @@ describe('MY ERP SHOP — Premium Liquid Glass UI Redesign, Global Back Button &
     expect(css).toContain('@media print');
     expect(css).toContain('prefers-reduced-motion');
 
-    // Dark-mode slate variables preserved for existing regression checks
-    expect(css).toContain('--color-slate-950: #1d2635');
-    expect(css).toContain('--color-slate-900: #232e40');
+    // Dark-mode slate variables preserved with toned-down palette
+    expect(css).toContain('--color-slate-950: #10161A');
+    expect(css).toContain('--color-slate-900: #161E24');
   });
 
   it('maintains accurate Global Back Button navigation stack with logical parent fallback and zero loops', () => {

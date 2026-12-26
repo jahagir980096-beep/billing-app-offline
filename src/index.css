@@ -7,124 +7,158 @@
 @layer base {
   html {
     color-scheme: light;
-    background-color: #EDF5F5;
-    color: #0F1F24;
+    background-color: #F4F6F7;
+    color: #1A2428;
     font-size: 14px;
   }
   @media screen {
-    /* Unified Billing App Offline — Ocean Teal & Crisp White Light Theme across all screens & toolbars
-       (semantic emerald/green, amber/yellow/orange, rose/red remain distinct; print media untouched) */
+    /* Calm, low-saturation neutral slate-teal & crisp white light theme
+       (semantic emerald/amber/rose remain readable; print media untouched) */
     html:not(.dark) {
-      --color-cyan-50: #f0fdfa;
-      --color-cyan-100: #ccfbf1;
-      --color-cyan-200: #99f6e4;
-      --color-cyan-300: #5eead4;
-      --color-cyan-400: #2dd4bf;
-      --color-cyan-500: #14b8a6;
-      --color-cyan-600: #0d9488;
-      --color-cyan-700: #0f766e;
-      --color-cyan-800: #115e59;
-      --color-cyan-900: #134e4a;
-      --color-cyan-950: #042f2e;
+      --color-cyan-50: #f4f7f7;
+      --color-cyan-100: #e6eded;
+      --color-cyan-200: #cddbdb;
+      --color-cyan-300: #a6bebe;
+      --color-cyan-400: #789898;
+      --color-cyan-500: #577b7b;
+      --color-cyan-600: #3f6363;
+      --color-cyan-700: #335252;
+      --color-cyan-800: #294242;
+      --color-cyan-900: #203434;
+      --color-cyan-950: #132121;
 
-      --color-sky-50: #f0f9ff;
-      --color-sky-100: #e0f2fe;
-      --color-sky-200: #bae6fd;
-      --color-sky-300: #7dd3fc;
-      --color-sky-400: #38bdf8;
-      --color-sky-500: #0ea5e9;
-      --color-sky-600: #0284c7;
-      --color-sky-700: #0369a1;
-      --color-sky-800: #075985;
-      --color-sky-900: #0c4a6e;
-      --color-sky-950: #082f49;
+      --color-sky-50: #f3f6f8;
+      --color-sky-100: #e5ecf1;
+      --color-sky-200: #cdd9e3;
+      --color-sky-300: #a5baca;
+      --color-sky-400: #7b96ac;
+      --color-sky-500: #5b7891;
+      --color-sky-600: #466178;
+      --color-sky-700: #384f63;
+      --color-sky-800: #2c3f50;
+      --color-sky-900: #223240;
+      --color-sky-950: #141f29;
 
-      --color-blue-50: #eff6ff;
-      --color-blue-100: #dbeafe;
-      --color-blue-200: #bfdbfe;
-      --color-blue-300: #93c5fd;
-      --color-blue-400: #60a5fa;
-      --color-blue-500: #2563eb;
-      --color-blue-600: #1d4ed8;
-      --color-blue-700: #1e40af;
-      --color-blue-800: #1e3a8a;
-      --color-blue-900: #172554;
-      --color-blue-950: #0f172a;
+      --color-blue-50: #f3f6fa;
+      --color-blue-100: #e4ebf4;
+      --color-blue-200: #c8d5e7;
+      --color-blue-300: #9eb4d2;
+      --color-blue-400: #718fb8;
+      --color-blue-500: #5072a1;
+      --color-blue-600: #3c5b87;
+      --color-blue-700: #30496e;
+      --color-blue-800: #263b5a;
+      --color-blue-900: #1e2e47;
+      --color-blue-950: #121c2c;
 
-      --color-indigo-50: #f0fdfa;
-      --color-indigo-100: #ccfbf1;
-      --color-indigo-200: #99f6e4;
-      --color-indigo-300: #5eead4;
-      --color-indigo-400: #2dd4bf;
-      --color-indigo-500: #0d9488;
-      --color-indigo-600: #0f766e;
-      --color-indigo-700: #115e59;
-      --color-indigo-800: #134e4a;
-      --color-indigo-900: #0d3d3a;
-      --color-indigo-950: #042f2e;
+      --color-indigo-50: #f4f6f8;
+      --color-indigo-100: #e6eaef;
+      --color-indigo-200: #cdd5de;
+      --color-indigo-300: #a7b4c4;
+      --color-indigo-400: #7c8fa6;
+      --color-indigo-500: #5a708c;
+      --color-indigo-600: #445973;
+      --color-indigo-700: #36475c;
+      --color-indigo-800: #2a384a;
+      --color-indigo-900: #202c3a;
+      --color-indigo-950: #131b24;
 
-      --color-violet-50: #f0f9ff;
-      --color-violet-100: #e0f2fe;
-      --color-violet-200: #bae6fd;
-      --color-violet-300: #7dd3fc;
-      --color-violet-400: #38bdf8;
-      --color-violet-500: #0284c7;
-      --color-violet-600: #0369a1;
-      --color-violet-700: #075985;
-      --color-violet-800: #0c4a6e;
-      --color-violet-900: #0a3652;
-      --color-violet-950: #082f49;
+      --color-violet-50: #f5f6f8;
+      --color-violet-100: #e8eaef;
+      --color-violet-200: #d0d4de;
+      --color-violet-300: #abb2c4;
+      --color-violet-400: #8089a3;
+      --color-violet-500: #606a87;
+      --color-violet-600: #4b546f;
+      --color-violet-700: #3c445a;
+      --color-violet-800: #2f3647;
+      --color-violet-900: #242a38;
+      --color-violet-950: #151922;
 
-      --color-purple-50: #f0fdfa;
-      --color-purple-100: #ccfbf1;
-      --color-purple-200: #99f6e4;
-      --color-purple-300: #5eead4;
-      --color-purple-400: #2dd4bf;
-      --color-purple-500: #0d9488;
-      --color-purple-600: #0f766e;
-      --color-purple-700: #115e59;
-      --color-purple-800: #134e4a;
-      --color-purple-900: #0d3d3a;
-      --color-purple-950: #042f2e;
+      --color-purple-50: #f5f6f7;
+      --color-purple-100: #e9ebee;
+      --color-purple-200: #d1d6dc;
+      --color-purple-300: #adb5bf;
+      --color-purple-400: #838e9c;
+      --color-purple-500: #626e7e;
+      --color-purple-600: #4d5866;
+      --color-purple-700: #3e4754;
+      --color-purple-800: #313842;
+      --color-purple-900: #252b33;
+      --color-purple-950: #161a1f;
 
-      --color-fuchsia-50: #f0fdfa;
-      --color-fuchsia-100: #ccfbf1;
-      --color-fuchsia-200: #99f6e4;
-      --color-fuchsia-300: #5eead4;
-      --color-fuchsia-400: #2dd4bf;
-      --color-fuchsia-500: #14b8a6;
-      --color-fuchsia-600: #0d9488;
-      --color-fuchsia-700: #0f766e;
-      --color-fuchsia-800: #115e59;
-      --color-fuchsia-900: #134e4a;
-      --color-fuchsia-950: #042f2e;
+      --color-fuchsia-50: #f5f6f7;
+      --color-fuchsia-100: #e8ecec;
+      --color-fuchsia-200: #d1d9d9;
+      --color-fuchsia-300: #aab8b8;
+      --color-fuchsia-400: #809393;
+      --color-fuchsia-500: #607575;
+      --color-fuchsia-600: #4a5e5e;
+      --color-fuchsia-700: #3b4d4d;
+      --color-fuchsia-800: #2f3e3e;
+      --color-fuchsia-900: #233030;
+      --color-fuchsia-950: #151e1e;
 
-      --color-pink-50: #f0fdfa;
-      --color-pink-100: #ccfbf1;
-      --color-pink-200: #99f6e4;
-      --color-pink-300: #5eead4;
-      --color-pink-400: #2dd4bf;
-      --color-pink-500: #14b8a6;
-      --color-pink-600: #0d9488;
-      --color-pink-700: #0f766e;
-      --color-pink-800: #115e59;
-      --color-pink-900: #134e4a;
-      --color-pink-950: #042f2e;
+      --color-pink-50: #f5f7f7;
+      --color-pink-100: #e8ecec;
+      --color-pink-200: #d1d9d9;
+      --color-pink-300: #aab8b8;
+      --color-pink-400: #809393;
+      --color-pink-500: #607575;
+      --color-pink-600: #4a5e5e;
+      --color-pink-700: #3b4d4d;
+      --color-pink-800: #2f3e3e;
+      --color-pink-900: #233030;
+      --color-pink-950: #151e1e;
 
-      /* LCD-safe crisp light-mode cool ocean-slate neutral text & border contrast */
-      --color-slate-200: #c4d6da;
-      --color-slate-300: #9db7be;
-      --color-slate-400: #546e76;
-      --color-slate-500: #3d565e;
-      --color-slate-600: #2a4047;
-      --color-slate-700: #1c2e34;
-      --color-slate-800: #122126;
-      --color-slate-900: #0b161a;
-      --color-gray-200: #c4d6da;
-      --color-gray-300: #9db7be;
-      --color-gray-400: #546e76;
-      --color-gray-500: #3d565e;
-      --color-gray-600: #2a4047;
+      --color-teal-50: #f4f7f7;
+      --color-teal-100: #e5eded;
+      --color-teal-200: #cbdada;
+      --color-teal-300: #a2bcbc;
+      --color-teal-400: #739695;
+      --color-teal-500: #527877;
+      --color-teal-600: #3d6261;
+      --color-teal-700: #30504f;
+      --color-teal-800: #26403f;
+      --color-teal-900: #1e3232;
+      --color-teal-950: #122020;
+
+      /* Calm muted emerald / amber / rose so status stays clear without loud glare */
+      --color-emerald-50: #f3f7f5;
+      --color-emerald-100: #e1ede7;
+      --color-emerald-200: #c3dbd0;
+      --color-emerald-500: #3e8368;
+      --color-emerald-600: #2f6e55;
+      --color-emerald-700: #255945;
+
+      --color-amber-50: #f9f6f0;
+      --color-amber-100: #f0e8d8;
+      --color-amber-200: #e2d1b2;
+      --color-amber-500: #a87b35;
+      --color-amber-600: #8f6525;
+      --color-amber-700: #74511d;
+
+      --color-rose-50: #f9f3f4;
+      --color-rose-100: #f0e1e3;
+      --color-rose-200: #e1c5c9;
+      --color-rose-500: #a9515e;
+      --color-rose-600: #913f4c;
+      --color-rose-700: #78323d;
+
+      /* Crisp neutral light-mode slate text & border contrast */
+      --color-slate-200: #d5dce0;
+      --color-slate-300: #b8c3c9;
+      --color-slate-400: #66757d;
+      --color-slate-500: #4f5e66;
+      --color-slate-600: #3a474e;
+      --color-slate-700: #29343a;
+      --color-slate-800: #1c2529;
+      --color-slate-900: #11181c;
+      --color-gray-200: #d5dce0;
+      --color-gray-300: #b8c3c9;
+      --color-gray-400: #66757d;
+      --color-gray-500: #4f5e66;
+      --color-gray-600: #3a474e;
     }
   }
   html, body, #root {
@@ -134,137 +168,133 @@
   }
   html.dark {
     color-scheme: dark;
-    background-color: #0F1C22;
-    color: #eef5f7;
-    /* Balanced, uniform deep ocean-slate surface elevation */
-    --color-black: #081217;
-    --color-slate-950: #0F1C22;
-    --color-slate-900: #14252D;
-    --color-slate-800: #1B303A;
-    --color-slate-700: #294552;
-    --color-slate-600: #456573;
-    --color-slate-500: #87A7B3;
-    --color-slate-400: #A8C4CE;
-    --color-slate-300: #CCE0E6;
-    --color-slate-200: #E2EFF2;
-    --color-slate-100: #F0F7F9;
+    background-color: #10161A;
+    color: #e6edf0;
+    /* Calm, matte deep charcoal-slate surface elevation */
+    --color-black: #0A0E11;
+    --color-slate-950: #10161A;
+    --color-slate-900: #161E24;
+    --color-slate-800: #1E2930;
+    --color-slate-700: #2C3A44;
+    --color-slate-600: #4A5B66;
+    --color-slate-500: #7E909C;
+    --color-slate-400: #9EB0BC;
+    --color-slate-300: #C2D0D9;
+    --color-slate-200: #DBE4EA;
+    --color-slate-100: #ECF1F4;
 
-    /* Keep gray/zinc/neutral aligned with the same uniform ocean-slate hierarchy */
-    --color-gray-950: #0F1C22;
-    --color-gray-900: #14252D;
-    --color-gray-800: #1B303A;
-    --color-gray-700: #294552;
-    --color-gray-600: #456573;
-    --color-gray-500: #87A7B3;
-    --color-gray-400: #A8C4CE;
-    --color-gray-300: #CCE0E6;
-    --color-zinc-950: #0F1C22;
-    --color-zinc-900: #14252D;
-    --color-zinc-800: #1B303A;
-    --color-zinc-700: #294552;
-    --color-neutral-950: #0F1C22;
-    --color-neutral-900: #14252D;
-    --color-neutral-800: #1B303A;
-    --color-neutral-700: #294552;
+    /* Keep gray/zinc/neutral aligned with the same uniform matte slate hierarchy */
+    --color-gray-950: #10161A;
+    --color-gray-900: #161E24;
+    --color-gray-800: #1E2930;
+    --color-gray-700: #2C3A44;
+    --color-gray-600: #4A5B66;
+    --color-gray-500: #7E909C;
+    --color-gray-400: #9EB0BC;
+    --color-gray-300: #C2D0D9;
+    --color-zinc-950: #10161A;
+    --color-zinc-900: #161E24;
+    --color-zinc-800: #1E2930;
+    --color-zinc-700: #2C3A44;
+    --color-neutral-950: #10161A;
+    --color-neutral-900: #161E24;
+    --color-neutral-800: #1E2930;
+    --color-neutral-700: #2C3A44;
 
-    /* Calm, eye-friendly tinted dark surfaces (uniform with ocean-slate cards) */
-    --color-cyan-950: #11292E;
-    --color-cyan-900: #15353C;
-    --color-sky-950: #112734;
-    --color-sky-900: #163345;
-    --color-blue-950: #132538;
-    --color-blue-900: #19314A;
-    --color-indigo-950: #142933;
-    --color-indigo-900: #1A3542;
-    --color-violet-950: #162635;
-    --color-violet-900: #1D3245;
-    --color-purple-950: #142830;
-    --color-purple-900: #1A343E;
-    --color-fuchsia-950: #13292D;
-    --color-fuchsia-900: #18363B;
-    --color-pink-950: #112A2A;
-    --color-pink-900: #153838;
-    --color-teal-950: #102B2B;
-    --color-teal-900: #143A39;
-    --color-emerald-950: #112C27;
-    --color-emerald-900: #163B34;
-    --color-green-950: #132C25;
-    --color-green-900: #183B31;
-    --color-lime-950: #1E2B22;
-    --color-lime-900: #27382C;
-    --color-amber-950: #2D271E;
-    --color-amber-900: #3A3224;
-    --color-yellow-950: #2D2A1E;
-    --color-yellow-900: #3A3624;
-    --color-orange-950: #2E241E;
-    --color-orange-900: #3B2E25;
-    --color-rose-950: #302126;
-    --color-rose-900: #3E2A31;
-    --color-red-950: #302122;
-    --color-red-900: #3E2A2B;
+    /* Soft, low-saturation dark tinted surfaces */
+    --color-cyan-950: #152124;
+    --color-cyan-900: #1C2C30;
+    --color-sky-950: #152028;
+    --color-sky-900: #1C2A35;
+    --color-blue-950: #151E2A;
+    --color-blue-900: #1D2938;
+    --color-indigo-950: #161F28;
+    --color-indigo-900: #1E2A36;
+    --color-violet-950: #171E27;
+    --color-violet-900: #202935;
+    --color-purple-950: #171E26;
+    --color-purple-900: #202933;
+    --color-fuchsia-950: #161F22;
+    --color-fuchsia-900: #1E2A2E;
+    --color-pink-950: #151F20;
+    --color-pink-900: #1D2B2C;
+    --color-teal-950: #142121;
+    --color-teal-900: #1C2E2D;
+    --color-emerald-950: #14231F;
+    --color-emerald-900: #1B302A;
+    --color-green-950: #15231E;
+    --color-green-900: #1D3029;
+    --color-lime-950: #1C241E;
+    --color-lime-900: #263128;
+    --color-amber-950: #25211A;
+    --color-amber-900: #312C22;
+    --color-yellow-950: #25231A;
+    --color-yellow-900: #312E22;
+    --color-orange-950: #261F1A;
+    --color-orange-900: #322922;
+    --color-rose-950: #271D20;
+    --color-rose-900: #33262A;
+    --color-red-950: #271D1E;
+    --color-red-900: #332627;
 
-    /* Calm, plain, high-contrast dark-mode text shades */
-    --color-cyan-200: #ccf2ee;
-    --color-cyan-300: #99e5dd;
-    --color-cyan-400: #5ed6ca;
-    --color-sky-200: #d5eaf7;
-    --color-sky-300: #b3daf2;
-    --color-sky-400: #82c6ec;
-    --color-blue-200: #d6e4f7;
-    --color-blue-300: #b5cff0;
-    --color-blue-400: #8cb4e6;
-    --color-indigo-200: #d1ece9;
-    --color-indigo-300: #a8dcd6;
-    --color-indigo-400: #7cc9c0;
-    --color-violet-200: #d5e6f2;
-    --color-violet-300: #b2d1e6;
-    --color-violet-400: #8ab8d8;
-    --color-purple-200: #d1ece9;
-    --color-purple-300: #a8dcd6;
-    --color-purple-400: #7cc9c0;
-    --color-fuchsia-200: #d0eeea;
-    --color-fuchsia-300: #a5dfd8;
-    --color-fuchsia-400: #76ccc2;
-    --color-pink-200: #ccf2ee;
-    --color-pink-300: #99e5dd;
-    --color-pink-400: #5ed6ca;
-    --color-teal-200: #ccf2ee;
-    --color-teal-300: #99e5dd;
-    --color-teal-400: #5ed6ca;
-    --color-emerald-200: #d1f0e2;
-    --color-emerald-300: #a6e2c7;
-    --color-emerald-400: #75cfa7;
-    --color-green-200: #d4f0dc;
-    --color-green-300: #ade2bc;
-    --color-green-400: #7ecf96;
-    --color-lime-200: #dfe6d4;
-    --color-lime-300: #cdd8bc;
-    --color-lime-400: #b8c7a3;
-    --color-amber-200: #f2e2c4;
-    --color-amber-300: #e8cc98;
-    --color-amber-400: #dcb26a;
-    --color-yellow-200: #f2e7c4;
-    --color-yellow-300: #e8d698;
-    --color-yellow-400: #dcc26a;
-    --color-orange-200: #f0dac8;
-    --color-orange-300: #e4bf9e;
-    --color-orange-400: #d6a174;
-    --color-rose-200: #f0d0d6;
-    --color-rose-300: #e4aeb9;
-    --color-rose-400: #d68b9b;
-    --color-red-200: #f0d0d0;
-    --color-red-300: #e4aeae;
-    --color-red-400: #d68b8b;
+    /* Calm, softened dark-mode text shades */
+    --color-cyan-200: #c9dcdc;
+    --color-cyan-300: #a8c4c4;
+    --color-cyan-400: #82a7a7;
+    --color-sky-200: #cddae4;
+    --color-sky-300: #adc2d4;
+    --color-sky-400: #88a4bc;
+    --color-blue-200: #cedae8;
+    --color-blue-300: #aec2db;
+    --color-blue-400: #89a5c7;
+    --color-indigo-200: #cfd9e2;
+    --color-indigo-300: #afc0cf;
+    --color-indigo-400: #8ba2b5;
+    --color-violet-200: #d1d8e2;
+    --color-violet-300: #b2becf;
+    --color-violet-400: #8f9fb5;
+    --color-purple-200: #d2d9e0;
+    --color-purple-300: #b4bfca;
+    --color-purple-400: #909fae;
+    --color-fuchsia-200: #cfd9d9;
+    --color-fuchsia-300: #b0c2c2;
+    --color-fuchsia-400: #8ca5a5;
+    --color-pink-200: #cfd9d9;
+    --color-pink-300: #b0c2c2;
+    --color-pink-400: #8ca5a5;
+    --color-teal-200: #c9dcdc;
+    --color-teal-300: #a4c1c0;
+    --color-teal-400: #7ca3a1;
+    --color-emerald-200: #cae0d6;
+    --color-emerald-300: #a3cbb8;
+    --color-emerald-400: #7cb099;
+    --color-green-200: #cde0d3;
+    --color-green-300: #a8cbb3;
+    --color-green-400: #82b091;
+    --color-lime-200: #d8dfd0;
+    --color-lime-300: #c3cfb5;
+    --color-lime-400: #a7b896;
+    --color-amber-200: #e6dac3;
+    --color-amber-300: #d6c19b;
+    --color-amber-400: #c2a571;
+    --color-yellow-200: #e6dec3;
+    --color-yellow-300: #d6ca9b;
+    --color-yellow-400: #c2b271;
+    --color-orange-200: #e4d4c5;
+    --color-orange-300: #d3b89f;
+    --color-orange-400: #be9876;
+    --color-rose-200: #e4cdd1;
+    --color-rose-300: #d3adb4;
+    --color-rose-400: #bf8b95;
+    --color-red-200: #e4cdcd;
+    --color-red-300: #d3adad;
+    --color-red-400: #bf8b8b;
   }
   body {
-    background-color: #EDF5F5;
-    background-image:
-      radial-gradient(960px circle at 6% -6%, rgba(15, 118, 110, 0.12), transparent 56%),
-      radial-gradient(840px circle at 94% 4%, rgba(153, 246, 228, 0.36), transparent 54%),
-      radial-gradient(720px circle at 50% 102%, rgba(224, 242, 254, 0.65), transparent 60%),
-      linear-gradient(155deg, #EDF5F5 0%, #E6F4F1 52%, #EAF3F6 100%);
+    background-color: #F4F6F7;
+    background-image: linear-gradient(160deg, #F6F8F9 0%, #F1F4F5 100%);
     background-attachment: fixed;
-    color: #0F1F24;
+    color: #1A2428;
     font-family: var(--erp-ui-font, 'Plus Jakarta Sans', 'Noto Sans Devanagari', 'Noto Sans Arabic', system-ui, -apple-system, sans-serif);
     font-weight: 400;
     line-height: 1.4;
@@ -277,21 +307,18 @@
     font-family: 'Noto Sans Arabic', var(--erp-ui-font, 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif);
   }
   html.dark body {
-    background-color: #0F1C22;
-    background-image:
-      radial-gradient(940px circle at 10% -6%, rgba(15, 118, 110, 0.28), transparent 56%),
-      radial-gradient(820px circle at 90% 6%, rgba(14, 116, 144, 0.24), transparent 54%),
-      linear-gradient(180deg, #0D1B22 0%, #0A151B 100%);
+    background-color: #10161A;
+    background-image: linear-gradient(180deg, #11181D 0%, #0D1317 100%);
     background-attachment: fixed;
-    color: #eef5f7;
+    color: #e6edf0;
   }
   html[data-liquid-glass="off"] body {
     background-image: none;
-    background-color: #EDF5F5;
+    background-color: #F4F6F7;
   }
   html.dark[data-liquid-glass="off"] body {
     background-image: none;
-    background-color: #0F1C22;
+    background-color: #10161A;
   }
   /* Guarantee readable native PC dropdowns (<select>/<option>) in both Light & Dark modes */
   html:not(.dark) select option,
@@ -326,22 +353,22 @@
     font-weight: 500;
   }
   html:not(.dark) table thead th {
-    color: #115E59;
+    color: #29343a;
   }
   html:not(.dark) table tbody tr:nth-child(even) {
-    background-color: rgba(15, 118, 110, 0.036);
+    background-color: rgba(15, 23, 42, 0.022);
   }
   html:not(.dark) table tbody td {
-    color: #0F1F24;
+    color: #1A2428;
   }
   html.dark table thead th {
-    color: #e2f5f2;
+    color: #d6dfe4;
   }
   html.dark table tbody tr:nth-child(even) {
-    background-color: rgba(255, 255, 255, 0.035);
+    background-color: rgba(255, 255, 255, 0.022);
   }
   html.dark table tbody td {
-    color: #edf6f8;
+    color: #e6edf0;
   }
 
   /* Consistent mouse hover highlight across all table rows, list rows, and buttons */
@@ -349,21 +376,21 @@
     transition: background-color 110ms ease;
   }
   table tbody tr:hover {
-    background-color: rgba(15, 118, 110, 0.065);
+    background-color: rgba(15, 23, 42, 0.045);
   }
   html.dark table tbody tr:hover {
-    background-color: rgba(45, 212, 191, 0.10);
+    background-color: rgba(148, 163, 184, 0.08);
   }
   table tbody tr:focus-visible,
   [data-erp-nav-row="true"]:focus-visible {
-    outline: 2px solid #0F766E;
+    outline: 2px solid #3f6363;
     outline-offset: -2px;
-    background-color: rgba(15, 118, 110, 0.10);
+    background-color: rgba(63, 99, 99, 0.08);
   }
   html.dark table tbody tr:focus-visible,
   html.dark [data-erp-nav-row="true"]:focus-visible {
-    outline-color: #5EEAD4;
-    background-color: rgba(45, 212, 191, 0.15);
+    outline-color: #82a7a7;
+    background-color: rgba(130, 167, 167, 0.12);
   }
   button:not(:disabled),
   [role="button"]:not([aria-disabled="true"]) {
@@ -510,11 +537,11 @@
   min-height: 520px;
   overflow: hidden;
   gap: 4px;
-  background: linear-gradient(135deg, #F0FDFA 0%, #E6F4F1 55%, rgba(153, 246, 228, 0.45) 100%);
+  background: #F4F6F7;
 }
 
 html.dark .purchase-workspace {
-  background: #0F1C22;
+  background: #10161A;
 }
 
 .purchase-workspace--fullscreen {
@@ -747,65 +774,65 @@ html.dark .purchase-history-scroll::-webkit-scrollbar-thumb {
    ============================================================================ */
 
 :root {
-  --erp-burgundy: #0F766E;
-  --erp-wine: #134E4A;
-  --erp-rose: #99F6E4;
-  --erp-soft-pink: #E6F4F1;
-  --erp-champagne: #EDF5F5;
-  --erp-glass-white: rgba(255, 255, 255, 0.94);
-  --erp-text: #0F1F24;
-  --erp-muted: #4E676E;
-  --erp-success: #059669;
-  --erp-warning: #D97706;
-  --erp-danger: #DC2626;
+  --erp-burgundy: #30504F;
+  --erp-wine: #233B3A;
+  --erp-rose: #CBDADA;
+  --erp-soft-pink: #EEF2F2;
+  --erp-champagne: #F4F6F7;
+  --erp-glass-white: rgba(255, 255, 255, 0.96);
+  --erp-text: #1A2428;
+  --erp-muted: #56666E;
+  --erp-success: #2F6E55;
+  --erp-warning: #8F6525;
+  --erp-danger: #913F4C;
 
-  /* High-clarity surfaces & crisp borders tuned for both LCD & LED monitors */
-  --lg-surface-bg: rgba(255, 255, 255, 0.94);
-  --lg-surface-bg-strong: rgba(255, 255, 255, 0.98);
-  --lg-subcard-bg: rgba(247, 253, 252, 0.96);
-  --lg-sidebar-bg: rgba(255, 255, 255, 0.96);
-  --lg-topbar-bg: rgba(255, 255, 255, 0.97);
-  --lg-control-bg: rgba(255, 255, 255, 0.96);
-  --lg-control-hover-bg: rgba(204, 251, 241, 0.92);
+  /* High-clarity calm neutral surfaces & crisp subtle borders */
+  --lg-surface-bg: rgba(255, 255, 255, 0.96);
+  --lg-surface-bg-strong: #ffffff;
+  --lg-subcard-bg: #F6F8F9;
+  --lg-sidebar-bg: rgba(255, 255, 255, 0.98);
+  --lg-topbar-bg: rgba(255, 255, 255, 0.98);
+  --lg-control-bg: rgba(255, 255, 255, 0.98);
+  --lg-control-hover-bg: #EDF1F3;
   --lg-dropdown-bg: #ffffff;
   --lg-modal-bg: #ffffff;
   --lg-border: rgba(255, 255, 255, 0.92);
-  --lg-border-outer: rgba(15, 118, 110, 0.28);
-  --lg-specular: inset 0 1px 0 rgba(255, 255, 255, 0.96), inset 0 -1px 0 rgba(19, 78, 74, 0.08);
-  --lg-shadow-sm: 0 3px 12px -4px rgba(19, 78, 74, 0.12), 0 1px 3px rgba(19, 78, 74, 0.07);
-  --lg-shadow-md: 0 10px 24px -8px rgba(19, 78, 74, 0.17), 0 2px 6px rgba(19, 78, 74, 0.09);
-  --lg-shadow-lg: 0 20px 42px -12px rgba(19, 78, 74, 0.24), 0 4px 14px rgba(19, 78, 74, 0.11);
-  --lg-blur-sm: blur(4px) saturate(118%);
-  --lg-blur-md: blur(6px) saturate(122%);
-  --lg-blur-lg: blur(8px) saturate(125%);
+  --lg-border-outer: rgba(51, 65, 85, 0.16);
+  --lg-specular: inset 0 1px 0 rgba(255, 255, 255, 0.96);
+  --lg-shadow-sm: 0 2px 8px -4px rgba(15, 23, 42, 0.08), 0 1px 2px rgba(15, 23, 42, 0.05);
+  --lg-shadow-md: 0 8px 20px -8px rgba(15, 23, 42, 0.12), 0 2px 6px rgba(15, 23, 42, 0.06);
+  --lg-shadow-lg: 0 18px 36px -12px rgba(15, 23, 42, 0.18), 0 4px 12px rgba(15, 23, 42, 0.08);
+  --lg-blur-sm: blur(4px) saturate(108%);
+  --lg-blur-md: blur(6px) saturate(110%);
+  --lg-blur-lg: blur(8px) saturate(112%);
   --lg-ease: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 html.dark {
-  --erp-burgundy: #14B8A6;
-  --erp-wine: #0F766E;
-  --erp-rose: #99F6E4;
-  --erp-soft-pink: rgba(20, 184, 166, 0.22);
-  --erp-champagne: #14252D;
-  --erp-glass-white: rgba(20, 37, 45, 0.94);
-  --erp-text: #F0F9F9;
-  --erp-muted: #A8C4CE;
+  --erp-burgundy: #5A8785;
+  --erp-wine: #3B5F5E;
+  --erp-rose: #A4C1C0;
+  --erp-soft-pink: rgba(90, 135, 133, 0.18);
+  --erp-champagne: #161E24;
+  --erp-glass-white: rgba(22, 30, 36, 0.96);
+  --erp-text: #E6EDF0;
+  --erp-muted: #9EB0BC;
 
-  --lg-surface-bg: rgba(20, 37, 45, 0.94);
-  --lg-surface-bg-strong: rgba(24, 44, 54, 0.98);
-  --lg-subcard-bg: rgba(15, 28, 34, 0.94);
-  --lg-sidebar-bg: rgba(15, 28, 34, 0.97);
-  --lg-topbar-bg: rgba(15, 28, 34, 0.98);
-  --lg-control-bg: rgba(27, 48, 58, 0.94);
-  --lg-control-hover-bg: rgba(15, 118, 110, 0.38);
-  --lg-dropdown-bg: #14252D;
-  --lg-modal-bg: #14252D;
-  --lg-border: rgba(94, 234, 212, 0.22);
-  --lg-border-outer: rgba(94, 234, 212, 0.28);
-  --lg-specular: inset 0 1px 0 rgba(255, 255, 255, 0.12), inset 0 -1px 0 rgba(6, 18, 24, 0.30);
-  --lg-shadow-sm: 0 6px 18px -4px rgba(6, 18, 24, 0.36), 0 1px 3px rgba(6, 18, 24, 0.22);
-  --lg-shadow-md: 0 12px 30px -8px rgba(6, 18, 24, 0.48), 0 2px 8px rgba(6, 18, 24, 0.28);
-  --lg-shadow-lg: 0 24px 48px -12px rgba(6, 18, 24, 0.62), 0 6px 18px rgba(6, 18, 24, 0.36);
+  --lg-surface-bg: rgba(22, 30, 36, 0.96);
+  --lg-surface-bg-strong: rgba(26, 36, 43, 0.98);
+  --lg-subcard-bg: rgba(16, 22, 26, 0.95);
+  --lg-sidebar-bg: rgba(16, 22, 26, 0.98);
+  --lg-topbar-bg: rgba(16, 22, 26, 0.98);
+  --lg-control-bg: rgba(30, 41, 48, 0.96);
+  --lg-control-hover-bg: rgba(44, 58, 68, 0.72);
+  --lg-dropdown-bg: #161E24;
+  --lg-modal-bg: #161E24;
+  --lg-border: rgba(148, 163, 184, 0.16);
+  --lg-border-outer: rgba(148, 163, 184, 0.20);
+  --lg-specular: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  --lg-shadow-sm: 0 4px 14px -4px rgba(0, 0, 0, 0.30), 0 1px 3px rgba(0, 0, 0, 0.18);
+  --lg-shadow-md: 0 10px 26px -8px rgba(0, 0, 0, 0.42), 0 2px 8px rgba(0, 0, 0, 0.22);
+  --lg-shadow-lg: 0 20px 42px -12px rgba(0, 0, 0, 0.56), 0 6px 16px rgba(0, 0, 0, 0.32);
 }
 
 /* Low-Spec PC Mode: Light Blur reduces GPU fill cost while keeping glass elegance */
@@ -956,22 +983,22 @@ html.dark .liquid-glass-control:hover:not(:disabled) {
 }
 
 .liquid-glass-nav-active {
-  background-image: linear-gradient(135deg, #0F766E 0%, #134E4A 100%);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28), 0 8px 18px -6px rgba(15, 118, 110, 0.48);
+  background-image: linear-gradient(135deg, #335252 0%, #243C3B 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 4px 12px -6px rgba(15, 23, 42, 0.32);
 }
 
-/* Primary Ocean Teal Action Button & Global Back Button */
+/* Primary Muted Slate-Teal Action Button & Global Back Button */
 .erp-btn-primary {
-  background-image: linear-gradient(135deg, #0F766E 0%, #134E4A 100%);
+  background-image: linear-gradient(135deg, #335252 0%, #243C3B 100%);
   color: #ffffff;
-  border: 1px solid rgba(15, 118, 110, 0.65);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25), 0 6px 16px -6px rgba(19, 78, 74, 0.45);
+  border: 1px solid rgba(51, 82, 82, 0.55);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 4px 12px -6px rgba(15, 23, 42, 0.30);
   transition: transform 120ms var(--lg-ease), box-shadow 130ms ease, filter 130ms ease;
 }
 
 .erp-btn-primary:hover:not(:disabled) {
-  filter: brightness(1.08);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.30), 0 10px 22px -6px rgba(19, 78, 74, 0.52);
+  filter: brightness(1.06);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 6px 16px -6px rgba(15, 23, 42, 0.34);
 }
 
 .erp-btn-primary:active:not(:disabled) {
@@ -979,27 +1006,27 @@ html.dark .liquid-glass-control:hover:not(:disabled) {
 }
 
 .erp-btn-soft {
-  background-color: rgba(230, 244, 241, 0.88);
-  color: #0F766E;
-  border: 1px solid rgba(153, 246, 228, 0.85);
+  background-color: #EEF2F3;
+  color: #293C3B;
+  border: 1px solid #CFD8DC;
   box-shadow: var(--lg-specular);
   transition: transform 120ms var(--lg-ease), background-color 125ms ease, border-color 125ms ease;
 }
 
 .erp-btn-soft:hover:not(:disabled) {
-  background-color: rgba(153, 246, 228, 0.45);
-  border-color: rgba(15, 118, 110, 0.45);
+  background-color: #E2E8EB;
+  border-color: #B4C2C7;
 }
 
 html.dark .erp-btn-soft {
-  background-color: rgba(15, 118, 110, 0.28);
-  color: #CCFBF1;
-  border-color: rgba(94, 234, 212, 0.32);
+  background-color: rgba(44, 58, 68, 0.52);
+  color: #DCE5E9;
+  border-color: rgba(148, 163, 184, 0.24);
 }
 
 html.dark .erp-btn-soft:hover:not(:disabled) {
-  background-color: rgba(15, 118, 110, 0.45);
-  border-color: rgba(94, 234, 212, 0.50);
+  background-color: rgba(58, 76, 89, 0.65);
+  border-color: rgba(148, 163, 184, 0.36);
 }
 
 .erp-back-btn {
@@ -1008,25 +1035,25 @@ html.dark .erp-btn-soft:hover:not(:disabled) {
   justify-content: center;
   gap: 0.375rem;
   background-color: var(--lg-control-bg);
-  color: #134E4A;
+  color: #29343A;
   border: 1px solid var(--lg-border-outer);
   box-shadow: var(--lg-specular), var(--lg-shadow-sm);
   transition: transform 120ms var(--lg-ease), background-color 125ms ease, border-color 125ms ease, color 125ms ease;
 }
 
 .erp-back-btn:hover:not(:disabled) {
-  background-color: #E6F4F1;
-  border-color: rgba(15, 118, 110, 0.42);
-  color: #0F766E;
+  background-color: #EDF1F3;
+  border-color: rgba(51, 65, 85, 0.28);
+  color: #11181C;
 }
 
 html.dark .erp-back-btn {
-  color: #CCFBF1;
+  color: #DCE5E9;
 }
 
 html.dark .erp-back-btn:hover:not(:disabled) {
-  background-color: rgba(15, 118, 110, 0.38);
-  border-color: rgba(94, 234, 212, 0.45);
+  background-color: rgba(44, 58, 68, 0.72);
+  border-color: rgba(148, 163, 184, 0.38);
   color: #ffffff;
 }
 
@@ -1041,24 +1068,24 @@ html.dark .erp-back-btn:hover:not(:disabled) {
   font-size: 10px;
   font-weight: 700;
   line-height: 1.25;
-  background-color: rgba(230, 244, 241, 0.92);
-  color: #134E4A;
-  border: 1px solid rgba(153, 246, 228, 0.95);
-  box-shadow: inset 0 -1px 0 rgba(19, 78, 74, 0.14);
+  background-color: #EEF1F3;
+  color: #29343A;
+  border: 1px solid #CFD8DC;
+  box-shadow: inset 0 -1px 0 rgba(15, 23, 42, 0.10);
 }
 
 html.dark .erp-kbd {
-  background-color: rgba(27, 48, 58, 0.92);
-  color: #CCFBF1;
-  border-color: rgba(94, 234, 212, 0.30);
-  box-shadow: inset 0 -1px 0 rgba(0, 0, 0, 0.35);
+  background-color: rgba(30, 41, 48, 0.92);
+  color: #D2DCE1;
+  border-color: rgba(148, 163, 184, 0.24);
+  box-shadow: inset 0 -1px 0 rgba(0, 0, 0, 0.32);
 }
 
-/* Harmonize all existing ERP module cards in light mode with crisp high-clarity surfaces & visible Teal borders (LCD + LED clear) */
+/* Harmonize existing ERP module cards in light mode with crisp subtle neutral borders */
 html:not(.dark):not([data-liquid-glass="off"]) .erp-module-viewport .bg-white.rounded-2xl,
 html:not(.dark):not([data-liquid-glass="off"]) .erp-module-viewport .bg-white.rounded-xl {
-  background-color: rgba(255, 255, 255, 0.97);
-  border-color: rgba(15, 118, 110, 0.26);
+  background-color: #ffffff;
+  border-color: rgba(51, 65, 85, 0.15);
   box-shadow: var(--lg-specular), var(--lg-shadow-sm);
 }
 
@@ -1467,19 +1494,19 @@ html[data-ui-animations="off"] .liquid-glass-nav-item:active {
 
 .erp-liquid-page-stage {
   animation: erpPageSmoothOpen 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
-  background: linear-gradient(135deg, rgba(255, 255, 255, 0.78), rgba(230, 244, 241, 0.62));
-  backdrop-filter: blur(16px) saturate(135%);
-  -webkit-backdrop-filter: blur(16px) saturate(135%);
-  border: 1px solid rgba(153, 246, 228, 0.55);
+  background: rgba(255, 255, 255, 0.88);
+  backdrop-filter: blur(10px) saturate(108%);
+  -webkit-backdrop-filter: blur(10px) saturate(108%);
+  border: 1px solid rgba(51, 65, 85, 0.14);
   border-radius: 1rem;
-  box-shadow: 0 8px 32px -12px rgba(19, 78, 74, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.65);
+  box-shadow: 0 6px 24px -12px rgba(15, 23, 42, 0.10), inset 0 1px 0 rgba(255, 255, 255, 0.75);
   padding: 0.65rem;
 }
 
 .dark .erp-liquid-page-stage {
-  background: linear-gradient(135deg, rgba(15, 28, 34, 0.82), rgba(16, 40, 46, 0.72));
-  border-color: rgba(94, 234, 212, 0.18);
-  box-shadow: 0 10px 36px -12px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  background: rgba(20, 27, 32, 0.90);
+  border-color: rgba(148, 163, 184, 0.16);
+  box-shadow: 0 8px 28px -12px rgba(0, 0, 0, 0.40), inset 0 1px 0 rgba(255, 255, 255, 0.04);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -1515,14 +1542,12 @@ html[data-ui-animations="off"] .liquid-glass-nav-item:active {
   padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
   padding-left: max(0.85rem, env(safe-area-inset-left));
   padding-right: max(0.85rem, env(safe-area-inset-right));
-  /* Light Theme: Crisp Ocean Mint & Ice-Teal backdrop */
-  background-color: #EDF5F5;
+  /* Light Theme: Clean calm neutral backdrop */
+  background-color: #F3F5F6;
   background-image:
-    radial-gradient(60rem circle at 8% 12%, rgba(15, 118, 110, 0.18), transparent 52%),
-    radial-gradient(52rem circle at 92% 14%, rgba(6, 182, 212, 0.14), transparent 50%),
-    radial-gradient(50rem circle at 82% 88%, rgba(16, 185, 129, 0.14), transparent 54%),
-    linear-gradient(145deg, #f0fdfa 0%, #e6f4f1 46%, #e0f2fe 100%);
-  color: #0F1F24;
+    radial-gradient(56rem circle at 12% 12%, rgba(71, 85, 105, 0.06), transparent 52%),
+    linear-gradient(155deg, #f8fafa 0%, #eff2f3 55%, #f3f5f6 100%);
+  color: #1A2428;
 }
 
 /* Desktop Auto-Fit Full Display: entire Login Portal fits in ONE single screen without top/bottom clipping or scrolling */
@@ -1537,23 +1562,21 @@ html[data-ui-animations="off"] .liquid-glass-nav-item:active {
 }
 
 html.dark .login-glass-canvas {
-  /* Dark Glass Theme: Deep Abyssal Ocean Teal & Emerald-Cyan Liquid Glass */
-  background-color: #05181D;
+  /* Dark Glass Theme: Calm deep charcoal-slate */
+  background-color: #0E1418;
   background-image:
-    radial-gradient(68rem circle at 10% 18%, rgba(20, 184, 166, 0.44), transparent 50%),
-    radial-gradient(58rem circle at 88% 18%, rgba(16, 185, 129, 0.38), transparent 50%),
-    radial-gradient(54rem circle at 78% 72%, rgba(6, 182, 212, 0.34), transparent 52%),
-    radial-gradient(52rem circle at 22% 84%, rgba(15, 118, 110, 0.42), transparent 54%),
-    linear-gradient(135deg, #04191e 0%, #072c33 34%, #0b3a3c 66%, #062624 100%);
-  color: #f0fdfa;
+    radial-gradient(60rem circle at 14% 18%, rgba(71, 104, 104, 0.16), transparent 52%),
+    radial-gradient(54rem circle at 84% 76%, rgba(56, 78, 96, 0.14), transparent 54%),
+    linear-gradient(145deg, #0d1317 0%, #121a20 50%, #0f161b 100%);
+  color: #e6edf0;
 }
 
-/* Soft luminous ambient light ribbons (pure CSS, pointer-events: none) */
+/* Soft subtle ambient light ribbons (pure CSS, pointer-events: none) */
 .login-glass-ribbon {
   position: absolute;
   pointer-events: none;
   border-radius: 9999px;
-  opacity: 0.55;
+  opacity: 0.25;
   transform: translate3d(0, 0, 0);
 }
 
@@ -1562,7 +1585,7 @@ html.dark .login-glass-canvas {
   left: -8rem;
   width: 34rem;
   height: 24rem;
-  background: radial-gradient(ellipse at center, rgba(45, 212, 191, 0.36) 0%, transparent 70%);
+  background: radial-gradient(ellipse at center, rgba(100, 130, 130, 0.22) 0%, transparent 70%);
 }
 
 .login-glass-ribbon--right {
@@ -1570,62 +1593,59 @@ html.dark .login-glass-canvas {
   right: -10rem;
   width: 34rem;
   height: 26rem;
-  background: radial-gradient(ellipse at center, rgba(16, 185, 129, 0.32) 0%, transparent 70%);
+  background: radial-gradient(ellipse at center, rgba(80, 108, 124, 0.18) 0%, transparent 70%);
 }
 
 html:not(.dark) .login-glass-ribbon--top {
-  background: radial-gradient(ellipse at center, rgba(255, 255, 255, 0.72) 0%, transparent 70%);
+  background: radial-gradient(ellipse at center, rgba(255, 255, 255, 0.65) 0%, transparent 70%);
 }
 
 html:not(.dark) .login-glass-ribbon--right {
-  background: radial-gradient(ellipse at center, rgba(15, 118, 110, 0.12) 0%, transparent 70%);
+  background: radial-gradient(ellipse at center, rgba(71, 85, 105, 0.06) 0%, transparent 70%);
 }
 
-/* Main Frosted Liquid Glass Stage Container (crisp on both LCD & LED monitors) */
+/* Main Frosted Liquid Glass Stage Container (calm neutral borders) */
 .login-glass-stage {
   position: relative;
   border-radius: 1.75rem;
-  background: rgba(255, 255, 255, 0.96);
-  border: 1.5px solid rgba(15, 118, 110, 0.28);
+  background: rgba(255, 255, 255, 0.97);
+  border: 1px solid rgba(51, 65, 85, 0.16);
   box-shadow:
     inset 0 1px 0 #ffffff,
-    0 20px 44px -16px rgba(15, 58, 62, 0.20),
-    0 0 0 1px rgba(204, 251, 241, 0.9);
-  -webkit-backdrop-filter: blur(8px) saturate(120%);
-  backdrop-filter: blur(8px) saturate(120%);
+    0 18px 38px -16px rgba(15, 23, 42, 0.14);
+  -webkit-backdrop-filter: blur(8px) saturate(108%);
+  backdrop-filter: blur(8px) saturate(108%);
 }
 
 html.dark .login-glass-stage {
   background: linear-gradient(
     180deg,
-    rgba(13, 62, 68, 0.42) 0%,
-    rgba(8, 32, 38, 0.56) 100%
+    rgba(22, 30, 36, 0.88) 0%,
+    rgba(16, 22, 26, 0.92) 100%
   );
-  border: 1px solid rgba(94, 234, 212, 0.34);
+  border: 1px solid rgba(148, 163, 184, 0.20);
   box-shadow:
-    inset 0 1.5px 0 rgba(255, 255, 255, 0.28),
-    inset 0 -1px 0 rgba(45, 212, 191, 0.18),
-    0 28px 64px -18px rgba(2, 14, 18, 0.72),
-    0 0 36px -12px rgba(45, 212, 191, 0.28);
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    0 24px 52px -18px rgba(0, 0, 0, 0.62);
 }
 
 /* Overlapping Crest Badge ("Login Portal") */
 .login-glass-crest {
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.92) 0%, rgba(204, 251, 241, 0.82) 100%);
-  border: 1px solid rgba(255, 255, 255, 0.95);
+  background: linear-gradient(180deg, #ffffff 0%, #f1f4f5 100%);
+  border: 1px solid rgba(51, 65, 85, 0.16);
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 1),
-    0 10px 24px -8px rgba(15, 118, 110, 0.28);
-  -webkit-backdrop-filter: blur(14px) saturate(160%);
-  backdrop-filter: blur(14px) saturate(160%);
+    0 8px 18px -8px rgba(15, 23, 42, 0.16);
+  -webkit-backdrop-filter: blur(10px) saturate(110%);
+  backdrop-filter: blur(10px) saturate(110%);
 }
 
 html.dark .login-glass-crest {
-  background: linear-gradient(180deg, rgba(15, 118, 110, 0.52) 0%, rgba(17, 94, 89, 0.58) 100%);
-  border: 1px solid rgba(153, 246, 228, 0.46);
+  background: linear-gradient(180deg, rgba(32, 44, 52, 0.92) 0%, rgba(22, 30, 36, 0.94) 100%);
+  border: 1px solid rgba(148, 163, 184, 0.26);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.38),
-    0 12px 28px -8px rgba(2, 14, 18, 0.6);
+    inset 0 1px 0 rgba(255, 255, 255, 0.12),
+    0 10px 22px -8px rgba(0, 0, 0, 0.50);
 }
 
 /* Top Bar & Floating Glass Controls */
@@ -1722,19 +1742,19 @@ html.dark .login-portal-card:hover {
     0 0 28px -8px rgba(45, 212, 191, 0.38);
 }
 
-/* Accent Tints for Each Portal Card */
+/* Calm Accent Tints for Each Portal Card */
 .login-portal-card--admin {
-  background: linear-gradient(165deg, rgba(240, 253, 250, 0.90) 0%, rgba(204, 251, 241, 0.78) 100%);
+  background: linear-gradient(165deg, #f8fafa 0%, #eef2f2 100%);
 }
 html.dark .login-portal-card--admin {
-  background: linear-gradient(165deg, rgba(20, 184, 166, 0.30) 0%, rgba(15, 118, 110, 0.26) 52%, rgba(17, 94, 89, 0.34) 100%);
+  background: linear-gradient(165deg, rgba(44, 68, 68, 0.34) 0%, rgba(26, 38, 42, 0.62) 100%);
 }
 
 .login-portal-card--staff {
-  background: linear-gradient(165deg, rgba(255, 251, 235, 0.90) 0%, rgba(254, 243, 199, 0.78) 100%);
+  background: linear-gradient(165deg, #faf9f6 0%, #f2efe8 100%);
 }
 html.dark .login-portal-card--staff {
-  background: linear-gradient(165deg, rgba(245, 158, 11, 0.26) 0%, rgba(217, 119, 6, 0.24) 52%, rgba(146, 64, 14, 0.32) 100%);
+  background: linear-gradient(165deg, rgba(84, 68, 44, 0.28) 0%, rgba(34, 30, 26, 0.62) 100%);
 }
 
 /* Glossy Liquid Glass Form Panel & Inputs (High Contrast & Large Readable Fields) */

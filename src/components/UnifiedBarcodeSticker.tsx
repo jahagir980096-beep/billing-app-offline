@@ -682,7 +682,7 @@ export function buildUnifiedStickerItem(
     itemCode,
     color: raw.color,
     warrantyPeriod: raw.warrantyPeriod,
-    currency: raw.currency || currency,
+    currency: currency || raw.currency,
   };
 }
 
@@ -711,8 +711,8 @@ export function toZebraRenderableItem(
     ram: item.ram,
     storage: item.storage,
     priceCode: canViewPricePoints ? item.priceCode : undefined,
-    sellingPriceText: effectivePrice > 0 ? formatStrictStickerPrice(effectivePrice, item.currency || 'QAR') : '',
-    currency: item.currency || 'QAR',
+    sellingPriceText: effectivePrice > 0 ? formatStrictStickerPrice(effectivePrice, erpStore.settings.currency || item.currency || 'QAR') : '',
+    currency: erpStore.settings.currency || item.currency || 'QAR',
     distributorName: item.distributorName?.trim() || undefined,
     barcode: item.barcode,
     itemCode: safeFallbackItemCode || undefined,
@@ -1879,8 +1879,8 @@ export const UnifiedBarcodeStickerCard: React.FC<UnifiedBarcodeStickerCardProps>
       : 0;
   const priceText = cfg.showSellingPrice
     ? effectivePrice > 0
-      ? formatStrictStickerPrice(effectivePrice, item.currency || 'QAR')
-      : formatZeroStickerPrice(item.currency || 'QAR')
+      ? formatStrictStickerPrice(effectivePrice, erpStore.settings.currency || item.currency || 'QAR')
+      : formatZeroStickerPrice(erpStore.settings.currency || item.currency || 'QAR')
     : '';
   const showCodeValue = cfg.showPriceCode && canViewPricePoints && Boolean(item.priceCode);
   const canonicalBarcode = (item.barcode || item.itemCode || '000001').trim();

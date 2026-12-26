@@ -46,6 +46,7 @@ import {
   isDirectoryPickerSupported,
   selectLocalBackupFolder,
   writeZipBackupToLocalFolder,
+  saveSilentLocalAutoBackup,
 } from '../services/localFolderBackup';
 import { extractJsonTextFromZip } from '../utils/zipStore';
 import { formatQatarDateTime } from '../utils/qatarDate';
@@ -510,7 +511,13 @@ export const AuditLogsView: React.FC<AuditLogsViewProps> = ({
     setErrMsg(null);
     setMsg(null);
     try {
-      await erpStore.flushOfflineSnapshotNow().catch(() => {});
+      await erpStore.flushOfflineSnapshotNow('manual').catch(() => {});
+      if (OFFLINE_ONLY_MODE) {
+        await saveSilentLocalAutoBackup(erpStore.exportFullDatabase()).catch(() => {});
+        setMsg(t('Instant local snapshot saved & verified in IndexedDB + PC local auto-backup vault.'));
+        await refreshHealthMetrics();
+        return;
+      }
       if (typeof navigator !== 'undefined' && !navigator.onLine) {
         const queued = await erpStore.queueOfflineCloudBackup('manual', currentUser.name, currentUser.role);
         setMsg(`Offline Mode: Backup ${queued.id} saved in IndexedDB & queued (Sync Pending) — will auto-sync to Firestore when online.`);
@@ -579,7 +586,7 @@ export const AuditLogsView: React.FC<AuditLogsViewProps> = ({
       const updatedStatus = await getSavedLocalBackupFolder();
       setLocalFolderStatus(updatedStatus);
       let cloudSuffix = '';
-      if (erpStore.isOnline && !isReadOnly) {
+      if (!OFFLINE_ONLY_MODE && erpStore.isOnline && !isReadOnly) {
         try {
           const cloudRec = await erpStore.createCloudBackup('manual', currentUser.name, currentUser.role);
           cloudSuffix = ` + Firestore Cloud Backup (${cloudRec.isChunked ? `${cloudRec.chunkCount} chunks` : 'verified'})`;
@@ -1533,17 +1540,21 @@ export const AuditLogsView: React.FC<AuditLogsViewProps> = ({
               </div>
 
               <div className="flex flex-wrap gap-2.5">
-                {!OFFLINE_ONLY_MODE && (
-                  <button
-                    type="button"
-                    disabled={isReadOnly || erpStore.backupInProgress}
-                    onClick={handleManualCloudBackup}
-                    className="px-4 py-2.5 bg-cyan-600 hover:bg-cyan-500 disabled:opacity-50 text-white rounded-xl font-bold flex items-center gap-2 shadow transition"
-                  >
-                    <RefreshCw className={`w-4 h-4 ${erpStore.backupInProgress ? 'animate-spin' : ''}`} />
-                    {erpStore.backupInProgress ? t('Saving to Cloud...') : t('Create Verified Cloud Backup')}
-                  </button>
-                )}
+                <button
+                  type="button"
+                  disabled={isReadOnly || erpStore.backupInProgress}
+                  onClick={handleManualCloudBackup}
+                  className="px-4 py-2.5 bg-cyan-600 hover:bg-cyan-500 disabled:opacity-50 text-white rounded-xl font-bold flex items-center gap-2 shadow transition"
+                >
+                  <RefreshCw className={`w-4 h-4 ${erpStore.backupInProgress ? 'animate-spin' : ''}`} />
+                  {erpStore.backupInProgress
+                    ? OFFLINE_ONLY_MODE
+                      ? t('Saving Snapshot...')
+                      : t('Saving to Cloud...')
+                    : OFFLINE_ONLY_MODE
+                    ? t('Save Instant Local Snapshot')
+                    : t('Create Verified Cloud Backup')}
+                </button>
                 <button
                   type="button"
                   disabled={isReadOnly || localFolderBusy}

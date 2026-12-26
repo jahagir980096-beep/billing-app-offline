@@ -570,8 +570,9 @@ export const MobileInventoryView: React.FC<MobileInventoryViewProps> = ({
         <UnifiedAddProductModal
           isOpen={isAddProductOpen}
           currentUser={currentUser}
+          mode="dashboard"
           onClose={() => setIsAddProductOpen(false)}
-          onProductSaved={() => {
+          onProductCreated={() => {
             setIsAddProductOpen(false);
             setStoreTick((n) => n + 1);
           }}

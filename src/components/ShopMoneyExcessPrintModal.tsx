@@ -142,6 +142,7 @@ function renderSingleReceiptSheet(
   copyIndex: number,
   totalCopies: number
 ): string {
+  const cur = erpStore.settings.currency || 'QAR';
   const { record, branchId, branchName } = payload;
   const thermal = isThermalPaperSize(paperSize);
   const compact58 = paperSize === '58mm';
@@ -218,7 +219,7 @@ function renderSingleReceiptSheet(
                   isAdjusted && record.adjustmentDate ? ` (${escapeHtml(formatDisplayDate(record.adjustmentDate))})` : ''
                 }</div>
               </td>
-              <td style="padding: 5px 2px; text-align: ${valueAlign}; font-weight: 800; direction: ltr; vertical-align: top;">QAR ${escapeHtml(formatQar(record.amount))}</td>
+              <td style="padding: 5px 2px; text-align: ${valueAlign}; font-weight: 800; direction: ltr; vertical-align: top;">${cur} ${escapeHtml(formatQar(record.amount))}</td>
             </tr>
           </tbody>
         </table>
@@ -226,7 +227,7 @@ function renderSingleReceiptSheet(
         <table style="width: 100%; border-collapse: collapse; margin-bottom: 10px;">
           <tr>
             <td style="padding: 5px 0; text-align: ${keyAlign}; font-size: ${baseFont + 1}px; font-weight: 900; text-transform: uppercase;">${escapeHtml(t('Total Amount'))}</td>
-            <td style="padding: 5px 0; text-align: ${valueAlign}; font-size: ${baseFont + 2}px; font-weight: 900; direction: ltr;">QAR ${escapeHtml(formatQar(record.amount))}</td>
+            <td style="padding: 5px 0; text-align: ${valueAlign}; font-size: ${baseFont + 2}px; font-weight: 900; direction: ltr;">${cur} ${escapeHtml(formatQar(record.amount))}</td>
           </tr>
         </table>
 
@@ -280,7 +281,7 @@ function renderSingleReceiptSheet(
             <th style="padding: 8px 10px; border: 1px solid #134E4A; text-align: ${keyAlign}; font-weight: 800;">${escapeHtml(t('Description'))}</th>
             <th style="padding: 8px 10px; border: 1px solid #134E4A; text-align: ${keyAlign}; font-weight: 800;">${escapeHtml(t('shopMoneyExcess.colInvoiceNo'))}</th>
             <th style="padding: 8px 10px; border: 1px solid #134E4A; text-align: ${keyAlign}; font-weight: 800;">${escapeHtml(t('Status'))}</th>
-            <th style="padding: 8px 10px; border: 1px solid #134E4A; text-align: ${valueAlign}; font-weight: 800; width: 140px;">${escapeHtml(t('Amount'))} (QAR)</th>
+            <th style="padding: 8px 10px; border: 1px solid #134E4A; text-align: ${valueAlign}; font-weight: 800; width: 140px;">${escapeHtml(t('Amount'))} (${cur})</th>
           </tr>
         </thead>
         <tbody>
@@ -305,11 +306,11 @@ function renderSingleReceiptSheet(
         <table style="width: ${isA5 ? '230px' : '270px'}; border-collapse: collapse; font-size: ${isA5 ? 12 : 13}px;">
           <tr>
             <td style="padding: 6px 10px; border: 1px solid #cbd5e1; font-weight: 700; color: #475569;">${escapeHtml(t('Subtotal'))}</td>
-            <td style="padding: 6px 10px; border: 1px solid #cbd5e1; text-align: ${valueAlign}; font-weight: 800; direction: ltr;">QAR ${escapeHtml(formatQar(record.amount))}</td>
+            <td style="padding: 6px 10px; border: 1px solid #cbd5e1; text-align: ${valueAlign}; font-weight: 800; direction: ltr;">${cur} ${escapeHtml(formatQar(record.amount))}</td>
           </tr>
           <tr style="background: #134E4A; color: #ffffff;">
             <td style="padding: 8px 10px; border: 1px solid #134E4A; font-weight: 900; text-transform: uppercase;">${escapeHtml(t('Total Amount'))}</td>
-            <td style="padding: 8px 10px; border: 1px solid #134E4A; text-align: ${valueAlign}; font-weight: 900; font-size: ${isA5 ? 14 : 16}px; direction: ltr;">QAR ${escapeHtml(formatQar(record.amount))}</td>
+            <td style="padding: 8px 10px; border: 1px solid #134E4A; text-align: ${valueAlign}; font-weight: 900; font-size: ${isA5 ? 14 : 16}px; direction: ltr;">${cur} ${escapeHtml(formatQar(record.amount))}</td>
           </tr>
         </table>
       </div>
@@ -336,6 +337,7 @@ function renderRegisterStatementSheet(
   copyIndex: number,
   totalCopies: number
 ): string {
+  const cur = erpStore.settings.currency || 'QAR';
   const { records, summary, branchId, branchName, filterLabel } = payload;
   const thermal = isThermalPaperSize(paperSize);
   const compact58 = paperSize === '58mm';
@@ -382,7 +384,7 @@ function renderRegisterStatementSheet(
           <div style="border-bottom: 1px dotted #94a3b8; padding: 5px 0;">
             <div style="display: flex; justify-content: space-between; font-weight: 800;">
               <span style="font-family: ${getPrintFontStack()}; direction: ltr;">${escapeHtml(rec.invoiceNumber)}</span>
-              <span style="direction: ltr;">QAR ${escapeHtml(formatQar(rec.amount))}</span>
+              <span style="direction: ltr;">${cur} ${escapeHtml(formatQar(rec.amount))}</span>
             </div>
             <div style="display: flex; justify-content: space-between; font-size: ${Math.max(8.5, baseFont - 1.5)}px; color: #334155;">
               <span style="direction: ltr;">${escapeHtml(formatDisplayDate(rec.date))}</span>
@@ -400,15 +402,15 @@ function renderRegisterStatementSheet(
         <table style="width: 100%; border-collapse: collapse; margin-bottom: 8px; border-bottom: 1.5px dashed #000000;">
           <tr>
             <td style="padding: 3px 0; text-align: ${keyAlign}; font-weight: 700;">${escapeHtml(t('shopMoneyExcess.totalExcessTitle'))}</td>
-            <td style="padding: 3px 0; text-align: ${valueAlign}; font-weight: 900; direction: ltr;">QAR ${escapeHtml(formatQar(summary.totalShopMoneyAccess))}</td>
+            <td style="padding: 3px 0; text-align: ${valueAlign}; font-weight: 900; direction: ltr;">${cur} ${escapeHtml(formatQar(summary.totalShopMoneyAccess))}</td>
           </tr>
           <tr>
             <td style="padding: 3px 0; text-align: ${keyAlign}; font-weight: 700;">${escapeHtml(t('shopMoneyExcess.pendingExcessTitle'))}</td>
-            <td style="padding: 3px 0; text-align: ${valueAlign}; font-weight: 800; direction: ltr;">QAR ${escapeHtml(formatQar(summary.pendingAmount))}</td>
+            <td style="padding: 3px 0; text-align: ${valueAlign}; font-weight: 800; direction: ltr;">${cur} ${escapeHtml(formatQar(summary.pendingAmount))}</td>
           </tr>
           <tr>
             <td style="padding: 3px 0; text-align: ${keyAlign}; font-weight: 700;">${escapeHtml(t('shopMoneyExcess.adjustedAmountTitle'))}</td>
-            <td style="padding: 3px 0; text-align: ${valueAlign}; font-weight: 800; direction: ltr;">QAR ${escapeHtml(formatQar(summary.adjustedAmount))}</td>
+            <td style="padding: 3px 0; text-align: ${valueAlign}; font-weight: 800; direction: ltr;">${cur} ${escapeHtml(formatQar(summary.adjustedAmount))}</td>
           </tr>
         </table>
 
@@ -449,15 +451,15 @@ function renderRegisterStatementSheet(
         <tr>
           <td style="width: 33.3%; padding: 8px 10px; border: 1px solid #99f6e4; background: #f0fdfa;">
             <div style="font-size: 10px; font-weight: 700; color: #0f766e;">${escapeHtml(t('shopMoneyExcess.totalExcessTitle'))}</div>
-            <div style="font-size: ${isA5 ? 15 : 18}px; font-weight: 900; margin-top: 2px; direction: ltr;">QAR ${escapeHtml(formatQar(summary.totalShopMoneyAccess))}</div>
+            <div style="font-size: ${isA5 ? 15 : 18}px; font-weight: 900; margin-top: 2px; direction: ltr;">${cur} ${escapeHtml(formatQar(summary.totalShopMoneyAccess))}</div>
           </td>
           <td style="width: 33.3%; padding: 8px 10px; border: 1px solid #fde68a; background: #fffbeb;">
             <div style="font-size: 10px; font-weight: 700; color: #92400e;">${escapeHtml(t('shopMoneyExcess.pendingExcessTitle'))}</div>
-            <div style="font-size: ${isA5 ? 15 : 18}px; font-weight: 900; margin-top: 2px; direction: ltr;">QAR ${escapeHtml(formatQar(summary.pendingAmount))}</div>
+            <div style="font-size: ${isA5 ? 15 : 18}px; font-weight: 900; margin-top: 2px; direction: ltr;">${cur} ${escapeHtml(formatQar(summary.pendingAmount))}</div>
           </td>
           <td style="width: 33.3%; padding: 8px 10px; border: 1px solid #a7f3d0; background: #ecfdf5;">
             <div style="font-size: 10px; font-weight: 700; color: #065f46;">${escapeHtml(t('shopMoneyExcess.adjustedAmountTitle'))}</div>
-            <div style="font-size: ${isA5 ? 15 : 18}px; font-weight: 900; margin-top: 2px; direction: ltr;">QAR ${escapeHtml(formatQar(summary.adjustedAmount))}</div>
+            <div style="font-size: ${isA5 ? 15 : 18}px; font-weight: 900; margin-top: 2px; direction: ltr;">${cur} ${escapeHtml(formatQar(summary.adjustedAmount))}</div>
           </td>
         </tr>
       </table>

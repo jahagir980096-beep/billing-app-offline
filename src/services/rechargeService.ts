@@ -61,12 +61,13 @@ export function round2(value: number): number {
   return Math.round((Number(value) || 0) * 100) / 100;
 }
 
-export function formatQar(value: number): string {
+export function formatQar(value: number, currencyCode: string = 'QAR'): string {
   const num = Number.isFinite(Number(value)) ? Number(value) : 0;
+  const cur = String(currencyCode || 'QAR').toUpperCase();
   return `${num.toLocaleString('en-US', {
     minimumFractionDigits: 2,
     maximumFractionDigits: 2,
-  })} QAR`;
+  })} ${cur}`;
 }
 
 export function formatAmountPlain(value: number): string {

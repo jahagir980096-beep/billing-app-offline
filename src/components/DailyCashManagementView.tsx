@@ -96,6 +96,7 @@ const ROLE_OPTIONS: { key: CashCollectorRole; label: string }[] = [
 ];
 
 export const DailyCashManagementView: React.FC<DailyCashManagementViewProps> = ({ currentUser, onBack, onDirtyChange }) => {
+  const currency = erpStore.settings.currency || 'QAR';
   const { t, dir, isRtl } = useLanguage();
   const [storeTick, setStoreTick] = useState(0);
   const isOwner = isSuperAdmin(currentUser.role);
@@ -656,7 +657,7 @@ export const DailyCashManagementView: React.FC<DailyCashManagementViewProps> = (
         selectedDate
       );
       setActionSuccess(
-        `${erpStore.getClosingCategoryLabel(selectedCategory)} (${erpStore.getShiftSlotLabel(selectedShift)}) drawer opened with QAR ${amount.toFixed(2)}`
+        `${erpStore.getClosingCategoryLabel(selectedCategory)} (${erpStore.getShiftSlotLabel(selectedShift)}) drawer opened with ${currency} ${amount.toFixed(2)}`
       );
       setTimeout(() => setActionSuccess(null), 4000);
     } catch (err: any) {
@@ -695,7 +696,7 @@ export const DailyCashManagementView: React.FC<DailyCashManagementViewProps> = (
       setTeaAmountInput('');
       setTeaNoteInput('');
       setShowTeaQuickForm(false);
-      setActionSuccess(`Tea / Tip Expense QAR ${amt.toFixed(2)} recorded and deducted from Cash.`);
+      setActionSuccess(`Tea / Tip Expense ${currency} ${amt.toFixed(2)} recorded and deducted from Cash.`);
       setTimeout(() => setActionSuccess(null), 4000);
     } catch (err: any) {
       setActionError(err.message);
@@ -744,7 +745,7 @@ export const DailyCashManagementView: React.FC<DailyCashManagementViewProps> = (
       setActualCountedInput('');
       setDiscrepancyReasonInput('');
       setCollectorPassword('');
-      const successText = `${erpStore.getClosingCategoryLabel(selectedCategory)} (${erpStore.getShiftSlotLabel(selectedShift)}) marked CLOSED & LOCKED — Cash QAR ${counted.toFixed(2)} handed over to ${closed.collectedByRoleLabel}: ${closed.collectedByName}.`;
+      const successText = `${erpStore.getClosingCategoryLabel(selectedCategory)} (${erpStore.getShiftSlotLabel(selectedShift)}) marked CLOSED & LOCKED — Cash ${currency} ${counted.toFixed(2)} handed over to ${closed.collectedByRoleLabel}: ${closed.collectedByName}.`;
       setActionSuccess(successText);
       if (typeof window !== 'undefined') {
         window.dispatchEvent(
@@ -1073,7 +1074,7 @@ export const DailyCashManagementView: React.FC<DailyCashManagementViewProps> = (
             metric2Value: openCnt,
             metric2Alert: openCnt > 0,
             amountLabel: t('Amount'),
-            amountValue: `QAR ${cashSum.toFixed(2)}`,
+            amountValue: `${currency} ${cashSum.toFixed(2)}`,
           };
         });
         return (
@@ -1090,7 +1091,7 @@ export const DailyCashManagementView: React.FC<DailyCashManagementViewProps> = (
                 metric2Value: totOpen,
                 metric2Alert: totOpen > 0,
                 amountLabel: t('Amount'),
-                amountValue: `QAR ${totCash.toFixed(2)}`,
+                amountValue: `${currency} ${totCash.toFixed(2)}`,
               }}
               mode={drawerBranchId === 'ALL' ? 'ALL' : 'SINGLE'}
               selectedBranchId={drawerBranchId}
@@ -1199,7 +1200,7 @@ export const DailyCashManagementView: React.FC<DailyCashManagementViewProps> = (
                   {t('Mobile Repairing Isolated Closing — separated from Mobile & Watch with its own independent closing lock and dedicated print receipt.')}
                 </span>
                 <span className="font-mono font-black ltr-keep shrink-0">
-                  QAR {repairingSummary.totalDailySales.toFixed(2)}
+                  {currency} {repairingSummary.totalDailySales.toFixed(2)}
                 </span>
               </div>
             )}
@@ -1303,10 +1304,10 @@ export const DailyCashManagementView: React.FC<DailyCashManagementViewProps> = (
                       : 'text-emerald-700 dark:text-emerald-300'
                   }`}
                 >
-                  QAR {liveSummary.totalCashNet.toFixed(2)}
+                  {currency} {liveSummary.totalCashNet.toFixed(2)}
                 </div>
                 <span className="text-[9.5px] font-mono text-emerald-700/80 dark:text-emerald-400/80 ltr-keep block">
-                  {t('Expected Drawer')}: QAR {liveSummary.expectedClosingCash.toFixed(2)}
+                  {t('Expected Drawer')}: {currency} {liveSummary.expectedClosingCash.toFixed(2)}
                 </span>
                 {(liveSummary.totalCashReturns > 0 ||
                   liveSummary.cashPurchasesOnly > 0 ||
@@ -1328,17 +1329,17 @@ export const DailyCashManagementView: React.FC<DailyCashManagementViewProps> = (
                 return (
                   <div
                     className="flex-1 min-w-[140px] px-3 py-2 rounded-xl bg-rose-50/80 dark:bg-rose-950/25 border-2 border-rose-300 dark:border-rose-800/70"
-                    title={`${t('Cash Return')}: -QAR ${liveSummary.totalCashReturns.toFixed(2)} | ${t('Total Return')}: QAR ${headlineReturn.toFixed(2)}`}
+                    title={`${t('Cash Return')}: -${currency} ${liveSummary.totalCashReturns.toFixed(2)} | ${t('Total Return')}: ${currency} ${headlineReturn.toFixed(2)}`}
                   >
                     <span className="text-[10px] font-black uppercase tracking-wide text-rose-700 dark:text-rose-300 flex items-center gap-1">
                       <RotateCcw className="w-3 h-3" /> {t('Cash Return')}
                     </span>
                     <div className="text-lg sm:text-xl font-mono font-black text-rose-700 dark:text-rose-300 tabular-nums ltr-keep mt-0.5">
-                      {headlineReturn > 0 ? '-' : ''}QAR {headlineReturn.toFixed(2)}
+                      {headlineReturn > 0 ? '-' : ''}{currency} {headlineReturn.toFixed(2)}
                     </div>
                     {liveSummary.salesReturnsTotal > liveSummary.totalCashReturns && (
                       <span className="text-[9.5px] font-mono text-rose-600/90 dark:text-rose-400 ltr-keep block">
-                        {t('Cash Deducted')}: {liveSummary.totalCashReturns > 0 ? '-' : ''}QAR {liveSummary.totalCashReturns.toFixed(2)}
+                        {t('Cash Deducted')}: {liveSummary.totalCashReturns > 0 ? '-' : ''}{currency} {liveSummary.totalCashReturns.toFixed(2)}
                       </span>
                     )}
                   </div>
@@ -1351,11 +1352,11 @@ export const DailyCashManagementView: React.FC<DailyCashManagementViewProps> = (
                   <CreditCard className="w-3 h-3" /> {t('ATM / Card')}
                 </span>
                 <div className="text-base sm:text-lg font-mono font-black text-cyan-800 dark:text-cyan-200 tabular-nums ltr-keep mt-0.5">
-                  QAR {liveSummary.cardSalesNet.toFixed(2)}
+                  {currency} {liveSummary.cardSalesNet.toFixed(2)}
                 </div>
                 {liveSummary.cardSalesTotal > 0 && Math.abs(liveSummary.cardSalesTotal - liveSummary.cardSalesNet) > 0.009 && (
                   <span className="text-[9.5px] font-mono text-indigo-700 dark:text-indigo-300 ltr-keep">
-                    {t('Gross')}: QAR {liveSummary.cardSalesTotal.toFixed(2)}
+                    {t('Gross')}: {currency} {liveSummary.cardSalesTotal.toFixed(2)}
                   </span>
                 )}
               </div>
@@ -1366,7 +1367,7 @@ export const DailyCashManagementView: React.FC<DailyCashManagementViewProps> = (
                   {t('Bank Transfer')}
                 </span>
                 <div className="text-base sm:text-lg font-mono font-black text-slate-900 dark:text-white tabular-nums ltr-keep mt-0.5">
-                  QAR {liveSummary.bankSalesTotal.toFixed(2)}
+                  {currency} {liveSummary.bankSalesTotal.toFixed(2)}
                 </div>
               </div>
 
@@ -1376,7 +1377,7 @@ export const DailyCashManagementView: React.FC<DailyCashManagementViewProps> = (
                   {t('Total Sales')}
                 </span>
                 <div className="text-base sm:text-lg font-mono font-black tabular-nums ltr-keep mt-0.5 text-white">
-                  QAR {liveSummary.totalDailySales.toFixed(2)}
+                  {currency} {liveSummary.totalDailySales.toFixed(2)}
                 </div>
                 {liveSummary.salesReturnsTotal > 0 && (
                   <span
@@ -1384,7 +1385,7 @@ export const DailyCashManagementView: React.FC<DailyCashManagementViewProps> = (
                       liveSummary.netDailySales < 0 ? 'text-rose-300' : 'text-slate-300'
                     }`}
                   >
-                    {t('Net')}: QAR {liveSummary.netDailySales.toFixed(2)} (−{liveSummary.salesReturnsTotal.toFixed(2)})
+                    {t('Net')}: {currency} {liveSummary.netDailySales.toFixed(2)} (−{liveSummary.salesReturnsTotal.toFixed(2)})
                   </span>
                 )}
               </div>
@@ -1424,7 +1425,7 @@ export const DailyCashManagementView: React.FC<DailyCashManagementViewProps> = (
               </div>
               <div
                 className="px-2.5 py-1.5 rounded-lg bg-slate-50 dark:bg-slate-950 flex items-center justify-between gap-1"
-                title={`${t('Credit Sales (Udhar)')}: QAR ${liveSummary.creditSalesTotal.toFixed(2)}`}
+                title={`${t('Credit Sales (Udhar)')}: ${currency} ${liveSummary.creditSalesTotal.toFixed(2)}`}
               >
                 <span className="text-[9.5px] font-sans uppercase text-amber-700 dark:text-amber-300 font-semibold">{t('Credit / Udhar')}</span>
                 <strong className="text-amber-700 dark:text-amber-300 ltr-keep">
@@ -1469,7 +1470,7 @@ export const DailyCashManagementView: React.FC<DailyCashManagementViewProps> = (
                       </h3>
                     </div>
                     <span className="text-xs font-mono font-bold px-2.5 py-1 rounded-lg bg-cyan-700 text-white tabular-nums ltr-keep">
-                      {t('FINAL NET AMOUNT')}: {atmFinalNet.toFixed(2)} QAR
+                      {t('FINAL NET AMOUNT')}: {atmFinalNet.toFixed(2)} {currency}
                     </span>
                   </div>
 
@@ -1489,7 +1490,7 @@ export const DailyCashManagementView: React.FC<DailyCashManagementViewProps> = (
                               {t('Gross Card Amount')}
                             </td>
                             <td className={`py-1.5 px-3 ${isRtl ? 'text-left' : 'text-right'} font-bold text-slate-900 dark:text-white ltr-keep`}>
-                              {atmGross.toFixed(2)} QAR
+                              {atmGross.toFixed(2)} {currency}
                             </td>
                           </tr>
                           <tr>
@@ -1497,7 +1498,7 @@ export const DailyCashManagementView: React.FC<DailyCashManagementViewProps> = (
                               {t('ATM Deduction')} ({atmFeePct}%)
                             </td>
                             <td className={`py-1.5 px-3 ${isRtl ? 'text-left' : 'text-right'} text-rose-700 dark:text-rose-400 ltr-keep`}>
-                              {atmFee.toFixed(2)} QAR
+                              {atmFee.toFixed(2)} {currency}
                             </td>
                           </tr>
                           <tr>
@@ -1505,7 +1506,7 @@ export const DailyCashManagementView: React.FC<DailyCashManagementViewProps> = (
                               {t('Service Charge')}
                             </td>
                             <td className={`py-1.5 px-3 ${isRtl ? 'text-left' : 'text-right'} text-rose-700 dark:text-rose-400 ltr-keep`}>
-                              {atmService.toFixed(2)} QAR
+                              {atmService.toFixed(2)} {currency}
                             </td>
                           </tr>
                           <tr>
@@ -1513,7 +1514,7 @@ export const DailyCashManagementView: React.FC<DailyCashManagementViewProps> = (
                               {t('Total Tips')}
                             </td>
                             <td className={`py-1.5 px-3 ${isRtl ? 'text-left' : 'text-right'} text-amber-700 dark:text-amber-300 font-semibold ltr-keep`}>
-                              {atmTips.toFixed(2)} QAR
+                              {atmTips.toFixed(2)} {currency}
                             </td>
                           </tr>
                           {Math.abs(atmManualAdj) > 0.001 && (
@@ -1522,7 +1523,7 @@ export const DailyCashManagementView: React.FC<DailyCashManagementViewProps> = (
                                 {t('Manual Adjustment')}
                               </td>
                               <td className={`py-1.5 px-3 ${isRtl ? 'text-left' : 'text-right'} text-slate-700 dark:text-slate-300 ltr-keep`}>
-                                {atmManualAdj.toFixed(2)} QAR
+                                {atmManualAdj.toFixed(2)} {currency}
                               </td>
                             </tr>
                           )}
@@ -1531,7 +1532,7 @@ export const DailyCashManagementView: React.FC<DailyCashManagementViewProps> = (
                               {t('FINAL NET AMOUNT')}
                             </td>
                             <td className={`py-2 px-3 ${isRtl ? 'text-left' : 'text-right'} font-black text-sm text-emerald-800 dark:text-emerald-200 ltr-keep`}>
-                              {atmFinalNet.toFixed(2)} QAR
+                              {atmFinalNet.toFixed(2)} {currency}
                             </td>
                           </tr>
                         </tbody>
@@ -1546,7 +1547,7 @@ export const DailyCashManagementView: React.FC<DailyCashManagementViewProps> = (
                             {t('Tips Recipient Details')}
                           </span>
                           <span className="text-[11px] font-mono font-bold text-amber-700 dark:text-amber-300 ltr-keep">
-                            {atmTips.toFixed(2)} QAR
+                            {atmTips.toFixed(2)} {currency}
                           </span>
                         </div>
                         {liveSummary.cardTipsByRecipient.length === 0 ? (
@@ -1572,7 +1573,7 @@ export const DailyCashManagementView: React.FC<DailyCashManagementViewProps> = (
                                   </span>
                                 </div>
                                 <span className="font-mono font-black text-amber-800 dark:text-amber-200 ltr-keep shrink-0">
-                                  {recItem.totalAmount.toFixed(2)} QAR
+                                  {recItem.totalAmount.toFixed(2)} {currency}
                                 </span>
                               </div>
                             ))}
@@ -1597,7 +1598,7 @@ export const DailyCashManagementView: React.FC<DailyCashManagementViewProps> = (
                                 <span className="font-mono text-[10.5px] text-slate-600 dark:text-slate-300 ltr-keep">
                                   {t('Gross')}: {cat.grossAmount.toFixed(2)} · {t('Tips')}: {cat.tipsAmount.toFixed(2)} ·{' '}
                                   <strong className="text-emerald-700 dark:text-emerald-300">
-                                    {t('Net')}: {cat.netAmount.toFixed(2)} QAR
+                                    {t('Net')}: {cat.netAmount.toFixed(2)} {currency}
                                   </strong>
                                 </span>
                               </div>
@@ -1618,7 +1619,7 @@ export const DailyCashManagementView: React.FC<DailyCashManagementViewProps> = (
                     {t('Purchase Return Cash In')}
                   </span>
                   <strong className="text-emerald-700 dark:text-emerald-300 ltr-keep">
-                    +QAR {liveSummary.purchaseReturnCashReceived.toFixed(2)}
+                    +{currency} {liveSummary.purchaseReturnCashReceived.toFixed(2)}
                   </strong>
                 </div>
                 <div className="px-2.5 py-1.5 rounded-lg bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2">
@@ -1626,7 +1627,7 @@ export const DailyCashManagementView: React.FC<DailyCashManagementViewProps> = (
                     {t('Total Purchase Returns')}
                   </span>
                   <strong className="text-slate-800 dark:text-slate-200 ltr-keep">
-                    QAR {liveSummary.totalPurchaseReturns.toFixed(2)}
+                    {currency} {liveSummary.totalPurchaseReturns.toFixed(2)}
                     {liveSummary.totalPurchaseReturns > liveSummary.purchaseReturnCashReceived && (
                       <span className="text-[9.5px] font-normal text-slate-500 ml-1">
                         ({t('Supplier Adj')}: {subMoney(liveSummary.totalPurchaseReturns, liveSummary.purchaseReturnCashReceived).toFixed(2)})
@@ -1651,7 +1652,7 @@ export const DailyCashManagementView: React.FC<DailyCashManagementViewProps> = (
                   min="0.01"
                   value={teaAmountInput}
                   onChange={(e) => setTeaAmountInput(e.target.value)}
-                  placeholder={t('Amount (QAR)')}
+                  placeholder={`${t('Amount')} (${currency})`}
                   className="w-28 bg-slate-50 dark:bg-slate-950 border border-amber-300 dark:border-amber-700 rounded-lg px-2.5 py-1 font-mono font-bold text-slate-900 dark:text-white ltr-keep"
                   required
                 />
@@ -1741,7 +1742,7 @@ export const DailyCashManagementView: React.FC<DailyCashManagementViewProps> = (
                     </div>
                     <div className="mt-1.5 flex items-baseline justify-between gap-2">
                       <span className="text-base font-mono font-black text-slate-900 dark:text-white ltr-keep">
-                        QAR {liveSummary.totalDailySales.toFixed(2)}
+                        {currency} {liveSummary.totalDailySales.toFixed(2)}
                       </span>
                       <span
                         className={`text-[10px] font-mono font-bold ltr-keep ${
@@ -1799,7 +1800,7 @@ export const DailyCashManagementView: React.FC<DailyCashManagementViewProps> = (
                   {activePendingRecord && (
                     <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-cyan-50 dark:bg-cyan-950 border border-cyan-300 dark:border-cyan-700/50 text-cyan-700 dark:text-cyan-300 text-[10px] font-bold">
                       <Clock className="w-3 h-3" />
-                      {t('Opened')}: QAR {activePendingRecord.openingCash.toFixed(2)} ({activePendingRecord.openedBy})
+                      {t('Opened')}: {currency} {activePendingRecord.openingCash.toFixed(2)} ({activePendingRecord.openedBy})
                     </span>
                   )}
                 </div>
@@ -1808,7 +1809,7 @@ export const DailyCashManagementView: React.FC<DailyCashManagementViewProps> = (
                   <div className="grid grid-cols-1 sm:grid-cols-12 gap-2.5 text-xs items-end">
                     <div className="sm:col-span-3">
                       <label className="text-slate-600 dark:text-slate-400 block mb-1 font-semibold text-[11px]">
-                        {t('Opening Cash Float (QAR)')}
+                        {`${t('Opening Cash Float')} (${currency})`}
                       </label>
                       <input
                         type="number"
@@ -1844,7 +1845,7 @@ export const DailyCashManagementView: React.FC<DailyCashManagementViewProps> = (
                   </div>
                 ) : (
                   <p className="text-[11px] text-slate-500 dark:text-slate-400">
-                    {t('Opening float locked at')} <strong className="font-mono ltr-keep">QAR {activeClosedRecord.openingCash.toFixed(2)}</strong> ({t('shift is closed below')}).
+                    {t('Opening float locked at')} <strong className="font-mono ltr-keep">{currency} {activeClosedRecord.openingCash.toFixed(2)}</strong> ({t('shift is closed below')}).
                   </p>
                 )}
               </form>
@@ -1966,17 +1967,17 @@ export const DailyCashManagementView: React.FC<DailyCashManagementViewProps> = (
                     <div className="px-2.5 py-1.5 rounded-lg bg-slate-900 dark:bg-slate-800 text-white border border-slate-800 dark:border-slate-700">
                       <span className="text-[9px] font-sans uppercase text-slate-300 block">{t('Total Sales')}</span>
                       <strong className="text-sm sm:text-base font-black text-white ltr-keep block">
-                        QAR {displayTotalSales.toFixed(2)}
+                        {currency} {displayTotalSales.toFixed(2)}
                       </strong>
                     </div>
                     <div className="px-2.5 py-1.5 rounded-lg bg-rose-50/80 dark:bg-rose-950/25 border-2 border-rose-300 dark:border-rose-800/70">
                       <span className="text-[9px] font-sans font-bold uppercase text-rose-700 dark:text-rose-300 block">{t('Cash Return')}</span>
                       <strong className="text-sm sm:text-base font-black text-rose-700 dark:text-rose-300 ltr-keep block">
-                        {displayTotalReturns > 0 ? '-' : ''}QAR {displayTotalReturns.toFixed(2)}
+                        {displayTotalReturns > 0 ? '-' : ''}{currency} {displayTotalReturns.toFixed(2)}
                       </strong>
                       {displayTotalReturns > 0 && (
                         <span className="text-[9px] text-rose-600/90 dark:text-rose-400 ltr-keep block">
-                          {t('Cash Impact')}: {displayCashReturn > 0 ? '-' : ''}QAR {displayCashReturn.toFixed(2)}
+                          {t('Cash Impact')}: {displayCashReturn > 0 ? '-' : ''}{currency} {displayCashReturn.toFixed(2)}
                         </span>
                       )}
                     </div>
@@ -1991,7 +1992,7 @@ export const DailyCashManagementView: React.FC<DailyCashManagementViewProps> = (
                             : 'text-emerald-800 dark:text-emerald-200'
                         }`}
                       >
-                        QAR {displayActualCash.toFixed(2)}
+                        {currency} {displayActualCash.toFixed(2)}
                       </strong>
                       <span className="text-[9px] text-emerald-700/80 dark:text-emerald-400/80 ltr-keep block">
                         {t('Expected')}: {displayExpectedCash.toFixed(2)}
@@ -2000,24 +2001,24 @@ export const DailyCashManagementView: React.FC<DailyCashManagementViewProps> = (
                     <div className="px-2.5 py-1.5 rounded-lg bg-cyan-50/70 dark:bg-cyan-950/30 border border-cyan-200 dark:border-cyan-800/60">
                       <span className="text-[9px] font-sans uppercase text-cyan-700 dark:text-cyan-300 block">{t('ATM / Card')}</span>
                       <strong className="text-sm sm:text-base font-black text-cyan-800 dark:text-cyan-200 ltr-keep block">
-                        QAR {displayCardNet.toFixed(2)}
+                        {currency} {displayCardNet.toFixed(2)}
                       </strong>
                       {displayCardTotal > 0 && Math.abs(displayCardTotal - displayCardNet) > 0.009 && (
                         <span className="text-[9px] text-indigo-700 dark:text-indigo-300 ltr-keep block">
-                          {t('Gross')}: QAR {displayCardTotal.toFixed(2)}
+                          {t('Gross')}: {currency} {displayCardTotal.toFixed(2)}
                         </span>
                       )}
                     </div>
                     <div className="px-2.5 py-1.5 rounded-lg bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800">
                       <span className="text-[9px] font-sans uppercase text-slate-500 dark:text-slate-400 block">{t('Bank Transfer')}</span>
                       <strong className="text-sm sm:text-base font-black text-slate-900 dark:text-white ltr-keep block">
-                        QAR {displayBankTotal.toFixed(2)}
+                        {currency} {displayBankTotal.toFixed(2)}
                       </strong>
                     </div>
                     <div className="px-2.5 py-1.5 rounded-lg bg-amber-50/70 dark:bg-amber-950/20 border border-amber-200 dark:border-amber-800/60">
                       <span className="text-[9px] font-sans uppercase text-amber-800 dark:text-amber-300 block">{t('Tea / Tip Expense')}</span>
                       <strong className="text-sm sm:text-base font-black text-amber-700 dark:text-amber-300 ltr-keep block">
-                        {displayTeaExpense > 0 ? '-' : ''}QAR {displayTeaExpense.toFixed(2)}
+                        {displayTeaExpense > 0 ? '-' : ''}{currency} {displayTeaExpense.toFixed(2)}
                       </strong>
                     </div>
                   </div>
@@ -2028,7 +2029,7 @@ export const DailyCashManagementView: React.FC<DailyCashManagementViewProps> = (
               <div className="grid grid-cols-3 gap-2 text-[10.5px] font-mono">
                 <div className="px-2.5 py-1 rounded-lg bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 flex items-center justify-between gap-1">
                   <span className="text-[9px] font-sans uppercase text-slate-500">{t('Opening')}</span>
-                  <strong className="text-slate-900 dark:text-white ltr-keep">QAR {shiftAdjustedMetrics.opening.toFixed(2)}</strong>
+                  <strong className="text-slate-900 dark:text-white ltr-keep">{currency} {shiftAdjustedMetrics.opening.toFixed(2)}</strong>
                 </div>
                 <div className="px-2.5 py-1 rounded-lg bg-emerald-50/60 dark:bg-emerald-950/15 border border-emerald-200/70 dark:border-emerald-900/40 flex items-center justify-between gap-1">
                   <span className="text-[9px] font-sans uppercase text-emerald-700 dark:text-emerald-300">{t('Cash In')}</span>
@@ -2058,13 +2059,13 @@ export const DailyCashManagementView: React.FC<DailyCashManagementViewProps> = (
                       <span className="text-[9px] font-sans uppercase text-emerald-700 dark:text-emerald-300">
                         {t('Purchase Return Cash In')}
                       </span>
-                      <strong className="text-emerald-700 dark:text-emerald-400 ltr-keep">+QAR {shiftPrCash.toFixed(2)}</strong>
+                      <strong className="text-emerald-700 dark:text-emerald-400 ltr-keep">+{currency} {shiftPrCash.toFixed(2)}</strong>
                     </div>
                     <div className="px-2.5 py-1 rounded-lg bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 flex items-center justify-between gap-1">
                       <span className="text-[9px] font-sans uppercase text-slate-500">
                         {t('Total Purchase Returns')}
                       </span>
-                      <strong className="text-slate-700 dark:text-slate-300 ltr-keep">QAR {shiftPrTotal.toFixed(2)}</strong>
+                      <strong className="text-slate-700 dark:text-slate-300 ltr-keep">{currency} {shiftPrTotal.toFixed(2)}</strong>
                     </div>
                   </div>
                 );
@@ -2130,46 +2131,46 @@ export const DailyCashManagementView: React.FC<DailyCashManagementViewProps> = (
                       return (
                         <div className="text-[11px] font-mono text-emerald-800 dark:text-emerald-300 flex flex-wrap gap-x-3 gap-y-0.5 ltr-keep">
                           <span>
-                            {t('Total Sales')}: <strong>QAR {closedTotalSales.toFixed(2)}</strong>
+                            {t('Total Sales')}: <strong>{currency} {closedTotalSales.toFixed(2)}</strong>
                           </span>
                           <span>
                             {t('Cash Return')}:{' '}
                             <strong>
-                              {closedHeadlineRet > 0 ? '-' : ''}QAR {closedHeadlineRet.toFixed(2)}
+                              {closedHeadlineRet > 0 ? '-' : ''}{currency} {closedHeadlineRet.toFixed(2)}
                             </strong>
                             {closedHeadlineRet > closedCashRet ? ` (${t('Cash')}: -${closedCashRet.toFixed(2)})` : ''}
                           </span>
                           <span>
-                            {t('Expected')}: <strong>QAR {closedExpected.toFixed(2)}</strong>
+                            {t('Expected')}: <strong>{currency} {closedExpected.toFixed(2)}</strong>
                           </span>
                           <span>
-                            {t('Actual Cash')}: <strong>QAR {(activeClosedRecord.actualCountedCash ?? 0).toFixed(2)}</strong>
+                            {t('Actual Cash')}: <strong>{currency} {(activeClosedRecord.actualCountedCash ?? 0).toFixed(2)}</strong>
                           </span>
                           <span>
                             {t('Diff')}:{' '}
                             <strong>
                               {(activeClosedRecord.cashDifference ?? 0) > 0 ? '+' : ''}
-                              QAR {(activeClosedRecord.cashDifference ?? 0).toFixed(2)}
+                              {currency} {(activeClosedRecord.cashDifference ?? 0).toFixed(2)}
                             </strong>
                           </span>
                           <span>
-                            {t('ATM / Card')}: <strong>QAR {closedCardNet.toFixed(2)}</strong>
+                            {t('ATM / Card')}: <strong>{currency} {closedCardNet.toFixed(2)}</strong>
                           </span>
                           <span>
-                            {t('Bank Transfer')}: <strong>QAR {(activeClosedRecord.bankSalesTotal ?? 0).toFixed(2)}</strong>
+                            {t('Bank Transfer')}: <strong>{currency} {(activeClosedRecord.bankSalesTotal ?? 0).toFixed(2)}</strong>
                           </span>
                           <span>
-                            {t('Tea / Tip')}: <strong>-QAR {(activeClosedRecord.teaExpenses ?? 0).toFixed(2)}</strong>
+                            {t('Tea / Tip')}: <strong>-{currency} {(activeClosedRecord.teaExpenses ?? 0).toFixed(2)}</strong>
                           </span>
                           {(activeClosedRecord.purchaseReturnCashReceived ?? 0) > 0 && (
                             <span>
-                              {t('Pur. Return Cash')}: <strong>+QAR {(activeClosedRecord.purchaseReturnCashReceived ?? 0).toFixed(2)}</strong>
+                              {t('Pur. Return Cash')}: <strong>+{currency} {(activeClosedRecord.purchaseReturnCashReceived ?? 0).toFixed(2)}</strong>
                             </span>
                           )}
                           {(activeClosedRecord.totalPurchaseReturns ?? 0) > 0 &&
                             (activeClosedRecord.totalPurchaseReturns ?? 0) !== (activeClosedRecord.purchaseReturnCashReceived ?? 0) && (
                               <span>
-                                {t('Pur. Return Total')}: <strong>QAR {(activeClosedRecord.totalPurchaseReturns ?? 0).toFixed(2)}</strong>
+                                {t('Pur. Return Total')}: <strong>{currency} {(activeClosedRecord.totalPurchaseReturns ?? 0).toFixed(2)}</strong>
                               </span>
                             )}
                           {activeClosedRecord.handoverConfirmedAt && (
@@ -2238,7 +2239,7 @@ export const DailyCashManagementView: React.FC<DailyCashManagementViewProps> = (
                       <div className="lg:col-span-3">
                         <div className="flex items-center justify-between mb-1">
                           <label className="text-slate-700 dark:text-slate-300 font-bold text-[11px]">
-                            {t('Actual Cash (QAR) *')}
+                            {t('Actual Cash')} ({currency}) *
                           </label>
                           <button
                             type="button"
@@ -2334,7 +2335,7 @@ export const DailyCashManagementView: React.FC<DailyCashManagementViewProps> = (
                           <span className="text-[11px] font-bold text-amber-800 dark:text-amber-200 whitespace-nowrap ltr-keep">
                             {t('Difference')}:{' '}
                             {parseFloat(actualCountedInput) - shiftAdjustedMetrics.expectedCash > 0 ? '+' : ''}
-                            QAR {(parseFloat(actualCountedInput) - shiftAdjustedMetrics.expectedCash).toFixed(2)}
+                            {currency} {(parseFloat(actualCountedInput) - shiftAdjustedMetrics.expectedCash).toFixed(2)}
                           </span>
                           <input
                             type="text"
@@ -2376,7 +2377,7 @@ export const DailyCashManagementView: React.FC<DailyCashManagementViewProps> = (
                   {t('Qty')}: {unifiedTotalQty}
                 </span>
                 <span className="px-2 py-0.5 rounded bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 font-black ltr-keep">
-                  QAR {unifiedTotalAmt.toFixed(2)}
+                  {currency} {unifiedTotalAmt.toFixed(2)}
                 </span>
                 <button
                   type="button"
@@ -2450,7 +2451,7 @@ export const DailyCashManagementView: React.FC<DailyCashManagementViewProps> = (
                           {avgRate.toFixed(2)}
                         </td>
                         <td className={`py-1.5 px-2 ${isRtl ? 'text-left' : 'text-right'} font-mono font-black text-emerald-700 dark:text-emerald-400 tabular-nums ltr-keep whitespace-nowrap`}>
-                          QAR {it.totalAmount.toFixed(2)}
+                          {currency} {it.totalAmount.toFixed(2)}
                         </td>
                       </tr>
                     );
@@ -2474,7 +2475,7 @@ export const DailyCashManagementView: React.FC<DailyCashManagementViewProps> = (
                       </td>
                       <td className={`py-1.5 px-2 ${isRtl ? 'text-left' : 'text-right'} text-slate-400`}>—</td>
                       <td className={`py-1.5 px-2 ${isRtl ? 'text-left' : 'text-right'} text-emerald-700 dark:text-emerald-400 tabular-nums ltr-keep whitespace-nowrap`}>
-                        QAR {unifiedTotalAmt.toFixed(2)}
+                        {currency} {unifiedTotalAmt.toFixed(2)}
                       </td>
                     </tr>
                   </tfoot>
@@ -2500,11 +2501,11 @@ export const DailyCashManagementView: React.FC<DailyCashManagementViewProps> = (
                   {liveSummary.salesReturnRows.length} {t('Returns')}
                 </span>
                 <span className="px-2 py-0.5 rounded bg-rose-50 dark:bg-rose-950/40 text-rose-700 dark:text-rose-300 font-black ltr-keep">
-                  {t('Total')}: -QAR {liveSummary.salesReturnsTotal.toFixed(2)}
+                  {t('Total')}: -{currency} {liveSummary.salesReturnsTotal.toFixed(2)}
                 </span>
                 {liveSummary.salesReturnCashRefunds > 0 && (
                   <span className="px-2 py-0.5 rounded bg-amber-50 dark:bg-amber-950/40 text-amber-800 dark:text-amber-300 font-bold ltr-keep">
-                    {t('Cash Deducted')}: -QAR {liveSummary.salesReturnCashRefunds.toFixed(2)}
+                    {t('Cash Deducted')}: -{currency} {liveSummary.salesReturnCashRefunds.toFixed(2)}
                   </span>
                 )}
               </div>
@@ -2518,7 +2519,7 @@ export const DailyCashManagementView: React.FC<DailyCashManagementViewProps> = (
                     <th className="py-1.5 px-2">{t('Customer')}</th>
                     <th className="py-1.5 px-2">{t('Items & Barcode')}</th>
                     <th className="py-1.5 px-2">{t('Refund Method')}</th>
-                    <th className={`py-1.5 px-2 ${isRtl ? 'text-left' : 'text-right'}`}>{t('Amount (QAR)')}</th>
+                    <th className={`py-1.5 px-2 ${isRtl ? 'text-left' : 'text-right'}`}>{`${t('Amount')} (${currency})`}</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-200 dark:divide-slate-800">
@@ -2569,7 +2570,7 @@ export const DailyCashManagementView: React.FC<DailyCashManagementViewProps> = (
                         )}
                       </td>
                       <td className={`py-1.5 px-2 ${isRtl ? 'text-left' : 'text-right'} font-mono font-black text-rose-600 dark:text-rose-400 tabular-nums ltr-keep whitespace-nowrap`}>
-                        -QAR {sr.totalRefund.toFixed(2)}
+                        -{currency} {sr.totalRefund.toFixed(2)}
                       </td>
                     </tr>
                   ))}
@@ -2956,11 +2957,11 @@ export const DailyCashManagementView: React.FC<DailyCashManagementViewProps> = (
               <div className="flex-1 min-w-[135px] px-3 py-2 rounded-xl bg-slate-900 dark:bg-slate-800 text-white border border-slate-800 dark:border-slate-700">
                 <span className="text-[10px] font-bold uppercase text-slate-300 block">{t('Total Sales')}</span>
                 <span className="text-base sm:text-lg font-mono font-black text-white ltr-keep block mt-0.5">
-                  QAR {statementData.paymentMethodTotals.totalSales.toFixed(2)}
+                  {currency} {statementData.paymentMethodTotals.totalSales.toFixed(2)}
                 </span>
                 {statementData.paymentMethodTotals.salesReturnsTotal > 0 && (
                   <span className="text-[9px] font-mono text-slate-300 ltr-keep block">
-                    {t('Net')}: QAR {statementData.paymentMethodTotals.netSales.toFixed(2)}
+                    {t('Net')}: {currency} {statementData.paymentMethodTotals.netSales.toFixed(2)}
                   </span>
                 )}
               </div>
@@ -2973,10 +2974,10 @@ export const DailyCashManagementView: React.FC<DailyCashManagementViewProps> = (
                       : 'text-emerald-700 dark:text-emerald-300'
                   }`}
                 >
-                  QAR {statementData.paymentMethodTotals.cash.toFixed(2)}
+                  {currency} {statementData.paymentMethodTotals.cash.toFixed(2)}
                 </span>
                 <span className="text-[9.5px] font-mono text-emerald-700/80 dark:text-emerald-400/80 ltr-keep block">
-                  {t('Expected Drawer')}: QAR {statementData.paymentMethodTotals.expectedDrawer.toFixed(2)}
+                  {t('Expected Drawer')}: {currency} {statementData.paymentMethodTotals.expectedDrawer.toFixed(2)}
                 </span>
                 {(statementData.paymentMethodTotals.totalCashReturns > 0 ||
                   statementData.paymentMethodTotals.cashPurchasesOut > 0 ||
@@ -2998,11 +2999,11 @@ export const DailyCashManagementView: React.FC<DailyCashManagementViewProps> = (
                   <div className="flex-1 min-w-[140px] px-3 py-2 rounded-xl bg-rose-50/80 dark:bg-rose-950/25 border-2 border-rose-300 dark:border-rose-800/70">
                     <span className="text-[10px] font-black uppercase text-rose-700 dark:text-rose-300 block">{t('Cash Return')}</span>
                     <span className="text-lg sm:text-xl font-mono font-black text-rose-700 dark:text-rose-300 ltr-keep block mt-0.5">
-                      {stmtHeadlineReturn > 0 ? '-' : ''}QAR {stmtHeadlineReturn.toFixed(2)}
+                      {stmtHeadlineReturn > 0 ? '-' : ''}{currency} {stmtHeadlineReturn.toFixed(2)}
                     </span>
                     {statementData.paymentMethodTotals.salesReturnsTotal > statementData.paymentMethodTotals.totalCashReturns && (
                       <span className="text-[9.5px] font-mono text-rose-600 dark:text-rose-400 ltr-keep block">
-                        {t('Cash Deducted')}: {statementData.paymentMethodTotals.totalCashReturns > 0 ? '-' : ''}QAR {statementData.paymentMethodTotals.totalCashReturns.toFixed(2)}
+                        {t('Cash Deducted')}: {statementData.paymentMethodTotals.totalCashReturns > 0 ? '-' : ''}{currency} {statementData.paymentMethodTotals.totalCashReturns.toFixed(2)}
                       </span>
                     )}
                   </div>
@@ -3023,25 +3024,25 @@ export const DailyCashManagementView: React.FC<DailyCashManagementViewProps> = (
               <div className="flex-1 min-w-[135px] px-3 py-2 rounded-xl bg-cyan-50 dark:bg-cyan-950/30 border border-cyan-200 dark:border-cyan-800/60">
                 <span className="text-[10px] font-bold uppercase text-cyan-700 dark:text-cyan-300 block">{t('ATM / Card')}</span>
                 <span className="text-base sm:text-lg font-mono font-black text-cyan-800 dark:text-cyan-200 ltr-keep block mt-0.5">
-                  QAR {statementData.paymentMethodTotals.cardNet.toFixed(2)}
+                  {currency} {statementData.paymentMethodTotals.cardNet.toFixed(2)}
                 </span>
                 {statementData.paymentMethodTotals.card > 0 &&
                   Math.abs(statementData.paymentMethodTotals.card - statementData.paymentMethodTotals.cardNet) > 0.009 && (
                     <span className="text-[9.5px] font-mono text-indigo-600 dark:text-indigo-300 ltr-keep block">
-                      {t('Gross')}: QAR {statementData.paymentMethodTotals.card.toFixed(2)}
+                      {t('Gross')}: {currency} {statementData.paymentMethodTotals.card.toFixed(2)}
                     </span>
                   )}
               </div>
               <div className="flex-1 min-w-[130px] px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800">
                 <span className="text-[10px] font-bold uppercase text-slate-500 dark:text-slate-400 block">{t('Bank Transfer')}</span>
                 <span className="text-base sm:text-lg font-mono font-black text-slate-900 dark:text-white ltr-keep block mt-0.5">
-                  QAR {statementData.paymentMethodTotals.bank.toFixed(2)}
+                  {currency} {statementData.paymentMethodTotals.bank.toFixed(2)}
                 </span>
               </div>
               <div className="flex-1 min-w-[110px] px-3 py-2 rounded-xl bg-amber-50/70 dark:bg-amber-950/20 border border-amber-200 dark:border-amber-800/50">
                 <span className="text-[10px] font-bold uppercase text-amber-700 dark:text-amber-300 block">{t('Credit / Udhar')}</span>
                 <span className="text-sm font-mono font-black text-amber-700 dark:text-amber-300 ltr-keep block mt-0.5">
-                  QAR {statementData.paymentMethodTotals.credit.toFixed(2)}
+                  {currency} {statementData.paymentMethodTotals.credit.toFixed(2)}
                 </span>
               </div>
             </div>
@@ -3059,7 +3060,7 @@ export const DailyCashManagementView: React.FC<DailyCashManagementViewProps> = (
               <div className="flex flex-wrap items-center gap-4 font-mono">
                 <div>
                   <span className="text-[10px] uppercase text-slate-500 block">{t('Opening Balance')}</span>
-                  <span className="font-black text-slate-900 dark:text-white ltr-keep">QAR {statementData.openingBalance.toFixed(2)}</span>
+                  <span className="font-black text-slate-900 dark:text-white ltr-keep">{currency} {statementData.openingBalance.toFixed(2)}</span>
                 </div>
                 <div>
                   <span className="text-[10px] uppercase text-emerald-600 block">{t('Total Debit (+)')}</span>
@@ -3071,7 +3072,7 @@ export const DailyCashManagementView: React.FC<DailyCashManagementViewProps> = (
                 </div>
                 <div>
                   <span className="text-[10px] uppercase text-cyan-600 block">{t('Closing Balance')}</span>
-                  <span className="font-black text-cyan-700 dark:text-cyan-300 ltr-keep">QAR {statementData.closingBalance.toFixed(2)}</span>
+                  <span className="font-black text-cyan-700 dark:text-cyan-300 ltr-keep">{currency} {statementData.closingBalance.toFixed(2)}</span>
                 </div>
               </div>
             </div>

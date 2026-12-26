@@ -221,7 +221,8 @@ describe('Branch Cash Voucher Redesign — Combined Voucher & Isolation', () => 
     expect(src).not.toContain('Included Cash Receipts');
     expect(src).not.toContain('Included Receipts (');
     expect(src).not.toContain('QRs.');
-    expect(src).toContain('The Sum of QAR.');
+    expect(src).toContain('The Sum of {cur}.');
+    expect(src).toContain('The Sum of ${cur}.');
     expect(src).toContain("const thermalIncludedHtml = '';");
     expect(src).toContain("const officialIncludedHtml = '';");
     expect(src).toContain("const detailedIncludedHtml = '';");

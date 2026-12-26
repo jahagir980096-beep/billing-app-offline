@@ -22,7 +22,6 @@ import {
   ClipboardCheck,
   LogIn,
   BarChart3,
-  Layers,
   Box,
   Wrench,
   Cloud,
@@ -48,6 +47,7 @@ import {
 } from '../services/security';
 import { useLanguage } from '../i18n/LanguageContext';
 import { APP_VERSION } from '../config/appVersion';
+import { OFFLINE_ONLY_MODE } from '../config/offlineAppConfig';
 import {
   checkForAppUpdates,
   performOneClickDirectUpdate,
@@ -822,12 +822,14 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
       : t('SALESMAN / STAFF LOGIN');
 
   const portalCapabilities = [
-    { icon: Layers, label: t('Multi-Branch Management') },
     { icon: Box, label: t('Stock & Inventory Control') },
     { icon: BarChart3, label: t('Sales & Billing (POS)') },
     { icon: Wrench, label: t('Service & Repair Management') },
     { icon: ShieldCheck, label: t('Accounts & Cash Control') },
-    { icon: Cloud, label: t('Online / Offline Sync & Backup') },
+    {
+      icon: OFFLINE_ONLY_MODE ? ShieldCheck : Cloud,
+      label: OFFLINE_ONLY_MODE ? t('Auto-Save & Offline Backup') : t('Online / Offline Sync & Backup'),
+    },
   ];
 
   return (
@@ -1101,8 +1103,6 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
 
               {flow === 'select' && (
                 <div className="login-glass-chip inline-flex flex-wrap items-center justify-center gap-x-2.5 gap-y-0.5 px-3.5 py-1 rounded-full text-[11px] sm:text-xs font-medium text-slate-700 dark:text-sky-100/90 mt-0.5">
-                  <span>{t('Multi-Branch')}</span>
-                  <span aria-hidden="true" className="opacity-45">|</span>
                   <span>{t('Stock')}</span>
                   <span aria-hidden="true" className="opacity-45">|</span>
                   <span>{t('Sales')}</span>
@@ -1220,7 +1220,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
                   </div>
 
                   {/* Integrated ERP Capabilities Row */}
-                  <div className="pt-3 border-t border-slate-900/10 dark:border-white/15 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5">
+                  <div className="pt-3 border-t border-slate-900/10 dark:border-white/15 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5">
                     {portalCapabilities.map(({ icon: Icon, label }) => (
                       <div
                         key={label}

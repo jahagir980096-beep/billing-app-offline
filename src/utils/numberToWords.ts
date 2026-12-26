@@ -77,24 +77,57 @@ function integerToWords(n: number): string {
   return parts.join(' ');
 }
 
-export function amountToQarWords(amount: number): string {
+export function amountToQarWords(amount: number, currency: string = 'QAR'): string {
+  const cur = String(currency || 'QAR').toUpperCase();
   const safe = Number.isFinite(amount) ? Math.max(0, amount) : 0;
   const rounded = Math.round(safe * 100) / 100;
-  const riyals = Math.floor(rounded);
-  const dirhams = Math.round((rounded - riyals) * 100);
+  const whole = Math.floor(rounded);
+  const sub = Math.round((rounded - whole) * 100);
 
-  if (riyals === 0 && dirhams === 0) {
-    return 'Zero Qatari Riyals Only';
+  let mainSingular = 'Qatari Riyal';
+  let mainPlural = 'Qatari Riyals';
+  let subSingular = 'Dirham';
+  let subPlural = 'Dirhams';
+
+  if (cur === 'INR') {
+    mainSingular = 'Indian Rupee';
+    mainPlural = 'Indian Rupees';
+    subSingular = 'Paisa';
+    subPlural = 'Paise';
+  } else if (cur === 'NPR') {
+    mainSingular = 'Nepali Rupee';
+    mainPlural = 'Nepali Rupees';
+    subSingular = 'Paisa';
+    subPlural = 'Paise';
+  } else if (cur === 'USD') {
+    mainSingular = 'US Dollar';
+    mainPlural = 'US Dollars';
+    subSingular = 'Cent';
+    subPlural = 'Cents';
+  } else if (cur === 'AED') {
+    mainSingular = 'UAE Dirham';
+    mainPlural = 'UAE Dirhams';
+    subSingular = 'Fils';
+    subPlural = 'Fils';
+  } else if (cur === 'SAR') {
+    mainSingular = 'Saudi Riyal';
+    mainPlural = 'Saudi Riyals';
+    subSingular = 'Halala';
+    subPlural = 'Halalas';
   }
 
-  const riyalWord = riyals === 1 ? 'Qatari Riyal' : 'Qatari Riyals';
-  const dirhamWord = dirhams === 1 ? 'Dirham' : 'Dirhams';
+  if (whole === 0 && sub === 0) {
+    return `Zero ${mainPlural} Only`;
+  }
 
-  if (riyals > 0 && dirhams > 0) {
-    return `${integerToWords(riyals)} ${riyalWord} and ${integerToWords(dirhams)} ${dirhamWord} Only`;
+  const mainWord = whole === 1 ? mainSingular : mainPlural;
+  const subWord = sub === 1 ? subSingular : subPlural;
+
+  if (whole > 0 && sub > 0) {
+    return `${integerToWords(whole)} ${mainWord} and ${integerToWords(sub)} ${subWord} Only`;
   }
-  if (riyals > 0) {
-    return `${integerToWords(riyals)} ${riyalWord} Only`;
+  if (whole > 0) {
+    return `${integerToWords(whole)} ${mainWord} Only`;
   }
-  return `${integerToWords(dirhams)} ${dirhamWord} Only`;
+  return `${integerToWords(sub)} ${subWord} Only`;
 }

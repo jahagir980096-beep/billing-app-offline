@@ -15,6 +15,7 @@ import {
   BranchPrinterConfig,
   EmployeeUser,
   LineItem,
+  CurrencyCode,
 } from '../types/erp';
 import { erpStore } from '../services/erpStore';
 import { getSecondaryInvoiceLabels, resolveTranslatedName } from '../services/autoTranslate';
@@ -753,8 +754,7 @@ export const InvoiceModal: React.FC<InvoiceModalProps> = ({
     : 0;
   const tax = isService ? 0 : isSale ? saleInv?.tax || 0 : isPurchase ? purInv?.tax || 0 : 0;
   const discount = isService ? 0 : isSale ? saleInv?.discount || 0 : isPurchase ? purInv?.discount || 0 : 0;
-  const currency =
-    ((isSale || isPurchase) && (invoice as SalesInvoice | PurchaseInvoice).currency) || settings.currency || 'QAR';
+  const currency: CurrencyCode = settings.currency || 'QAR';
   const paymentMethod = isService
     ? 'cash'
     : isSale

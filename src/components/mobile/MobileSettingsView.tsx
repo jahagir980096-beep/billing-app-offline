@@ -25,6 +25,8 @@ import { useCostVisibility } from '../../contexts/CostVisibilityContext';
 import { isAdminRole } from '../../services/security';
 import { isSoundAlertsEnabled, setSoundAlertsEnabled } from '../../services/notifySave';
 import { APP_VERSION } from '../../config/appVersion';
+import { OFFLINE_ONLY_MODE } from '../../config/offlineAppConfig';
+import { saveSilentLocalAutoBackup } from '../../services/localFolderBackup';
 import { SettingsView } from '../SettingsView';
 import { DesktopUpdatesPanel } from '../DesktopUpdatesPanel';
 
@@ -97,6 +99,12 @@ export const MobileSettingsView: React.FC<MobileSettingsViewProps> = ({
   const handleSyncCloud = async () => {
     setSyncing(true);
     try {
+      if (OFFLINE_ONLY_MODE) {
+        await erpStore.flushOfflineSnapshotNow('manual');
+        await saveSilentLocalAutoBackup(erpStore.exportFullDatabase()).catch(() => {});
+        flashSaved(t('Local Backup Snapshot Saved'));
+        return;
+      }
       await erpStore.retryCloudConnectionAndSync();
       flashSaved(t('Cloud Sync Completed'));
     } catch {
@@ -441,11 +449,15 @@ export const MobileSettingsView: React.FC<MobileSettingsViewProps> = ({
         })()}
       </div>
 
-      {/* 6. Cloud Sync & Advanced Settings */}
+      {/* 6. Local Backup / Sync & Advanced Settings */}
       <div className="erp-m-card p-3.5 space-y-2.5">
         <div className="flex items-center gap-2 text-xs font-black text-slate-900 dark:text-white">
-          <Cloud className="w-4 h-4 text-[#0F766E]" />
-          <span>{t('Cloud Sync & System')}</span>
+          {OFFLINE_ONLY_MODE ? (
+            <ShieldCheck className="w-4 h-4 text-[#0F766E]" />
+          ) : (
+            <Cloud className="w-4 h-4 text-[#0F766E]" />
+          )}
+          <span>{OFFLINE_ONLY_MODE ? t('Offline Auto-Save & System') : t('Cloud Sync & System')}</span>
         </div>
         <button
           type="button"
@@ -454,7 +466,13 @@ export const MobileSettingsView: React.FC<MobileSettingsViewProps> = ({
           className="w-full py-2.5 px-3 rounded-xl bg-sky-600 text-white text-xs font-extrabold flex items-center justify-center gap-2 erp-m-tap disabled:opacity-60"
         >
           <RefreshCw className={`w-4 h-4 ${syncing ? 'animate-spin' : ''}`} />
-          <span>{syncing ? t('Syncing...') : t('Sync Cloud Data Now')}</span>
+          <span>
+            {syncing
+              ? t('Saving...')
+              : OFFLINE_ONLY_MODE
+              ? t('Save Local Snapshot Now')
+              : t('Sync Cloud Data Now')}
+          </span>
         </button>
 
         {isAdmin && (

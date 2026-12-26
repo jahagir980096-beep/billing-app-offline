@@ -131,6 +131,7 @@ function buildEpson76mmHtmlAndCss(
   const contentMm = metrics.unscaledWidthMm; // ~63.5mm safe inside 76mm Epson TM-U220
   const padL = metrics.padLeftMm;
   const padR = Math.max(2, metrics.padRightMm);
+  const cur = erpStore.settings.currency || 'QAR';
   const { prevBal, remBal, totalDisc } = resolveSupplierBalances(pv);
   const payTypeLabel = inferVoucherPayType(pv).toUpperCase();
   const cleared = pv.clearedInvoices || [];
@@ -206,13 +207,13 @@ function buildEpson76mmHtmlAndCss(
       <div class="ep-sep"></div>
 
       <table class="ep-meta">
-        <tr><td class="ep-k">Prev Supplier Bal:</td><td class="ep-r">QAR ${formatNum(prevBal)}</td></tr>
-        ${totalDisc > 0 ? `<tr><td class="ep-k">Discount:</td><td class="ep-r">QAR ${formatNum(totalDisc)}</td></tr>` : ''}
-        <tr class="ep-total-row"><td>TOTAL PAID:</td><td class="ep-r">QAR ${formatNum(pv.amount)}</td></tr>
-        <tr><td class="ep-k">Remaining Bal:</td><td class="ep-r ep-em">QAR ${formatNum(remBal)}</td></tr>
+        <tr><td class="ep-k">Prev Supplier Bal:</td><td class="ep-r">${cur} ${formatNum(prevBal)}</td></tr>
+        ${totalDisc > 0 ? `<tr><td class="ep-k">Discount:</td><td class="ep-r">${cur} ${formatNum(totalDisc)}</td></tr>` : ''}
+        <tr class="ep-total-row"><td>TOTAL PAID:</td><td class="ep-r">${cur} ${formatNum(pv.amount)}</td></tr>
+        <tr><td class="ep-k">Remaining Bal:</td><td class="ep-r ep-em">${cur} ${formatNum(remBal)}</td></tr>
       </table>
 
-      <div class="ep-words">${escapeHtml(amountToQarWords(pv.amount))}</div>
+      <div class="ep-words">${escapeHtml(amountToQarWords(pv.amount, cur))}</div>
 
       <div class="ep-sig-wrap">
         <div class="ep-sig-line">Prepared: ${escapeHtml(pv.preparedBy || pv.createdBy)}</div>
@@ -276,6 +277,7 @@ function buildSheetHtmlAndCss(
   header: ResolvedVoucherBranchHeader,
   format: 'A4' | 'A5'
 ): { bodyHtml: string; pageCss: string; extraCss: string } {
+  const cur = erpStore.settings.currency || 'QAR';
   const isA4 = format === 'A4';
   const { prevBal, remBal, totalDisc } = resolveSupplierBalances(pv);
   const payTypeLabel = inferVoucherPayType(pv).toUpperCase();
@@ -398,23 +400,23 @@ function buildSheetHtmlAndCss(
       <div class="sh-summary-box">
         <div class="sh-sum-row">
           <span>Previous Supplier Balance (${escapeHtml(header.branchName)}):</span>
-          <span class="sh-mono">QAR ${formatNum(prevBal)}</span>
+          <span class="sh-mono">${cur} ${formatNum(prevBal)}</span>
         </div>
         ${
           totalDisc > 0
-            ? `<div class="sh-sum-row"><span>Settlement Discount:</span><span class="sh-mono">QAR ${formatNum(totalDisc)}</span></div>`
+            ? `<div class="sh-sum-row"><span>Settlement Discount:</span><span class="sh-mono">${cur} ${formatNum(totalDisc)}</span></div>`
             : ''
         }
         <div class="sh-sum-row sh-sum-total">
           <span>Total Paid Amount:</span>
-          <span class="sh-mono">QAR ${formatNum(pv.amount)}</span>
+          <span class="sh-mono">${cur} ${formatNum(pv.amount)}</span>
         </div>
         <div class="sh-words">
-          Amount in Words (QAR): <span class="sh-em">${escapeHtml(amountToQarWords(pv.amount))}</span>
+          Amount in Words (${cur}): <span class="sh-em">${escapeHtml(amountToQarWords(pv.amount, cur))}</span>
         </div>
         <div class="sh-sum-row sh-sum-rem">
           <span>Remaining Supplier Balance After Payment:</span>
-          <span class="sh-mono">QAR ${formatNum(remBal)}</span>
+          <span class="sh-mono">${cur} ${formatNum(remBal)}</span>
         </div>
       </div>
 

@@ -61,12 +61,10 @@ describe('MY ERP SHOP — Premium Liquid Glass Login Portal Redesign & Auth Safe
     erpStore.activeBranchId = origActiveBranch;
   });
 
-  it('renders 4-portal responsive layout (1-col mobile, 2-col tablet, 4-col desktop) with touch targets & zero horizontal overflow', () => {
-    expect(LOGIN_SRC).toContain('grid-cols-1 sm:grid-cols-2 lg:grid-cols-4');
+  it('renders 2-portal responsive layout (1-col mobile, 2-col desktop) with touch targets & zero horizontal overflow', () => {
+    expect(LOGIN_SRC).toContain('grid-cols-1 sm:grid-cols-2 max-w-2xl mx-auto gap-4');
     expect(LOGIN_SRC).toContain("t('ADMIN LOGIN')");
     expect(LOGIN_SRC).toContain("t('SALESMAN / STAFF LOGIN')");
-    expect(LOGIN_SRC).toContain("t('SUPERVISOR LOGIN')");
-    expect(LOGIN_SRC).toContain("t('DRIVER PORTAL')");
     expect(LOGIN_SRC).toContain('min-h-[44px]');
     expect(LOGIN_SRC).toContain('min-h-[46px]');
     expect(LOGIN_SRC).toContain('APP_VERSION');
@@ -81,7 +79,7 @@ describe('MY ERP SHOP — Premium Liquid Glass Login Portal Redesign & Auth Safe
   });
 
   it('defines Light & Dark Liquid Glass themes, mobile reduced blur, classic solid fallback, and fast GPU animations (<= 200ms)', () => {
-    const start = CSS_SRC.indexOf('PREMIUM APPLE-INSPIRED LIQUID GLASS LOGIN PORTAL');
+    const start = CSS_SRC.indexOf('BILLING APP OFFLINE — OCEAN TEAL LIQUID GLASS LOGIN PORTAL');
     expect(start).toBeGreaterThan(-1);
     const loginCss = CSS_SRC.slice(start);
 
@@ -90,8 +88,6 @@ describe('MY ERP SHOP — Premium Liquid Glass Login Portal Redesign & Auth Safe
     expect(loginCss).toContain('.login-glass-stage');
     expect(loginCss).toContain('.login-portal-card--admin');
     expect(loginCss).toContain('.login-portal-card--staff');
-    expect(loginCss).toContain('.login-portal-card--supervisor');
-    expect(loginCss).toContain('.login-portal-card--driver');
     expect(loginCss).toContain('@media screen and (max-width: 767px)');
     expect(loginCss).toContain('html[data-liquid-glass="reduced"]');
     expect(loginCss).toContain('html[data-liquid-glass="off"]');
