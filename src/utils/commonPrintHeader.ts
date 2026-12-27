@@ -83,7 +83,7 @@ export function resolveCommonPrintHeaderData(
     liveBranchShopName ||
     liveBranchName ||
     nonGenericGlobalShopName ||
-    (isAll ? 'MY ERP SHOP' : erpStore.getBranchName(resolvedBranchId));
+    (isAll ? 'Billing App' : erpStore.getBranchName(resolvedBranchId));
 
   const branchTitle =
     (overrides?.branchTitle || '').trim() ||

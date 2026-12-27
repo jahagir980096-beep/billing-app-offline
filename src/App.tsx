@@ -128,6 +128,7 @@ import {
 } from './utils/navigationStack';
 
 // Enterprise Components
+import { DesktopTopMenuBar } from './components/DesktopTopMenuBar';
 import { LoginScreen } from './components/LoginScreen';
 import { DashboardView } from './components/DashboardView';
 import { SalesBillingView } from './components/SalesBillingView';
@@ -292,6 +293,11 @@ export default function App() {
   const [localBackupState, setLocalBackupState] = useState<'idle' | 'saving' | 'done' | 'error'>('idle');
   const [cloudBackupState, setCloudBackupState] = useState<'idle' | 'saving' | 'done' | 'queued' | 'error'>('idle');
   const [logoutFallbackReady, setLogoutFallbackReady] = useState(false);
+  const [backupFolderPwdOpen, setBackupFolderPwdOpen] = useState(false);
+  const [backupFolderPwd, setBackupFolderPwd] = useState('');
+  const [backupFolderPwdErr, setBackupFolderPwdErr] = useState<string | null>(null);
+  const [backupFolderPwdShow, setBackupFolderPwdShow] = useState(false);
+  const [backupFolderPwdBusy, setBackupFolderPwdBusy] = useState(false);
   const logoutInProgressRef = useRef(false);
   const exitingIntentionallyRef = useRef(false);
   const sessionBranchRestoredForUserRef = useRef<string | null>(null);
@@ -678,8 +684,8 @@ export default function App() {
       } catch {}
       if (currentUser || hasPendingSync()) {
         const msg = hasPendingSync()
-          ? 'MY ERP SHOP is still syncing. Are you sure you want to close this window?'
-          : 'Are you sure you want to close MY ERP SHOP? Use Exit & Backup to save a backup before closing.';
+          ? 'Billing App is still syncing. Are you sure you want to close this window?'
+          : 'Are you sure you want to close Billing App? Use Exit & Backup to save a backup before closing.';
         e.preventDefault();
         e.returnValue = msg;
         return msg;
@@ -713,7 +719,7 @@ export default function App() {
       ? desktopBridge.onCloseBlockedWhileLoggedIn(() => {
           if (currentUser && !logoutInProgressRef.current) {
             setLogoutNotice(
-              t('Please logout first before closing MY ERP SHOP. Direct X close is locked while logged in.')
+              t('Please logout first before closing Billing App. Direct X close is locked while logged in.')
             );
             setLogoutModalOpen(true);
           }
@@ -1462,9 +1468,37 @@ export default function App() {
     void getSavedLocalBackupFolder().then(setExitLocalFolder).catch(() => {});
   };
 
-  const handleSelectFolderInExitModal = async () => {
+  const handleSelectFolderInExitModal = () => {
     setLogoutNotice(null);
+    setBackupFolderPwd('');
+    setBackupFolderPwdErr(null);
+    setBackupFolderPwdShow(false);
+    setBackupFolderPwdOpen(true);
+  };
+
+  const handleConfirmBackupFolderPassword = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!currentUser || backupFolderPwdBusy) return;
+    if (!backupFolderPwd.trim()) {
+      setBackupFolderPwdErr(t('Please enter your password.'));
+      return;
+    }
+    setBackupFolderPwdBusy(true);
+    setBackupFolderPwdErr(null);
     try {
+      const ok = erpStore.verifyLoggedInEmployeePassword(currentUser, backupFolderPwd);
+      if (!ok) {
+        setBackupFolderPwdErr(t('Incorrect password. Local backup folder change blocked.'));
+        return;
+      }
+      setBackupFolderPwdOpen(false);
+      setBackupFolderPwd('');
+      setBackupFolderPwdErr(null);
+      try {
+        window.localStorage.setItem('my_erp_backup_folder_locked_v1', '1');
+      } catch {
+        // ignore storage restrictions
+      }
       const status = await selectLocalBackupFolder();
       setExitLocalFolder(status);
       setLogoutNotice(`Local Backup Folder selected: "${status.folderName}".`);
@@ -1472,6 +1506,8 @@ export default function App() {
       if (err?.name !== 'AbortError') {
         setLogoutNotice(err?.message || 'Unable to select local backup folder.');
       }
+    } finally {
+      setBackupFolderPwdBusy(false);
     }
   };
 
@@ -1511,7 +1547,12 @@ export default function App() {
     let localFileName = '';
     let localFolderName = '';
     try {
-      savingToastId = emitSaveStatus('saving', 'Saving Local & Firestore Backup Before Exit… Please Wait');
+      savingToastId = emitSaveStatus(
+        'saving',
+        OFFLINE_ONLY_MODE
+          ? 'Saving Local PC & IndexedDB Backup Before Exit… Please Wait'
+          : 'Saving Local & Firestore Backup Before Exit… Please Wait'
+      );
 
       // Step 1: Flush audit logs & full IndexedDB snapshot (bounded timeout)
       await withBoundedTimeout(erpStore.flushAuditLogBatch(), 3000, undefined);
@@ -1519,7 +1560,7 @@ export default function App() {
 
       // Step 1B: Guaranteed Local Full ZIP Backup (database.json + verified Excel .xlsx inside one .zip)
       const jsonSnapshot = erpStore.exportFullDatabase();
-      const backupFileName = buildZipBackupFileName('MY_ERP_SHOP_ExitBackup');
+      const backupFileName = buildZipBackupFileName('BILLING_APP_ExitBackup');
       const localRes = await withBoundedTimeout(
         writeZipBackupToLocalFolder(jsonSnapshot, {
           allowDownloadFallback: true,
@@ -1555,65 +1596,73 @@ export default function App() {
       }
       setLocalBackupState(localDone ? 'done' : 'error');
 
-      // Step 2: Online Firestore Cloud Backup (flush pending offline queue + save Firestore backup doc)
-      setCloudBackupState('saving');
-      setLogoutStageMessage('2/2 Syncing & Saving Online Firestore Cloud Backup...');
-      let firestoreSynced = false;
+      // Step 2: Online Firestore Cloud Backup (SKIPPED in OFFLINE_ONLY_MODE)
+      let firestoreSynced = OFFLINE_ONLY_MODE;
       let queuedOffline = false;
       const canCreateBackupRecord = !isReadOnlySupervisor(currentUser.role) && currentUser.role !== 'driver';
 
-      if (erpStore.isOnline) {
-        await withBoundedTimeout(erpStore.flushOfflineQueue(), 12000, undefined);
-        if (canCreateBackupRecord) {
-          const cloudRec = await withBoundedTimeout(
-            erpStore.createCloudBackup('manual', currentUser.name, currentUser.role),
-            25000,
-            null
-          );
-          if (cloudRec) {
-            firestoreSynced = true;
-            setCloudBackupState('done');
+      if (OFFLINE_ONLY_MODE) {
+        setCloudBackupState('done');
+        setLogoutStageMessage('');
+      } else {
+        setCloudBackupState('saving');
+        setLogoutStageMessage('2/2 Syncing & Saving Online Firestore Cloud Backup...');
+
+        if (erpStore.isOnline) {
+          await withBoundedTimeout(erpStore.flushOfflineQueue(), 12000, undefined);
+          if (canCreateBackupRecord) {
+            const cloudRec = await withBoundedTimeout(
+              erpStore.createCloudBackup('manual', currentUser.name, currentUser.role),
+              25000,
+              null
+            );
+            if (cloudRec) {
+              firestoreSynced = true;
+              setCloudBackupState('done');
+            } else {
+              // Firestore failed while online — safely queue offline copy in IndexedDB, but DO NOT auto-exit silently
+              await withBoundedTimeout(
+                erpStore.queueOfflineCloudBackup('manual', currentUser.name, currentUser.role),
+                3000,
+                null
+              );
+              queuedOffline = true;
+              setCloudBackupState('error');
+            }
           } else {
-            // Firestore failed while online — safely queue offline copy in IndexedDB, but DO NOT auto-exit silently
+            firestoreSynced = erpStore.getPendingSyncCount() === 0;
+            setCloudBackupState(firestoreSynced ? 'done' : 'error');
+          }
+        } else {
+          // Device is genuinely offline — queue cloud backup into IndexedDB so it auto-syncs when reconnected
+          if (canCreateBackupRecord) {
             await withBoundedTimeout(
               erpStore.queueOfflineCloudBackup('manual', currentUser.name, currentUser.role),
               3000,
               null
             );
-            queuedOffline = true;
-            setCloudBackupState('error');
           }
-        } else {
-          firestoreSynced = erpStore.getPendingSyncCount() === 0;
-          setCloudBackupState(firestoreSynced ? 'done' : 'error');
+          queuedOffline = true;
+          setCloudBackupState('queued');
         }
-      } else {
-        // Device is genuinely offline — queue cloud backup into IndexedDB so it auto-syncs when reconnected
-        if (canCreateBackupRecord) {
-          await withBoundedTimeout(
-            erpStore.queueOfflineCloudBackup('manual', currentUser.name, currentUser.role),
-            3000,
-            null
-          );
-        }
-        queuedOffline = true;
-        setCloudBackupState('queued');
       }
 
       // Final IndexedDB snapshot flush so backup metadata / offline queue is safely persisted
       await withBoundedTimeout(erpStore.flushOfflineSnapshotNow(), 3000, false);
 
       // STRICT BLOCKING CHECK:
-      // Online exit requires BOTH Local JSON AND Online Firestore Cloud Backup to succeed.
-      // Offline exit requires BOTH Local JSON AND IndexedDB Offline Queue to succeed.
       if (!localDone) {
         terminalEmitted = true;
         emitSaveStatus('failed', 'Local JSON backup failed — please retry before exiting.');
-        setLogoutNotice('Local JSON backup failed to write. Please click "Retry Dual Backup" or select a writable backup folder.');
+        setLogoutNotice(
+          OFFLINE_ONLY_MODE
+            ? 'Local JSON backup failed to write. Please click "Retry Local Backup & Exit" or select a writable backup folder.'
+            : 'Local JSON backup failed to write. Please click "Retry Dual Backup" or select a writable backup folder.'
+        );
         return;
       }
 
-      if (erpStore.isOnline && !firestoreSynced) {
+      if (!OFFLINE_ONLY_MODE && erpStore.isOnline && !firestoreSynced) {
         const failureDetail = erpStore.lastBackupError ? ` (${erpStore.lastBackupError})` : '';
         terminalEmitted = true;
         emitSaveStatus('failed', `Online Firestore backup did not finish${failureDetail}`);
@@ -1658,7 +1707,9 @@ export default function App() {
                 {t('Exit & Backup Confirmation')}
               </h3>
               <p className="text-slate-600 dark:text-slate-300 leading-relaxed">
-                {t('Are you sure you want to exit MY ERP SHOP? Back up your latest business data to your local PC folder and Firebase Cloud before closing.')}
+                {OFFLINE_ONLY_MODE
+                  ? t('Are you sure you want to exit? Back up your latest business data to your local PC folder and IndexedDB before closing.')
+                  : t('Are you sure you want to exit Billing App? Back up your latest business data to your local PC folder and Firebase Cloud before closing.')}
               </p>
             </div>
           </div>
@@ -1680,16 +1731,19 @@ export default function App() {
                 type="button"
                 disabled={logoutBusy}
                 onClick={handleSelectFolderInExitModal}
-                className="px-2.5 py-1.5 rounded-lg bg-slate-200 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 font-bold shrink-0"
+                className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-slate-200 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 font-bold shrink-0"
               >
-                {exitLocalFolder.hasHandle ? t('Change') : t('Select Folder')}
+                <Lock className="w-3 h-3 shrink-0" />
+                <span>{exitLocalFolder.hasHandle ? t('Change') : t('Select Folder')}</span>
               </button>
             )}
           </div>
 
           <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 space-y-2">
             <div className="text-[10px] uppercase font-black tracking-wider text-slate-500 dark:text-slate-400">
-              {t('Strict Dual Auto-Backup Before Exit')}
+              {OFFLINE_ONLY_MODE
+                ? t('Local Auto-Backup Before Exit (100% Offline)')
+                : t('Strict Dual Auto-Backup Before Exit')}
             </div>
             <div className="flex items-center justify-between gap-2">
               <span className="font-bold text-slate-800 dark:text-slate-200 flex items-center gap-1.5">
@@ -1724,54 +1778,60 @@ export default function App() {
                   : t('Required')}
               </span>
             </div>
-            <div className="flex items-center justify-between gap-2">
-              <span className="font-bold text-slate-800 dark:text-slate-200 flex items-center gap-1.5">
-                {cloudBackupState === 'saving' ? (
-                  <Loader2 className="w-3.5 h-3.5 animate-spin text-cyan-600 dark:text-cyan-400" />
-                ) : cloudBackupState === 'done' ? (
-                  <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
-                ) : cloudBackupState === 'queued' ? (
-                  <CloudOff className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400" />
-                ) : cloudBackupState === 'error' ? (
-                  <AlertTriangle className="w-3.5 h-3.5 text-rose-600 dark:text-rose-400" />
-                ) : (
-                  <Cloud className="w-3.5 h-3.5 text-slate-400" />
-                )}
-                {t('2. Online Firestore Cloud Backup')}
-              </span>
-              <span
-                className={`text-[10px] font-black uppercase ${
-                  cloudBackupState === 'done'
-                    ? 'text-emerald-600 dark:text-emerald-400'
+            {!OFFLINE_ONLY_MODE && (
+              <div className="flex items-center justify-between gap-2">
+                <span className="font-bold text-slate-800 dark:text-slate-200 flex items-center gap-1.5">
+                  {cloudBackupState === 'saving' ? (
+                    <Loader2 className="w-3.5 h-3.5 animate-spin text-cyan-600 dark:text-cyan-400" />
+                  ) : cloudBackupState === 'done' ? (
+                    <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
+                  ) : cloudBackupState === 'queued' ? (
+                    <CloudOff className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400" />
+                  ) : cloudBackupState === 'error' ? (
+                    <AlertTriangle className="w-3.5 h-3.5 text-rose-600 dark:text-rose-400" />
+                  ) : (
+                    <Cloud className="w-3.5 h-3.5 text-slate-400" />
+                  )}
+                  {t('2. Online Firestore Cloud Backup')}
+                </span>
+                <span
+                  className={`text-[10px] font-black uppercase ${
+                    cloudBackupState === 'done'
+                      ? 'text-emerald-600 dark:text-emerald-400'
+                      : cloudBackupState === 'queued'
+                      ? 'text-amber-600 dark:text-amber-400'
+                      : cloudBackupState === 'error'
+                      ? 'text-rose-600 dark:text-rose-400'
+                      : cloudBackupState === 'saving'
+                      ? 'text-cyan-600 dark:text-cyan-400'
+                      : 'text-slate-400'
+                  }`}
+                >
+                  {cloudBackupState === 'done'
+                    ? t('Completed')
                     : cloudBackupState === 'queued'
-                    ? 'text-amber-600 dark:text-amber-400'
-                    : cloudBackupState === 'error'
-                    ? 'text-rose-600 dark:text-rose-400'
+                    ? t('Queued Offline')
                     : cloudBackupState === 'saving'
-                    ? 'text-cyan-600 dark:text-cyan-400'
-                    : 'text-slate-400'
-                }`}
-              >
-                {cloudBackupState === 'done'
-                  ? t('Completed')
-                  : cloudBackupState === 'queued'
-                  ? t('Queued Offline')
-                  : cloudBackupState === 'saving'
-                  ? t('Syncing...')
-                  : cloudBackupState === 'error'
-                  ? t('Retry Needed')
-                  : erpStore.isOnline
-                  ? t('Required')
-                  : t('Offline Queue')}
-              </span>
-            </div>
+                    ? t('Syncing...')
+                    : cloudBackupState === 'error'
+                    ? t('Retry Needed')
+                    : erpStore.isOnline
+                    ? t('Required')
+                    : t('Offline Queue')}
+                </span>
+              </div>
+            )}
           </div>
 
           {logoutBusy && (
             <div className="p-3.5 rounded-xl bg-cyan-50 dark:bg-cyan-950/70 border border-cyan-300 dark:border-cyan-700 text-cyan-900 dark:text-cyan-100 space-y-1.5">
               <div className="flex items-center gap-2 font-black text-xs">
                 <Loader2 className="w-4 h-4 animate-spin text-cyan-600 dark:text-cyan-400 shrink-0" />
-                <span>{t('Saving Local & Firestore Backup Before Exit… Please Wait')}</span>
+                <span>
+                  {OFFLINE_ONLY_MODE
+                    ? t('Saving Local PC & IndexedDB Backup Before Exit… Please Wait')
+                    : t('Saving Local & Firestore Backup Before Exit… Please Wait')}
+                </span>
               </div>
               {logoutStageMessage && (
                 <div className="text-[11px] font-semibold text-cyan-700 dark:text-cyan-300 ps-6">
@@ -1797,7 +1857,13 @@ export default function App() {
               {logoutBusy ? <Loader2 className="w-4 h-4 animate-spin shrink-0" /> : <BackupIcon className="w-4 h-4 shrink-0" />}
               <span>
                 {logoutBusy
-                  ? t('Saving Local & Firestore Backup Before Exit… Please Wait')
+                  ? OFFLINE_ONLY_MODE
+                    ? t('Saving Local PC & IndexedDB Backup Before Exit… Please Wait')
+                    : t('Saving Local & Firestore Backup Before Exit… Please Wait')
+                  : OFFLINE_ONLY_MODE
+                  ? localBackupState === 'error'
+                    ? t('Retry Local Backup & Exit')
+                    : t('YES – Run Local Backup & Exit')
                   : cloudBackupState === 'error' || localBackupState === 'error'
                   ? t('Retry Dual Backup & Exit')
                   : t('YES – Run Dual Backup & Exit')}
@@ -1820,13 +1886,85 @@ export default function App() {
                 setLogoutModalOpen(false);
                 setLogoutNotice(null);
                 setLogoutFallbackReady(false);
+                setBackupFolderPwdOpen(false);
+                setBackupFolderPwd('');
+                setBackupFolderPwdErr(null);
               }}
               className="w-full py-2 px-4 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 disabled:opacity-40 text-slate-800 dark:text-slate-200 font-bold transition"
             >
-              {t('CANCEL – Stay in MY ERP SHOP')}
+              {t('CANCEL – Stay in Billing App')}
             </button>
           </div>
         </div>
+        {backupFolderPwdOpen && (
+          <div className="fixed inset-0 z-[95] flex items-center justify-center bg-slate-950/70 backdrop-blur-xs p-4">
+            <form
+              onSubmit={handleConfirmBackupFolderPassword}
+              className="liquid-glass-modal border border-amber-300/80 dark:border-amber-700/70 rounded-2xl max-w-sm w-full p-5 space-y-3 text-xs shadow-2xl"
+            >
+              <div className="flex items-center gap-2.5">
+                <div className="w-9 h-9 rounded-xl bg-amber-100 dark:bg-amber-950 text-amber-700 dark:text-amber-300 flex items-center justify-center shrink-0">
+                  <Lock className="w-4 h-4" />
+                </div>
+                <div className="min-w-0">
+                  <h4 className="text-sm font-black text-slate-900 dark:text-white">
+                    {t('Backup Folder Password Lock')}
+                  </h4>
+                  <p className="text-[11px] text-slate-600 dark:text-slate-300">
+                    {t('Enter your login password to select or change the local backup folder.')}
+                  </p>
+                </div>
+              </div>
+              <div className="relative">
+                <input
+                  type={backupFolderPwdShow ? 'text' : 'password'}
+                  autoFocus
+                  value={backupFolderPwd}
+                  onChange={(e) => {
+                    setBackupFolderPwd(e.target.value);
+                    if (backupFolderPwdErr) setBackupFolderPwdErr(null);
+                  }}
+                  placeholder={t('Enter password...')}
+                  className="w-full bg-white dark:bg-slate-950 border border-slate-300 dark:border-slate-700 focus:border-amber-500 rounded-xl pl-3 pr-9 py-2 text-base md:text-xs text-slate-900 dark:text-white outline-none"
+                />
+                <button
+                  type="button"
+                  onClick={() => setBackupFolderPwdShow((v) => !v)}
+                  aria-label={backupFolderPwdShow ? t('Hide password') : t('Show password')}
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-500 hover:text-slate-800 dark:hover:text-slate-200"
+                >
+                  {backupFolderPwdShow ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                </button>
+              </div>
+              {backupFolderPwdErr && (
+                <p className="text-[11px] font-bold text-rose-600 dark:text-rose-400">
+                  {backupFolderPwdErr}
+                </p>
+              )}
+              <div className="flex items-center justify-end gap-2 pt-1">
+                <button
+                  type="button"
+                  disabled={backupFolderPwdBusy}
+                  onClick={() => {
+                    setBackupFolderPwdOpen(false);
+                    setBackupFolderPwd('');
+                    setBackupFolderPwdErr(null);
+                  }}
+                  className="px-3 py-1.5 rounded-xl bg-slate-200 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 font-bold"
+                >
+                  {t('Cancel')}
+                </button>
+                <button
+                  type="submit"
+                  disabled={backupFolderPwdBusy}
+                  className="px-3.5 py-1.5 rounded-xl bg-amber-600 hover:bg-amber-500 disabled:opacity-50 text-white font-bold"
+                >
+                  {backupFolderPwdBusy ? t('Verifying...') : t('Verify & Open')}
+                </button>
+              </div>
+            </form>
+          </div>
+        )}
       </div>
     ) : null;
 
@@ -3284,6 +3422,13 @@ export default function App() {
       className="h-[100dvh] w-full max-w-[100vw] overflow-hidden bg-transparent text-slate-900 dark:text-slate-100 flex flex-col antialiased"
       dir={dir}
     >
+      {/* CLASSIC SINGLE-LINE DESKTOP TOP MENU BAR (lg+ only, always at very top edge) */}
+      <DesktopTopMenuBar
+        items={filteredVisibleMenuItems}
+        activeModule={activeModule}
+        onNavigate={(modId) => handleNavigate(modId)}
+      />
+
       {/* FULL-SCREEN WORKSPACE COMPACT BAR (Always visible across ALL Full-Screen modules so Back Button never disappears) */}
       {isFullScreenWorkspace && (() => {
         const activeProfile = isAllBranchesSelected ? null : erpStore.getBranchProfile(effectiveHeaderBranchId);
@@ -3313,7 +3458,7 @@ export default function App() {
                 onClick={toggleGlobalSidebar}
                 aria-label={t('Toggle Side Menu')}
                 title={t('Show / Hide Side Menu')}
-                className="shrink-0 px-2 py-1 rounded-lg bg-white/14 hover:bg-white/24 border border-[#C6DBF5]/35 text-white font-bold flex items-center gap-1 liquid-glass-btn-press"
+                className="shrink-0 px-2 py-1 rounded-lg bg-white/14 hover:bg-white/24 border border-[#C6DBF5]/35 text-white font-bold flex items-center gap-1 lg:hidden liquid-glass-btn-press"
               >
                 <PanelLeft className="w-3.5 h-3.5" />
                 <span className="hidden xl:inline">{t('Menu')}</span>
@@ -3439,12 +3584,12 @@ export default function App() {
         const headerBrandTitle = isAllBranchesSelected
           ? erpStore.settings.shopNameEn && erpStore.settings.shopNameEn !== 'MY ERP'
             ? erpStore.settings.shopNameEn
-            : 'MY ERP SHOP'
+            : 'Billing App'
           : activeBranchProfile
           ? activeBranchProfile.shopName
           : erpStore.settings.shopNameEn && erpStore.settings.shopNameEn !== 'MY ERP'
           ? erpStore.settings.shopNameEn
-          : 'MY ERP SHOP';
+          : 'Billing App';
         const activeBranchLabel = isAllBranchesSelected
           ? tr.allBranches
           : activeBranchProfile
@@ -3467,7 +3612,7 @@ export default function App() {
                 onClick={toggleGlobalSidebar}
                 aria-label={t('Toggle Side Menu')}
                 title={t('Show / Hide Side Menu')}
-                className="shrink-0 flex items-center justify-center w-9 h-9 rounded-xl liquid-glass-control border text-[#1E3A5F] dark:text-slate-200 liquid-glass-btn-press"
+                className="shrink-0 flex items-center justify-center w-9 h-9 rounded-xl liquid-glass-control border text-[#1E3A5F] dark:text-slate-200 lg:hidden liquid-glass-btn-press"
               >
                 <PanelLeft className="w-4 h-4" />
               </button>
@@ -3527,7 +3672,7 @@ export default function App() {
               >
                 <SoftwareBrandLogo
                   size="sm"
-                  alt="MY ERP SHOP"
+                  alt="Billing App"
                   className="shadow-md shadow-[#1D4ED8]/20 ring-1 ring-[#C6DBF5]/70"
                 />
                 {activeBranchProfile?.logoUrl && (
@@ -3856,7 +4001,7 @@ export default function App() {
           />
         )}
 
-        {/* SIDEBAR (Global Hide/Show: full-height drawer on mobile; smooth collapsible column on lg+ desktop) */}
+        {/* SIDEBAR (Mobile slide-out drawer <lg; desktop uses classic top menu bar) */}
         <aside
           ref={sidebarAsideRef}
           data-erp-global-sidebar="true"
@@ -3865,18 +4010,14 @@ export default function App() {
             savedMobileSidebarScrollTopRef.current = e.currentTarget.scrollTop;
           }}
           aria-label={t('ERP Navigation Menu')}
-          className={`no-print fixed top-0 ${
+          className={`no-print lg:hidden fixed top-0 ${
             isRtl ? 'right-0 border-l' : 'left-0 border-r'
-          } h-[100dvh] z-50 overflow-y-auto overscroll-contain touch-pan-y lg:static lg:h-full lg:z-auto lg:overflow-hidden shrink-0 transition-all duration-300 ease-in-out ${
-            desktopSidebarVisible
-              ? `${sidebarWidthClass} lg:opacity-100`
-              : 'w-[82vw] max-w-[280px] lg:w-0 lg:max-w-0 lg:min-w-0 lg:border-0 lg:opacity-0 lg:pointer-events-none'
-          } liquid-glass-sidebar liquid-sidebar-drawer border-slate-200/80 dark:border-slate-700/60 flex flex-col ${
+          } h-[100dvh] z-50 overflow-y-auto overscroll-contain touch-pan-y shrink-0 transition-all duration-300 ease-in-out w-[82vw] max-w-[280px] liquid-glass-sidebar liquid-sidebar-drawer border-slate-200/80 dark:border-slate-700/60 flex flex-col ${
             sidebarOpen
               ? 'translate-x-0 shadow-2xl'
               : isRtl
-              ? 'translate-x-full lg:translate-x-0'
-              : '-translate-x-full lg:translate-x-0'
+              ? 'translate-x-full'
+              : '-translate-x-full'
           }`}
         >
           {/* Mobile Drawer Top Header with Prominent Close (X) Button */}
@@ -3884,7 +4025,7 @@ export default function App() {
             <div className="flex items-center gap-2 min-w-0">
               <SoftwareBrandLogo
                 size="sm"
-                alt="MY ERP SHOP"
+                alt="Billing App"
                 className="w-7 h-7 lg:w-7 lg:h-7 ring-1 ring-cyan-500/30"
               />
               {!isAllBranchesSelected && erpStore.getBranchOwnLogoUrl(effectiveHeaderBranchId) && (
@@ -3899,7 +4040,7 @@ export default function App() {
                   {(!isAllBranchesSelected && erpStore.getBranchProfile(effectiveHeaderBranchId)?.shopName) ||
                     (erpStore.settings.shopNameEn && erpStore.settings.shopNameEn !== 'MY ERP'
                       ? erpStore.settings.shopNameEn
-                      : 'MY ERP SHOP')}
+                      : 'Billing App')}
                 </span>
                 <span className="text-[10px] text-cyan-600 dark:text-cyan-400 font-normal block truncate mt-0.5">
                   {currentUser.name} ({translateRole(currentUser.role)})
@@ -4115,7 +4256,7 @@ export default function App() {
                 title={t('About Software')}
                 className="inline-flex items-center gap-1.5 font-semibold text-[#1A2638] dark:text-slate-300 hover:text-[#1D4ED8] dark:hover:text-[#C6DBF5] transition ltr-keep"
               >
-                <SoftwareBrandLogo size="xs" alt="MY ERP SHOP" />
+                <SoftwareBrandLogo size="xs" alt="Billing App" />
                 <span>{OFFICIAL_SOFTWARE_NAME}</span>
               </button>
               <span className="text-emerald-600 dark:text-emerald-400 font-semibold">

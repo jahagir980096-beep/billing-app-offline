@@ -244,7 +244,7 @@ function installDesktopApplicationMenu() {
       label: 'File',
       submenu: [
         {
-          label: 'Exit MY ERP SHOP',
+          label: 'Exit Billing App',
           accelerator: 'CmdOrCtrl+Q',
           click: () => {
             if (mainWindow && !mainWindow.isDestroyed()) {
@@ -481,12 +481,12 @@ function registerIpcHandlers() {
     const isExe = kind === 'exe';
     const result = await dialog.showOpenDialog(mainWindow || undefined, {
       title: isExe
-        ? 'Select MY ERP SHOP Offline Installer (.exe)'
-        : 'Select MY ERP SHOP Offline Update Package (.zip)',
+        ? 'Select Billing App Offline Installer (.exe)'
+        : 'Select Billing App Offline Update Package (.zip)',
       properties: ['openFile'],
       filters: isExe
         ? [{ name: 'Windows Installer (.exe)', extensions: ['exe'] }]
-        : [{ name: 'MY ERP SHOP Update Package (.zip)', extensions: ['zip'] }],
+        : [{ name: 'Billing App Update Package (.zip)', extensions: ['zip'] }],
     });
     if (result.canceled || !result.filePaths || result.filePaths.length === 0) {
       return { ok: false, canceled: true, filePath: '' };
@@ -708,7 +708,7 @@ function registerIpcHandlers() {
       printerName: resolvedName,
       dataText: typeof safeOpts.dataText === 'string' ? safeOpts.dataText : undefined,
       dataBase64: typeof safeOpts.dataBase64 === 'string' ? safeOpts.dataBase64 : undefined,
-      docTitle: typeof safeOpts.docTitle === 'string' ? safeOpts.docTitle : 'MY ERP SHOP Zebra ZPL',
+      docTitle: typeof safeOpts.docTitle === 'string' ? safeOpts.docTitle : 'Billing App Zebra ZPL',
       timeoutMs: safeOpts.timeoutMs,
     });
   });
@@ -889,7 +889,7 @@ function registerIpcHandlers() {
       fs.renameSync(tmpPath, latestPath);
 
       const todayYmd = new Date().toISOString().slice(0, 10);
-      const dailyFileName = `MY_ERP_SHOP_Auto_${todayYmd}.json`;
+      const dailyFileName = `BILLING_APP_Auto_${todayYmd}.json`;
       const dailyPath = path.join(backupDir, dailyFileName);
       const dailyTmp = `${dailyPath}.${Date.now()}.tmp`;
       fs.writeFileSync(dailyTmp, jsonContent, 'utf8');
@@ -919,7 +919,7 @@ function registerIpcHandlers() {
       try {
         const dailyFiles = fs
           .readdirSync(backupDir)
-          .filter((f) => /^MY_ERP_SHOP_Auto_\d{4}-\d{2}-\d{2}\.json$/.test(f))
+          .filter((f) => /^(BILLING_APP|MY_ERP_SHOP)_Auto_\d{4}-\d{2}-\d{2}\.json$/.test(f))
           .sort();
         while (dailyFiles.length > 14) {
           const oldest = dailyFiles.shift();
@@ -1029,7 +1029,7 @@ function registerIpcHandlers() {
         try {
           dailyFiles = fs
             .readdirSync(backupDir)
-            .filter((f) => /^MY_ERP_SHOP_(Daily)?Auto_\d{4}-\d{2}-\d{2}.*\.json$/.test(f))
+            .filter((f) => /^(BILLING_APP|MY_ERP_SHOP)_(Daily)?Auto_\d{4}-\d{2}-\d{2}.*\.json$/.test(f))
             .sort()
             .reverse()
             .slice(0, 7);
@@ -1112,7 +1112,7 @@ function registerIpcHandlers() {
     }
     try {
       const picked = await dialog.showOpenDialog(mainWindow || undefined, {
-        title: 'Select MY ERP SHOP Excel Backup Folder',
+        title: 'Select Billing App Excel Backup Folder',
         properties: ['openDirectory', 'createDirectory'],
       });
       if (picked.canceled || !picked.filePaths || !picked.filePaths[0]) {

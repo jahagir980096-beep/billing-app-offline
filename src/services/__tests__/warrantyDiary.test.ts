@@ -1419,7 +1419,7 @@ describe('Receipt / Change / Return Diary (Warranty) — Advanced Branch-Isolate
     expect(singleA4Doc.bodyHtml).toContain('Total Cost');
     expect(singleA4Doc.bodyHtml).toContain('9.50');
     expect(singleA4Doc.bodyHtml).toContain('57.00');
-    expect(singleA4Doc.bodyHtml).toContain('Power by my ERP');
+    expect(singleA4Doc.bodyHtml).toContain('Power by Billing App');
     expect(singleA4Doc.bodyHtml).toContain('Create by Jahangir');
     expect(singleA4Doc.extraCss).toContain('#781239');
 
@@ -1443,7 +1443,7 @@ describe('Receipt / Change / Return Diary (Warranty) — Advanced Branch-Isolate
     expect(thermalDoc.bodyHtml).toContain('MAGIC PHONE TRADING W.L.L');
     expect(thermalDoc.bodyHtml).toContain('ماجيك فون للتجارة');
     expect(thermalDoc.bodyHtml).toContain('شكراً لزيارتكم');
-    expect(thermalDoc.bodyHtml).toContain('Power by my ERP');
+    expect(thermalDoc.bodyHtml).toContain('Power by Billing App');
     expect(thermalDoc.bodyHtml).toContain('9.50');
     expect(thermalDoc.bodyHtml).toContain('57.00');
 

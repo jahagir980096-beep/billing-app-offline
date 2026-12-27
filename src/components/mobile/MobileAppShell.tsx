@@ -168,7 +168,7 @@ export const MobileAppShell: React.FC<MobileAppShellProps> = ({
   const activeBranchId = erpStore.activeBranchId;
   const branchProfile =
     activeBranchId !== 'ALL' ? erpStore.getBranchProfile(activeBranchId) : null;
-  const shopName = branchProfile?.shopName || erpStore.settings.shopNameEn || 'MY ERP SHOP';
+  const shopName = branchProfile?.shopName || erpStore.settings.shopNameEn || 'Billing App';
   const branchLabel =
     activeBranchId === 'ALL'
       ? t('All Branches')
@@ -612,7 +612,7 @@ export const MobileAppShell: React.FC<MobileAppShellProps> = ({
 
               <div className="flex items-center justify-between px-3 py-2.5 rounded-2xl bg-slate-100/90 dark:bg-slate-800/80 text-xs">
                 <span className="font-bold text-slate-600 dark:text-slate-300">
-                  MY ERP SHOP · <span className="font-mono font-black text-slate-900 dark:text-white ltr-keep">v{APP_VERSION}</span>
+                  Billing App · <span className="font-mono font-black text-slate-900 dark:text-white ltr-keep">v{APP_VERSION}</span>
                 </span>
                 <button
                   type="button"

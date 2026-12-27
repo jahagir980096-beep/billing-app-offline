@@ -1066,7 +1066,7 @@ export const InvoiceModal: React.FC<InvoiceModalProps> = ({
               resolvedCatMob?.model || (it as any).model
             );
         return {
-          nameEn: resolvedNameWithSpec,
+          nameEn: /[\u0600-\u06FF]/.test(resolvedNameWithSpec) ? resolvedNameWithSpec : resolvedNameWithSpec.toUpperCase(),
           nameAr: secondaryLang !== 'none' ? secName : undefined,
           quantity: it.quantity,
           unit: it.unit || 'PCS',
@@ -2115,7 +2115,7 @@ export const InvoiceModal: React.FC<InvoiceModalProps> = ({
                             <span> · {salesReprintInfo.reprintTimestampText}</span>
                           </div>
                         )}
-                        <div>Power by my ERP</div>
+                        <div>Power by Billing App</div>
                         <div>Create by Jahangir</div>
                       </div>
                     </div>
@@ -2501,7 +2501,7 @@ export const InvoiceModal: React.FC<InvoiceModalProps> = ({
                                   </td>
                                   <td className="border-r border-[#781239] px-2.5 py-1.5 align-top text-left">
                                     <div className="font-medium text-slate-900 leading-snug break-words whitespace-normal text-left">
-                                      {resolvedProductName}
+                                      {/[\u0600-\u06FF]/.test(resolvedProductName) ? resolvedProductName : resolvedProductName.toUpperCase()}
                                       {hasLinkedSalesReturn &&
                                         linkedSaleReturnSummary &&
                                         (linkedSaleReturnSummary.lineReturnedQty[idx] || 0) > 0 && (
@@ -2760,7 +2760,7 @@ export const InvoiceModal: React.FC<InvoiceModalProps> = ({
                         <span> · {salesReprintInfo.reprintTimestampText}</span>
                       </div>
                     )}
-                    <div>Power by my ERP</div>
+                    <div>Power by Billing App</div>
                     <div>Create by Jahangir</div>
                   </div>
                 </div>
@@ -2994,11 +2994,11 @@ export const InvoiceModal: React.FC<InvoiceModalProps> = ({
                               <div className="font-normal uppercase leading-snug text-black text-[0.98em] break-words whitespace-normal text-left">
                                 <span className="mr-1 tabular-nums">{idx + 1}.</span>
                                 {(() => {
-                                  if (isStockCheck) return item.nameEn;
+                                  if (isStockCheck) return /[\u0600-\u06FF]/.test(item.nameEn) ? item.nameEn : item.nameEn.toUpperCase();
                                   const catMob = item.itemId ? erpStore.mobilePhones.find((m) => m.id === item.itemId) : undefined;
                                   const catWat = !catMob && item.itemId ? erpStore.watches.find((w) => w.id === item.itemId) : undefined;
                                   const catAcc = !catMob && !catWat && item.itemId ? erpStore.accessories.find((a) => a.id === item.itemId) : undefined;
-                                  return formatProductDisplayName(
+                                  const fullNm = formatProductDisplayName(
                                     item.nameEn,
                                     item.ram || catMob?.ram || catWat?.ram || catAcc?.ram,
                                     item.storage || catMob?.storage || catWat?.storage || catAcc?.storage,
@@ -3006,6 +3006,7 @@ export const InvoiceModal: React.FC<InvoiceModalProps> = ({
                                     ' / ',
                                     catMob?.model || (item as any).model
                                   );
+                                  return /[\u0600-\u06FF]/.test(fullNm) ? fullNm : fullNm.toUpperCase();
                                 })()}
                               </div>
                               {secondaryLang !== 'none' && secName && secName !== item.nameEn && (
@@ -3308,7 +3309,7 @@ export const InvoiceModal: React.FC<InvoiceModalProps> = ({
                         </div>
                       )}
                       <div className="text-[0.7em] leading-tight opacity-80 pt-0.5 break-words">
-                        <div>Power by my ERP</div>
+                        <div>Power by Billing App</div>
                         <div>Create by Jahangir</div>
                       </div>
                     </div>

@@ -400,7 +400,7 @@ export const MobileAdvancedStockPanel: React.FC<MobileAdvancedStockPanelProps> =
     const ws = XLSX.utils.json_to_sheet(sheetRows.length ? sheetRows : [{ Notice: 'No records' }]);
     const wb = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(wb, ws, 'Mobile Stock');
-    XLSX.writeFile(wb, `MY-ERP-Mobile-${activeView}-${new Date().toISOString().slice(0, 10)}.xlsx`);
+    XLSX.writeFile(wb, `Billing-App-Mobile-${activeView}-${new Date().toISOString().slice(0, 10)}.xlsx`);
   };
 
   const handlePrintReport = () => {

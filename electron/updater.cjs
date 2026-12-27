@@ -602,7 +602,7 @@ function createDesktopUpdater({
 
   function formatFriendlyError(rawMessage) {
     if (/signature|sign|publisher|authenticode/i.test(rawMessage)) {
-      return 'Digital signature verification failed. Only authorized, digitally signed MY ERP SHOP updates can be installed. Current version continues safely.';
+      return 'Digital signature verification failed. Only authorized, digitally signed Billing App updates can be installed. Current version continues safely.';
     }
     if (/sha256/i.test(rawMessage)) {
       return 'Update ZIP package SHA-256 integrity check failed. Download was rejected and your current version remains active.';

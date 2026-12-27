@@ -2109,7 +2109,7 @@ class ErpDataStore {
     clearDriveOAuthUnavailable();
     this.driveUnavailableReason = null;
     try {
-      const folderName = this.settings.googleDriveFolderName || 'MY ERP Backups';
+      const folderName = this.settings.googleDriveFolderName || 'Billing App Backups';
       const folder = await ensureDriveBackupFolder(folderName, this.settings.googleDriveFolderId);
       const nowIso = getQatarNowIso();
       this.settings.googleDriveConnected = true;
@@ -4653,6 +4653,18 @@ class ErpDataStore {
       if (excludeSet.has(r.itemId)) return false;
       const rModNorm = r.module === 'service' ? 'accessory' : r.module;
       const inSameBranch = this.matchesTargetBranch(r.branchId, targetBranch);
+      // Ignore stale barcode registry entries ONLY when the referenced item explicitly exists with isDeleted === true
+      if (r.itemId) {
+        const referencedItem =
+          rModNorm === 'mobile'
+            ? this.mobilePhones.find((x) => x.id === r.itemId)
+            : rModNorm === 'watch'
+            ? this.watches.find((x) => x.id === r.itemId)
+            : this.accessories.find((x) => x.id === r.itemId);
+        if (referencedItem && referencedItem.isDeleted === true) {
+          return false;
+        }
+      }
       const rProdNorm = this.normalizeProductNameIdentity(r.productIdentity);
       if (
         inSameBranch &&
@@ -7828,7 +7840,11 @@ class ErpDataStore {
           mrp: exactMob.barcodePrintPrice ?? exactMob.mrp,
           costCode: pCode,
           priceCode: pCode,
-          availableStock: exactMob.status === 'in_stock' ? 1 : 0,
+          availableStock:
+            exactMob.status === 'in_stock' &&
+            !(exactMob.quantity !== undefined && Number(exactMob.quantity) <= 0)
+              ? 1
+              : 0,
           imei1: exactMob.imei1,
           imei2: exactMob.imei2,
           serialNumber: exactMob.serialNumber,
@@ -13358,7 +13374,7 @@ class ErpDataStore {
               existing.barcodePrintPrice = explicitBarcodePrintPrice;
               existing.mrp = explicitBarcodePrintPrice;
             }
-            if (newInvoice.partyName) existing.supplierName = newInvoice.partyName;
+            if (newInvoice.partyName && !existing.supplierName) existing.supplierName = newInvoice.partyName;
           }
           finalSellingPrice = Number(existing.sellingPrice || 0);
           finalBarcodePrintPrice = existing.barcodePrintPrice ?? existing.mrp;
@@ -13435,7 +13451,7 @@ class ErpDataStore {
               existing.barcodePrintPrice = explicitBarcodePrintPrice;
               existing.mrp = explicitBarcodePrintPrice;
             }
-            if (newInvoice.partyName) existing.supplierName = newInvoice.partyName;
+            if (newInvoice.partyName && !existing.supplierName) existing.supplierName = newInvoice.partyName;
           }
           finalSellingPrice = Number(existing.sellingPrice || 0);
           finalBarcodePrintPrice = existing.barcodePrintPrice ?? existing.mrp;
@@ -13559,7 +13575,9 @@ class ErpDataStore {
           existingActiveBatch.purchaseInvoiceId = newInvoice.id;
           existingActiveBatch.purchaseInvoiceNumber = newInvoice.invoiceNumber;
           existingActiveBatch.supplierId = newInvoice.partyId;
-          existingActiveBatch.supplierName = newInvoice.partyName;
+          if (newInvoice.partyName && !existingActiveBatch.supplierName) {
+            existingActiveBatch.supplierName = newInvoice.partyName;
+          }
           existingActiveBatch.purchaseDate = newInvoice.purchaseDate;
         }
         item.batchId = existingActiveBatch.id;
@@ -22443,7 +22461,7 @@ class ErpDataStore {
     return JSON.stringify(
       {
         exportedAt: new Date().toISOString(),
-        app: 'MY ERP SHOP',
+        app: 'Billing App',
         createdBy: 'Jahagir',
         contact: OWNER_DEFAULT_PHONE,
         owner: this.settings.ownerName,
@@ -22670,6 +22688,10 @@ class ErpDataStore {
     if (!cleanName) throw new Error('Product Name is required.');
     if (payload.sellingPrice < 0 || payload.purchasePrice < 0) {
       throw new Error('Purchase Price and Selling Price cannot be negative.');
+    }
+    const cleanSupForDist = (payload.supplierName || '').trim();
+    if (cleanSupForDist && !/cash\s*supplier/i.test(cleanSupForDist)) {
+      this.registerDistributorName(cleanSupForDist);
     }
 
     // Strict Branch + Department Duplicate Guard (Name + Model + GB/RAM, trimmed, space-collapsed, case-insensitive)
@@ -24293,7 +24315,7 @@ class ErpDataStore {
   async connectGoogleDriveBackupSession(
     operator: string,
     operatorRole: UserRole,
-    folderName = 'MY ERP Backups'
+    folderName = 'Billing App Backups'
   ): Promise<{ email: string; folderId: string; folderName: string }> {
     if (!isSuperAdmin(operatorRole)) {
       throw new Error('Only Admin can connect Google Drive backup storage.');
@@ -24359,7 +24381,7 @@ class ErpDataStore {
     const token = getDriveAccessToken();
     if (!token) throw new Error('Google Drive session is not active. Click Connect Google Drive first.');
     const folderId = this.settings.googleDriveFolderId;
-    const folderName = this.settings.googleDriveFolderName || 'MY ERP Backups';
+    const folderName = this.settings.googleDriveFolderName || 'Billing App Backups';
     return listDriveBackupFiles(folderId, folderName);
   }
 
@@ -24389,13 +24411,13 @@ class ErpDataStore {
       throw new Error('Google Drive OAuth token missing or expired. Click "Connect Google Drive" first.');
     }
 
-    const folderName = this.settings.googleDriveFolderName || 'MY ERP Backups';
+    const folderName = this.settings.googleDriveFolderName || 'Billing App Backups';
     const folder = await ensureDriveBackupFolder(folderName, this.settings.googleDriveFolderId);
 
     const dateTag = getQatarTodayYmd();
     const jsonPayload = this.exportFullDatabase();
     const checksum = this.computeSimpleChecksum(jsonPayload);
-    const fileName = `MY_ERP_${type}_${dateTag}_${Date.now()}.json`;
+    const fileName = `BILLING_APP_${type}_${dateTag}_${Date.now()}.json`;
 
     const driveFile = await uploadVerifiedJsonToDrive({
       fileName,
@@ -24476,7 +24498,7 @@ class ErpDataStore {
     if (!token) throw new Error('Google Drive session is not active.');
     const files = await listDriveBackupFiles(
       this.settings.googleDriveFolderId,
-      this.settings.googleDriveFolderName || 'MY ERP Backups'
+      this.settings.googleDriveFolderName || 'Billing App Backups'
     );
     const targetFile = files.find((f) => f.id === fileId);
     const newerVerified = files.find(
@@ -25399,7 +25421,7 @@ class ErpDataStore {
         module === 'customers' ? p.type === 'customer' || p.type === 'both' : p.type === 'supplier'
       );
       return {
-        filename: `MY_ERP_${module}_${dateTag}.csv`,
+        filename: `BILLING_APP_${module}_${dateTag}.csv`,
         content: toCsv(
           ['ID', 'Name', 'Phone', 'Type', 'Category', 'Address', 'Balance (QAR)', 'Deleted'],
           list.map((p) => [p.id, p.name, p.phone, p.type, p.category, p.address || '', p.currentBalance, p.isDeleted ? 'Yes' : 'No'])
@@ -25414,14 +25436,14 @@ class ErpDataStore {
         ...this.accessories.map((a) => ['Service Part', a.nameEn, a.barcode, '', a.stock, a.purchasePrice, a.sellingPrice, 'in_stock', a.isDeleted ? 'Yes' : 'No']),
       ];
       return {
-        filename: `MY_ERP_products_${dateTag}.csv`,
+        filename: `BILLING_APP_products_${dateTag}.csv`,
         content: toCsv(['Department', 'Product Name', 'Barcode', 'IMEI', 'Stock', 'Purchase Rate', 'Selling Rate', 'Status', 'Deleted'], rows),
       };
     }
 
     if (module === 'purchases') {
       return {
-        filename: `MY_ERP_purchases_${dateTag}.csv`,
+        filename: `BILLING_APP_purchases_${dateTag}.csv`,
         content: toCsv(
           ['Invoice #', 'Supplier Bill #', 'Date', 'Department', 'Supplier', 'Subtotal', 'Discount', 'Total', 'Paid', 'Balance', 'Status'],
           this.purchases.map((p) => [p.invoiceNumber, p.supplierBillNumber || '', p.purchaseDate, p.type, p.partyName, p.subtotal, p.discount, p.totalAmount, p.paidAmount, p.balance, p.status])
@@ -25431,7 +25453,7 @@ class ErpDataStore {
 
     if (module === 'sales') {
       return {
-        filename: `MY_ERP_sales_${dateTag}.csv`,
+        filename: `BILLING_APP_sales_${dateTag}.csv`,
         content: toCsv(
           ['Invoice #', 'Date', 'Department', 'Customer', 'Phone', 'Payment Method', 'Subtotal', 'VAT', 'Grand Total', 'Cash Received', 'Return Change', 'Balance', 'Status'],
           this.sales.map((s) => [s.invoiceNumber, s.saleDate, s.type, s.customerName, s.customerPhone || '', s.paymentMethod, s.subtotal, s.tax, s.grandTotal, s.receivedAmount ?? s.paidAmount, s.returnChange ?? 0, s.balance, s.status])
@@ -25441,7 +25463,7 @@ class ErpDataStore {
 
     if (module === 'service_jobs') {
       return {
-        filename: `MY_ERP_service_jobs_${dateTag}.csv`,
+        filename: `BILLING_APP_service_jobs_${dateTag}.csv`,
         content: toCsv(
           ['Job #', 'Date', 'Customer', 'Phone', 'Device', 'IMEI/Serial', 'Technician', 'Total', 'Advance', 'Balance', 'Status'],
           this.serviceJobs.map((j) => [j.jobNumber, j.serviceDate, j.customerName, j.customerPhone, `${j.brand} ${j.model}`, j.imeiOrSerial, j.technicianName, j.totalAmount, j.advancePaid, j.balanceDue, j.status])
@@ -25450,7 +25472,7 @@ class ErpDataStore {
     }
 
     return {
-      filename: `MY_ERP_cashbook_${dateTag}.csv`,
+      filename: `BILLING_APP_cashbook_${dateTag}.csv`,
       content: toCsv(
         ['Date', 'Type', 'Category', 'Party', 'Payment Method', 'Amount', 'Description', 'Deleted'],
         this.cashbook.map((c) => [c.date, c.type, c.category, c.partyName || '', c.paymentMethod, c.amount, c.description, c.isDeleted ? 'Yes' : 'No'])
@@ -25786,7 +25808,12 @@ class ErpDataStore {
     this.repairMisclassifiedWatchesInStore();
     const out: FastSearchProduct[] = [];
     this.mobilePhones
-      .filter((m) => !m.isDeleted && (!m.status || String(m.status).toLowerCase() === 'in_stock'))
+      .filter(
+        (m) =>
+          !m.isDeleted &&
+          (!m.status || String(m.status).toLowerCase() === 'in_stock') &&
+          !(m.quantity !== undefined && Number(m.quantity) <= 0)
+      )
       .forEach((m) => {
         const parsedSpec = parseRamStorage(m.ram, m.storage, m.storageRam);
         const nameEn = formatProductDisplayName(
@@ -26078,6 +26105,76 @@ class ErpDataStore {
     if (options?.includeZeroStock) {
       const indexedIds = new Set(this.fastSearchIndex.map((x) => x.id));
       const zeroExtras: FastSearchProduct[] = [];
+      const seenZeroMobKeys = new Set<string>();
+      for (const m of this.mobilePhones) {
+        if (m.isDeleted || indexedIds.has(m.id)) continue;
+        const mStatus = String(m.status || '').toLowerCase();
+        const isZeroOrOos =
+          mStatus === 'out_of_stock' ||
+          (m.quantity !== undefined && Number(m.quantity) <= 0);
+        if (!isZeroOrOos) continue;
+        const parsedSpec = parseRamStorage(m.ram, m.storage, m.storageRam);
+        const nameEn = formatProductDisplayName(
+          m.nameEn || `${m.brand} ${m.model}`,
+          parsedSpec.ram,
+          parsedSpec.storage,
+          m.storageRam,
+          ' / ',
+          m.model
+        );
+        const bc = m.barcode && !this.isLikelyImei(m.barcode, m.imei1, m.imei2, true) ? m.barcode : '';
+        const pc = m.productCode || bc;
+        const bKey = this.resolveCanonicalBranchId(m.branchId || 'br-main');
+        const dedupeKey = bc
+          ? `${bKey}|bc:${bc.trim().toLowerCase()}`
+          : `${bKey}|pc:${(pc || '').trim().toLowerCase()}|name:${nameEn.trim().toLowerCase()}|${parsedSpec.ram}|${parsedSpec.storage}`;
+        if (seenZeroMobKeys.has(dedupeKey)) continue;
+        seenZeroMobKeys.add(dedupeKey);
+        const pCode = m.priceCode || m.costCode || this.generatePriceCodeForCost(m.purchasePrice).priceCode;
+        const tokens = [
+          nameEn,
+          m.localName || '',
+          ...Object.values(m.translations || {}),
+          ...(m.historicalNames || []),
+          bc,
+          ...(m.historicalBarcodes || []),
+          pc,
+          m.brand || '',
+          m.model || '',
+          m.color || '',
+          parsedSpec.ram,
+          parsedSpec.storage,
+        ]
+          .join(' ')
+          .toLowerCase();
+        zeroExtras.push({
+          id: m.id,
+          itemType: 'mobile',
+          productCode: pc,
+          barcode: bc,
+          nameEn,
+          localName: m.localName,
+          translations: m.translations,
+          imageUrl: m.imageUrl,
+          brand: m.brand || 'Generic',
+          model: m.model || nameEn,
+          color: m.color,
+          warrantyPeriod: m.warrantyPeriod,
+          unit: m.unit || 'PCS',
+          purchasePrice: Number(m.purchasePrice || 0),
+          sellingPrice: Number(m.sellingPrice || m.barcodePrintPrice || m.mrp || 0),
+          barcodePrintPrice: m.barcodePrintPrice ?? m.mrp,
+          mrp: m.barcodePrintPrice ?? m.mrp,
+          costCode: pCode,
+          priceCode: pCode,
+          availableStock: Math.max(0, Number(m.quantity ?? 0)),
+          ram: parsedSpec.ram || undefined,
+          storage: parsedSpec.storage || undefined,
+          batches: [],
+          searchTokens: tokens,
+          raw: m,
+        });
+      }
       for (const w of this.watches) {
         if (w.isDeleted || indexedIds.has(w.id)) continue;
         const parsedSpec = parseRamStorage(w.ram, w.storage);
@@ -26288,14 +26385,14 @@ class ErpDataStore {
         if (!existing) {
           groupedItems.set(groupKey, {
             ...item,
-            availableStock: item.availableStock || 1,
+            availableStock: Math.max(0, Number(item.availableStock ?? 0)),
             batches: item.batches ? [...item.batches] : [],
             // Keep imei1 empty on multi-unit grouped templates unless exact IMEI was searched
             imei1: undefined,
             imei2: undefined,
           });
         } else {
-          existing.availableStock += item.availableStock || 1;
+          existing.availableStock += Math.max(0, Number(item.availableStock ?? 0));
           if (!existing.sellingPrice && item.sellingPrice) existing.sellingPrice = item.sellingPrice;
           if (!existing.mrp && (item.mrp || item.barcodePrintPrice)) existing.mrp = item.mrp || item.barcodePrintPrice;
           if (!existing.purchasePrice && item.purchasePrice) existing.purchasePrice = item.purchasePrice;

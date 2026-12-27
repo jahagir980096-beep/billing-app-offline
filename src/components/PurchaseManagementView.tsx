@@ -180,6 +180,14 @@ const CURRENCY_RATE_DEFAULTS: Record<string, number> = {
   INR: 0.0438,
 };
 
+function pickNonCashDistributor(...candidates: Array<string | undefined | null>): string {
+  for (const raw of candidates) {
+    const clean = erpStore.normalizeDistributorName(raw);
+    if (clean && !/cash\s*supplier/i.test(clean)) return clean;
+  }
+  return '';
+}
+
 function createBlankRow(): GridRow {
   return {
     rowId: 'row-' + Date.now() + '-' + Math.random().toString(36).substring(2, 6),
@@ -1078,6 +1086,11 @@ export const PurchaseManagementView: React.FC<PurchaseManagementViewProps> = ({
                 storage: (match.raw as any)?.storage || match.storage || '',
                 ram: (match.raw as any)?.ram || match.ram || '',
                 availableStock: match.availableStock,
+                distributorName: pickNonCashDistributor(
+                  mb?.distributorName,
+                  (match.raw as any)?.distributorName,
+                  (match.raw as any)?.supplierName
+                ),
               }
             : {
                 ...createBlankRow(),
@@ -1121,6 +1134,7 @@ export const PurchaseManagementView: React.FC<PurchaseManagementViewProps> = ({
       sell: number;
       barcodePrintPrice?: number;
       barcodeQty: number;
+      distributorName?: string;
       groupKey: string;
       groupQty: number;
       groupBarcodeCount: number;
@@ -1175,7 +1189,11 @@ export const PurchaseManagementView: React.FC<PurchaseManagementViewProps> = ({
           cost: Number(m.purchasePrice) || 0,
           sell: Number(m.sellingPrice) || 0,
           barcodePrintPrice: m.barcodePrintPrice ?? m.mrp,
-          barcodeQty: m.status === 'in_stock' ? 1 : 0,
+          barcodeQty:
+            m.status === 'in_stock' && !(m.quantity !== undefined && Number(m.quantity) <= 0)
+              ? 1
+              : 0,
+          distributorName: pickNonCashDistributor(m.distributorName, m.supplierName),
           groupKey: `mobile::${canonName}`,
         });
       });
@@ -1208,6 +1226,7 @@ export const PurchaseManagementView: React.FC<PurchaseManagementViewProps> = ({
           sell: Number(w.sellingPrice) || 0,
           barcodePrintPrice: w.barcodePrintPrice ?? w.mrp,
           barcodeQty: Math.max(0, Number(w.stock) || 0),
+          distributorName: pickNonCashDistributor(w.distributorName, w.supplierName),
           groupKey: `watch::${canonName}`,
         });
       });
@@ -1240,6 +1259,7 @@ export const PurchaseManagementView: React.FC<PurchaseManagementViewProps> = ({
           sell: Number(a.sellingPrice) || 0,
           barcodePrintPrice: a.barcodePrintPrice ?? a.mrp,
           barcodeQty: a.noStockServiceWork ? 0 : Math.max(0, Number(a.stock) || 0),
+          distributorName: pickNonCashDistributor(a.distributorName, a.supplierName),
           groupKey: `service::${canonName}`,
         });
       });
@@ -1308,6 +1328,7 @@ export const PurchaseManagementView: React.FC<PurchaseManagementViewProps> = ({
       serialNumber: '',
       priceCode,
       color: cleanDisplayColor((item as any).color),
+      distributorName: pickNonCashDistributor(item.distributorName),
     };
     if (targetIdx !== -1) {
       const next = [...rows];
@@ -1409,6 +1430,10 @@ export const PurchaseManagementView: React.FC<PurchaseManagementViewProps> = ({
           ram: row.ram || p.ram || '',
           availableStock: p.availableStock,
           priceCode: row.priceCodeEdited ? row.priceCode : (mb?.priceCode || p.priceCode || row.priceCode),
+          distributorName:
+            row.distributorName ||
+            pickNonCashDistributor(mb?.distributorName, (p.raw as any)?.distributorName, (p.raw as any)?.supplierName) ||
+            undefined,
         });
         return;
       }
@@ -1447,6 +1472,10 @@ export const PurchaseManagementView: React.FC<PurchaseManagementViewProps> = ({
         color: (row.itemType || matchedType) === 'mobile' && mobileColorEnabled ? cleanDisplayColor(row.color || match.color) : '',
         warranty: row.warranty || match.warrantyPeriod || erpStore.settings.defaultWarrantyPeriod || '1 Year',
         availableStock: match.availableStock,
+        distributorName:
+          row.distributorName ||
+          pickNonCashDistributor((match as any).distributorName, (match as any).supplierName) ||
+          undefined,
       });
     }
   };
@@ -2109,7 +2138,7 @@ export const PurchaseManagementView: React.FC<PurchaseManagementViewProps> = ({
       itemCode: created.productCode || created.barcode,
       barcode: created.barcode,
       batchBarcode: created.barcode,
-      description: created.nameEn,
+      description: (created.nameEn || '').toUpperCase(),
       localName: created.localName || '',
       brand: created.brand,
       model: created.model || created.nameEn,
@@ -2131,6 +2160,7 @@ export const PurchaseManagementView: React.FC<PurchaseManagementViewProps> = ({
       storage: created.storage || '',
       ram: created.ram || '',
       availableStock: 0,
+      distributorName: pickNonCashDistributor(created.supplierName),
     };
 
     const activeRow = rows[activeRowIdx];
@@ -3242,6 +3272,10 @@ export const PurchaseManagementView: React.FC<PurchaseManagementViewProps> = ({
                                           storage: (m.raw as any)?.storage || m.storage || '',
                                           ram: (m.raw as any)?.ram || m.ram || '',
                                           availableStock: m.availableStock,
+                                          distributorName:
+                                            row.distributorName ||
+                                            pickNonCashDistributor((m.raw as any)?.distributorName, (m.raw as any)?.supplierName) ||
+                                            undefined,
                                         });
                                         setActiveSuggestCell(null);
                                       }, 180);
@@ -3306,17 +3340,21 @@ export const PurchaseManagementView: React.FC<PurchaseManagementViewProps> = ({
                           })()}
                         </td>
 
-                        {/* 4. BarCode (Strictly Auto-Generated & Read-Only) */}
+                        {/* 4. BarCode (Editable — Scan/Type Lookup or Leave Blank for Auto-Generate on Save) */}
                         <td className="border-r border-[#C8D8EE] dark:border-slate-800 p-0.5">
                           <input
                             ref={(el) => { cellRefs.current[`${idx}-barcode`] = el; }}
                             type="text"
-                            readOnly
-                            disabled
+                            disabled={disabled}
                             value={row.barcode}
-                            placeholder={t('Auto (Branch)')}
-                            title={t('Auto-generated unique branch barcode (read-only)')}
-                            className="w-full bg-[#FBF6F1]/80 dark:bg-slate-800/70 border border-[#C6DBF5]/80 dark:border-slate-700/70 rounded-[4px] px-1 py-0.5 text-base md:text-[11.5px] font-mono text-[#2563EB] dark:text-cyan-300 outline-none cursor-not-allowed select-all ltr-keep"
+                            onChange={(e) => updateRowField(idx, { barcode: e.target.value })}
+                            onBlur={() => {
+                              if (row.barcode.trim()) handleRowAutoLookup(idx);
+                            }}
+                            onKeyDown={(e) => handleCellKeyDown(e, idx, 'barcode')}
+                            placeholder={t('Scan / Auto (Branch)')}
+                            title={t('Type or scan barcode to look up product; leave blank to auto-generate on save')}
+                            className="w-full bg-transparent focus:bg-white dark:focus:bg-slate-950 border border-[#C6DBF5]/80 dark:border-slate-700/70 focus:border-[#2563EB] dark:focus:border-cyan-500 rounded-[4px] px-1 py-0.5 text-base md:text-[11.5px] font-mono text-[#2563EB] dark:text-cyan-300 outline-none disabled:opacity-60 disabled:cursor-not-allowed ltr-keep"
                           />
                         </td>
 
@@ -3330,13 +3368,13 @@ export const PurchaseManagementView: React.FC<PurchaseManagementViewProps> = ({
                               value={row.description}
                               onFocus={() => setActiveSuggestCell({ rowIdx: idx, field: 'description' })}
                               onChange={(e) => {
-                                updateRowField(idx, { description: e.target.value });
+                                updateRowField(idx, { description: e.target.value.toUpperCase() });
                                 setActiveSuggestCell({ rowIdx: idx, field: 'description' });
                               }}
                               onBlur={() => setTimeout(() => setActiveSuggestCell((c) => (c?.rowIdx === idx && c.field === 'description' ? null : c)), 180)}
                               onKeyDown={(e) => handleCellKeyDown(e, idx, 'description')}
                               placeholder={t('Type product name...')}
-                              className="flex-1 min-w-0 bg-transparent focus:bg-white dark:focus:bg-slate-950 border border-transparent focus:border-[#2563EB] dark:focus:border-cyan-500 rounded-[4px] px-1 py-0.5 text-base md:text-[11.5px] font-semibold text-slate-900 dark:text-white outline-none leading-tight"
+                              className="flex-1 min-w-0 bg-transparent focus:bg-white dark:focus:bg-slate-950 border border-transparent focus:border-[#2563EB] dark:focus:border-cyan-500 rounded-[4px] px-1 py-0.5 text-base md:text-[11.5px] font-semibold uppercase text-slate-900 dark:text-white outline-none leading-tight"
                             />
                             {(row.description.trim() || row.itemCode.trim() || row.barcode.trim() || row.isExpenseProduct) && (
                               <button
@@ -3496,6 +3534,10 @@ export const PurchaseManagementView: React.FC<PurchaseManagementViewProps> = ({
                                             storage: (m.raw as any)?.storage || m.storage || '',
                                             ram: (m.raw as any)?.ram || m.ram || '',
                                             availableStock: m.availableStock,
+                                            distributorName:
+                                              row.distributorName ||
+                                              pickNonCashDistributor((m.raw as any)?.distributorName, (m.raw as any)?.supplierName) ||
+                                              undefined,
                                           });
                                           setActiveSuggestCell(null);
                                         }, 180);

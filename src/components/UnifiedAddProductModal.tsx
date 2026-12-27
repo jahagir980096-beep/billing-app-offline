@@ -109,6 +109,7 @@ export interface UnifiedCreatedProduct {
   minStockAlert: number;
   unit: string;
   stock: 0;
+  supplierName?: string;
 }
 
 export interface UnifiedAddProductModalProps {
@@ -431,11 +432,12 @@ export const UnifiedAddProductModal: React.FC<UnifiedAddProductModalProps> = ({
         managedBrands.some((mb) => mb.toLowerCase() === currentTrimmed.toLowerCase());
 
       if (canAutoFill) {
-        lastAutoFilledBrandRef.current = cleanBrand;
-        setProdNameEn(cleanBrand);
-        syncLocalNameFromProductAndModel(cleanBrand, model);
+        const upperBrand = cleanBrand.toUpperCase();
+        lastAutoFilledBrandRef.current = upperBrand;
+        setProdNameEn(upperBrand);
+        syncLocalNameFromProductAndModel(upperBrand, model);
         if (!codeManuallyEdited) {
-          setProductCode(computeAutoItemCode(cleanBrand));
+          setProductCode(computeAutoItemCode(upperBrand));
         }
       }
       if (focusNameField) {
@@ -635,11 +637,13 @@ export const UnifiedAddProductModal: React.FC<UnifiedAddProductModalProps> = ({
         ) {
           erpStore.addMobileColor(resolvedColor, currentUser.name, currentUser.role);
         }
-        const rawTitle = prodNameEn.trim() || `${resolvedBrand} ${model.trim()}`.trim();
-        const savedTitle =
+        const rawTitle = (prodNameEn.trim() || `${resolvedBrand} ${model.trim()}`.trim()).toUpperCase();
+        const upperModel = model.trim().toUpperCase();
+        const savedTitle = (
           mappedCategoryType === 'mobile' || mappedCategoryType === 'watch'
-            ? combineProductAndModelName(rawTitle, model.trim()) || rawTitle
-            : rawTitle;
+            ? combineProductAndModelName(rawTitle, upperModel) || rawTitle
+            : rawTitle
+        ).toUpperCase();
         if (!savedTitle) {
           setFeedback({
             type: 'err',
@@ -653,7 +657,7 @@ export const UnifiedAddProductModal: React.FC<UnifiedAddProductModalProps> = ({
           categoryType: mappedCategoryType,
           nameEn: savedTitle,
           brand: resolvedBrand,
-          model: isGeneralAcc || isNoStockCat ? savedTitle : model.trim() || savedTitle,
+          model: isGeneralAcc || isNoStockCat ? savedTitle : upperModel || savedTitle,
           ram: resolvedRam,
           storage: resolvedStorage,
         });
@@ -737,8 +741,8 @@ export const UnifiedAddProductModal: React.FC<UnifiedAddProductModalProps> = ({
             nameEn: savedTitle,
             localName: resolvedLocal,
             brand: resolvedBrand,
-            model: isGeneralAcc || isNoStockCat ? savedTitle : model.trim() || savedTitle,
-            productCode: autoCode || undefined,
+            model: isGeneralAcc || isNoStockCat ? savedTitle : model.trim().toUpperCase() || savedTitle,
+            productCode: autoCode ? autoCode.toUpperCase() : undefined,
             barcode: cleanBarcodeInput || undefined,
             imei1: mappedCategoryType === 'mobile' ? imei1.trim() : undefined,
             ram: resolvedRam,
@@ -806,10 +810,10 @@ export const UnifiedAddProductModal: React.FC<UnifiedAddProductModalProps> = ({
           subCategory: resolvedSubCat,
           deviceType: isWatch || isGeneralAcc || isNoStockCat ? '' : deviceType || '',
           brand: resolvedBrand,
-          model: isGeneralAcc || isNoStockCat ? savedTitle : model.trim() || savedTitle,
+          model: isGeneralAcc || isNoStockCat ? savedTitle : model.trim().toUpperCase() || savedTitle,
           nameEn: savedTitle,
           localName: resolvedLocal || '',
-          productCode: autoCode,
+          productCode: autoCode.toUpperCase(),
           barcode: res.barcode,
           imei1: mappedCategoryType === 'mobile' ? imei1.trim() : '',
           ram: resolvedRam,
@@ -824,6 +828,7 @@ export const UnifiedAddProductModal: React.FC<UnifiedAddProductModalProps> = ({
           minStockAlert: resolvedMinAlert,
           unit: isNoStockCat && resolvedNoStockTarget === 'repairing' ? 'SRV' : 'PCS',
           stock: 0,
+          supplierName: supplierName.trim() || undefined,
         };
 
         onProductCreated?.(createdPayload);
@@ -1226,9 +1231,9 @@ export const UnifiedAddProductModal: React.FC<UnifiedAddProductModalProps> = ({
                   <input
                     type="text"
                     value={customBrand}
-                    onChange={(e) => setCustomBrand(e.target.value)}
+                    onChange={(e) => setCustomBrand(e.target.value.toUpperCase())}
                     placeholder={t('Enter watch company / brand name...')}
-                    className="w-full max-w-md bg-slate-50 dark:bg-slate-950 border border-indigo-400 rounded-xl px-3 py-2 text-base md:text-xs text-slate-900 dark:text-white font-semibold"
+                    className="w-full max-w-md bg-slate-50 dark:bg-slate-950 border border-indigo-400 rounded-xl px-3 py-2 text-base md:text-xs uppercase text-slate-900 dark:text-white font-semibold"
                   />
                 )}
               </div>
@@ -1244,7 +1249,7 @@ export const UnifiedAddProductModal: React.FC<UnifiedAddProductModalProps> = ({
                     type="text"
                     value={prodNameEn}
                     onChange={(e) => {
-                      const v = e.target.value;
+                      const v = e.target.value.toUpperCase();
                       lastAutoFilledBrandRef.current = '';
                       setProdNameEn(v);
                       syncLocalNameFromProductAndModel(v, model);
@@ -1253,7 +1258,7 @@ export const UnifiedAddProductModal: React.FC<UnifiedAddProductModalProps> = ({
                       }
                     }}
                     placeholder={t('e.g. Casio G-Shock Classic...')}
-                    className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-base md:text-xs text-slate-900 dark:text-white font-semibold"
+                    className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-base md:text-xs uppercase text-slate-900 dark:text-white font-semibold"
                   />
                 </div>
                 <div>
@@ -1265,7 +1270,7 @@ export const UnifiedAddProductModal: React.FC<UnifiedAddProductModalProps> = ({
                     type="text"
                     value={model}
                     onChange={(e) => {
-                      const nextModel = e.target.value;
+                      const nextModel = e.target.value.toUpperCase();
                       setModel(nextModel);
                       if (!codeManuallyEdited && (prodNameEn.trim() || nextModel.trim())) {
                         setProductCode(computeAutoItemCode(prodNameEn, { nextModel }));
@@ -1273,7 +1278,7 @@ export const UnifiedAddProductModal: React.FC<UnifiedAddProductModalProps> = ({
                       syncLocalNameFromProductAndModel(prodNameEn, nextModel);
                     }}
                     placeholder={t('e.g. GA-2100-1A1 / EFV-100D')}
-                    className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-base md:text-xs text-slate-900 dark:text-white font-mono"
+                    className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-base md:text-xs uppercase text-slate-900 dark:text-white font-mono"
                   />
                 </div>
                 <div>
@@ -1483,11 +1488,11 @@ export const UnifiedAddProductModal: React.FC<UnifiedAddProductModalProps> = ({
                       type="text"
                       data-enter-custom="true"
                       value={customBrand}
-                      onChange={(e) => setCustomBrand(e.target.value)}
+                      onChange={(e) => setCustomBrand(e.target.value.toUpperCase())}
                       onKeyDown={(e) => {
                         if (e.key === 'Enter') {
                           e.preventDefault();
-                          const clean = customBrand.trim();
+                          const clean = customBrand.trim().toUpperCase();
                           if (!clean) return;
                           erpStore.addCustomBrand(clean, currentUser.name, currentUser.role);
                           setBrand(clean);
@@ -1495,7 +1500,7 @@ export const UnifiedAddProductModal: React.FC<UnifiedAddProductModalProps> = ({
                         }
                       }}
                       placeholder={t('Enter compatible brand...')}
-                      className="flex-1 bg-slate-50 dark:bg-slate-950 border border-indigo-400 rounded-xl px-3 py-1.5 text-base md:text-xs text-slate-900 dark:text-white font-semibold"
+                      className="flex-1 bg-slate-50 dark:bg-slate-950 border border-indigo-400 rounded-xl px-3 py-1.5 text-base md:text-xs uppercase text-slate-900 dark:text-white font-semibold"
                     />
                     <button
                       type="button"
@@ -1527,7 +1532,7 @@ export const UnifiedAddProductModal: React.FC<UnifiedAddProductModalProps> = ({
                     type="text"
                     value={prodNameEn}
                     onChange={(e) => {
-                      const v = e.target.value;
+                      const v = e.target.value.toUpperCase();
                       setProdNameEn(v);
                       if (!localManuallyEdited) {
                         setProdLocalName(resolveTranslatedName(v, effectiveLocalLang));
@@ -1543,7 +1548,7 @@ export const UnifiedAddProductModal: React.FC<UnifiedAddProductModalProps> = ({
                         ? t('e.g. Software Flash / Water Damage Cleaning / IC Reballing')
                         : t('e.g. iPhone 14 Pro OLED LCD Display')
                     }
-                    className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-base md:text-xs text-slate-900 dark:text-white font-semibold"
+                    className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-base md:text-xs uppercase text-slate-900 dark:text-white font-semibold"
                   />
                 </div>
                 <div>
@@ -1580,10 +1585,10 @@ export const UnifiedAddProductModal: React.FC<UnifiedAddProductModalProps> = ({
                     onChange={(e) => {
                       if (!isAdmin) return;
                       setCodeManuallyEdited(true);
-                      setProductCode(e.target.value);
+                      setProductCode(e.target.value.toUpperCase());
                     }}
                     placeholder={t('Auto-generated from Name')}
-                    className={`w-full bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-base md:text-xs text-slate-900 dark:text-white font-mono ${
+                    className={`w-full bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-base md:text-xs uppercase text-slate-900 dark:text-white font-mono ${
                       !isAdmin ? 'opacity-75 cursor-not-allowed' : ''
                     }`}
                   />
@@ -1873,7 +1878,7 @@ export const UnifiedAddProductModal: React.FC<UnifiedAddProductModalProps> = ({
                     type="text"
                     value={prodNameEn}
                     onChange={(e) => {
-                      const v = e.target.value;
+                      const v = e.target.value.toUpperCase();
                       setProdNameEn(v);
                       if (!localManuallyEdited) {
                         setProdLocalName(resolveTranslatedName(v, effectiveLocalLang));
@@ -1885,7 +1890,7 @@ export const UnifiedAddProductModal: React.FC<UnifiedAddProductModalProps> = ({
                       }
                     }}
                     placeholder={t('e.g. Fast Type-C Charger 65W / Silicone Mobile Cover / TP-Link Router')}
-                    className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-base md:text-xs text-slate-900 dark:text-white font-semibold"
+                    className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-base md:text-xs uppercase text-slate-900 dark:text-white font-semibold"
                   />
                 </div>
                 <div>
@@ -2033,10 +2038,10 @@ export const UnifiedAddProductModal: React.FC<UnifiedAddProductModalProps> = ({
                     onChange={(e) => {
                       if (!isAdmin) return;
                       setCodeManuallyEdited(true);
-                      setProductCode(e.target.value);
+                      setProductCode(e.target.value.toUpperCase());
                     }}
                     placeholder={t('Auto-generated from Name')}
-                    className={`w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-base md:text-xs text-slate-900 dark:text-white font-mono ${
+                    className={`w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-base md:text-xs uppercase text-slate-900 dark:text-white font-mono ${
                       !isAdmin ? 'opacity-75 cursor-not-allowed' : ''
                     }`}
                   />
@@ -2208,7 +2213,7 @@ export const UnifiedAddProductModal: React.FC<UnifiedAddProductModalProps> = ({
                     type="text"
                     value={prodNameEn}
                     onChange={(e) => {
-                      const v = e.target.value;
+                      const v = e.target.value.toUpperCase();
                       setProdNameEn(v);
                       if (!localManuallyEdited) {
                         setProdLocalName(resolveTranslatedName(v, effectiveLocalLang));
@@ -2224,7 +2229,7 @@ export const UnifiedAddProductModal: React.FC<UnifiedAddProductModalProps> = ({
                         ? t('e.g. Software Flash / Screen Installation / Water Damage Cleaning')
                         : t('e.g. Glass Apply / Setup Charge / Gift Wrap / Sim Cut')
                     }
-                    className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-base md:text-xs text-slate-900 dark:text-white font-semibold"
+                    className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-base md:text-xs uppercase text-slate-900 dark:text-white font-semibold"
                   />
                 </div>
                 <div>
@@ -2338,10 +2343,10 @@ export const UnifiedAddProductModal: React.FC<UnifiedAddProductModalProps> = ({
                     onChange={(e) => {
                       if (!isAdmin) return;
                       setCodeManuallyEdited(true);
-                      setProductCode(e.target.value);
+                      setProductCode(e.target.value.toUpperCase());
                     }}
                     placeholder={t('Auto-generated from Name')}
-                    className={`w-full bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-base md:text-xs text-slate-900 dark:text-white font-mono ${
+                    className={`w-full bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-base md:text-xs uppercase text-slate-900 dark:text-white font-mono ${
                       !isAdmin ? 'opacity-75 cursor-not-allowed' : ''
                     }`}
                   />
@@ -2436,11 +2441,11 @@ export const UnifiedAddProductModal: React.FC<UnifiedAddProductModalProps> = ({
                       type="text"
                       data-enter-custom="true"
                       value={customBrand}
-                      onChange={(e) => setCustomBrand(e.target.value)}
+                      onChange={(e) => setCustomBrand(e.target.value.toUpperCase())}
                       onKeyDown={(e) => {
                         if (e.key === 'Enter') {
                           e.preventDefault();
-                          const clean = customBrand.trim();
+                          const clean = customBrand.trim().toUpperCase();
                           if (!clean) return;
                           erpStore.addCustomBrand(clean, currentUser.name, currentUser.role);
                           setBrand(clean);
@@ -2451,7 +2456,7 @@ export const UnifiedAddProductModal: React.FC<UnifiedAddProductModalProps> = ({
                         }
                       }}
                       placeholder={t('Enter custom brand or name...')}
-                      className="flex-1 bg-slate-50 dark:bg-slate-950 border border-indigo-400 rounded-xl px-3 py-1.5 text-base md:text-xs text-slate-900 dark:text-white font-semibold"
+                      className="flex-1 bg-slate-50 dark:bg-slate-950 border border-indigo-400 rounded-xl px-3 py-1.5 text-base md:text-xs uppercase text-slate-900 dark:text-white font-semibold"
                     />
                     <button
                       type="button"
@@ -2484,7 +2489,7 @@ export const UnifiedAddProductModal: React.FC<UnifiedAddProductModalProps> = ({
                     type="text"
                     value={prodNameEn}
                     onChange={(e) => {
-                      const v = e.target.value;
+                      const v = e.target.value.toUpperCase();
                       lastAutoFilledBrandRef.current = '';
                       setProdNameEn(v);
                       syncLocalNameFromProductAndModel(v, model);
@@ -2493,7 +2498,7 @@ export const UnifiedAddProductModal: React.FC<UnifiedAddProductModalProps> = ({
                       }
                     }}
                     placeholder={t('Full English product name...')}
-                    className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-base md:text-xs text-slate-900 dark:text-white font-semibold"
+                    className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-base md:text-xs uppercase text-slate-900 dark:text-white font-semibold"
                   />
                 </div>
                 <div>
@@ -2529,7 +2534,7 @@ export const UnifiedAddProductModal: React.FC<UnifiedAddProductModalProps> = ({
                     type="text"
                     value={model}
                     onChange={(e) => {
-                      const nextModel = e.target.value;
+                      const nextModel = e.target.value.toUpperCase();
                       setModel(nextModel);
                       if (!codeManuallyEdited && (prodNameEn.trim() || nextModel.trim())) {
                         setProductCode(computeAutoItemCode(prodNameEn, { nextModel }));
@@ -2537,7 +2542,7 @@ export const UnifiedAddProductModal: React.FC<UnifiedAddProductModalProps> = ({
                       syncLocalNameFromProductAndModel(prodNameEn, nextModel);
                     }}
                     placeholder="e.g. A35 5G / A15 4G..."
-                    className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-base md:text-xs text-slate-900 dark:text-white"
+                    className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-base md:text-xs uppercase text-slate-900 dark:text-white"
                   />
                 </div>
                 <div>
@@ -2551,10 +2556,10 @@ export const UnifiedAddProductModal: React.FC<UnifiedAddProductModalProps> = ({
                     onChange={(e) => {
                       if (!isAdmin) return;
                       setCodeManuallyEdited(true);
-                      setProductCode(e.target.value);
+                      setProductCode(e.target.value.toUpperCase());
                     }}
                     placeholder={t('Auto-generated from English Name')}
-                    className={`w-full bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-base md:text-xs text-slate-900 dark:text-white font-mono ${
+                    className={`w-full bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-base md:text-xs uppercase text-slate-900 dark:text-white font-mono ${
                       !isAdmin ? 'opacity-75 cursor-not-allowed' : ''
                     }`}
                   />

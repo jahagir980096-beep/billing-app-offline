@@ -112,14 +112,14 @@ describe('Barcode Label Layout & Footer Data Binding (52x25mm Zebra GC420t)', ()
 
     // Top shop header is uppercased and uses larger ^A0N,22,24 font than product title ^A0N,17,15
     expect(zplNoPrice).toContain('^A0N,22,24^FDBLUE MAX^FS');
-    expect(zplNoPrice).toContain('^A0N,17,15^FDSamsung A17 5g^FS');
+    expect(zplNoPrice).toContain('^A0N,17,15^FDSAMSUNG A17 5G^FS');
     // Code 128 barcode & digits preserved cleanly
     expect(zplNoPrice).toContain('^BCN,56,N,N,N,A^FD629104294069^FS');
     expect(zplNoPrice).toContain('^FD629104294069^FS');
     // POR preserved on bottom-right
     expect(zplNoPrice).toContain('^FDPOR^FS');
     // Product name appears ONLY ONCE (in the title, NEVER repeated in bottom-left footer)
-    const occurrences = zplNoPrice.match(/Samsung A17 5g/g) || [];
+    const occurrences = zplNoPrice.match(/SAMSUNG A17 5G/g) || [];
     expect(occurrences.length).toBe(1);
 
     // When actual price exists, it is printed on bottom-left alongside POR on bottom-right
@@ -139,6 +139,6 @@ describe('Barcode Label Layout & Footer Data Binding (52x25mm Zebra GC420t)', ()
 
     expect(zplWithPrice).toContain('^FDQAR 699^FS');
     expect(zplWithPrice).toContain('^FDPOR^FS');
-    expect((zplWithPrice.match(/Samsung A17 5g/g) || []).length).toBe(1);
+    expect((zplWithPrice.match(/SAMSUNG A17 5G/g) || []).length).toBe(1);
   });
 });

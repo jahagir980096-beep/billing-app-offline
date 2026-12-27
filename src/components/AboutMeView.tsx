@@ -493,7 +493,7 @@ export const AboutMeView: React.FC<AboutMeViewProps> = ({
                   <div className="p-1.5 rounded-[28px] bg-gradient-to-tr from-pink-400/40 via-fuchsia-500/30 to-cyan-400/40 shadow-xl shadow-pink-500/20 shrink-0">
                     <SoftwareBrandLogo
                       size="xl"
-                      alt="MY ERP SHOP Official Software Logo"
+                      alt="Billing App Official Software Logo"
                       className="bg-white ring-2 ring-white/80 dark:ring-slate-800"
                     />
                   </div>
@@ -608,7 +608,7 @@ export const AboutMeView: React.FC<AboutMeViewProps> = ({
           </div>
           <span className="text-[10px] text-slate-500 dark:text-slate-400 uppercase tracking-wider block">{t('Application & Software Version')}</span>
           <div className="flex flex-wrap items-baseline gap-2" dir="ltr">
-            <span className="text-base font-bold text-purple-700 dark:text-purple-300">MY ERP SHOP</span>
+            <span className="text-base font-bold text-purple-700 dark:text-purple-300">Billing App</span>
             <span
               data-testid="about-software-version"
               className="text-xs font-mono font-bold px-2 py-0.5 rounded-md bg-purple-100 dark:bg-purple-500/20 text-purple-800 dark:text-purple-200 border border-purple-200 dark:border-purple-500/30"
@@ -952,7 +952,7 @@ export const AboutMeView: React.FC<AboutMeViewProps> = ({
 
         const HELP_BY_LANG: Record<'en' | 'ar' | 'hi' | 'ne', LocalizedHelpGuide> = {
           en: {
-            heading: 'HELP & Learning Center — MY ERP SHOP Guide',
+            heading: 'HELP & Learning Center — Billing App Guide',
             subtitle: 'Select a topic below or search to understand any module or feature.',
             searchPlaceholder: 'Search help topic (e.g. ATM, Watch, Print, Return)...',
             topics: [
@@ -1014,7 +1014,7 @@ export const AboutMeView: React.FC<AboutMeViewProps> = ({
             ],
           },
           hi: {
-            heading: 'हेल्प और लर्निंग सेंटर — MY ERP SHOP गाइड',
+            heading: 'हेल्प और लर्निंग सेंटर — Billing App गाइड',
             subtitle: 'किसी भी मॉड्यूल या फीचर को समझने के लिए नीचे विषय चुनें या खोजें।',
             searchPlaceholder: 'सहायता विषय खोजें (जैसे ATM, घड़ी, प्रिंट, रिटर्न)...',
             topics: [
@@ -1076,7 +1076,7 @@ export const AboutMeView: React.FC<AboutMeViewProps> = ({
             ],
           },
           ar: {
-            heading: 'مركز المساعدة والتعلم — دليل MY ERP SHOP',
+            heading: 'مركز المساعدة والتعلم — دليل Billing App',
             subtitle: 'اختر موضوعاً أدناه أو ابحث لفهم أي وحدة أو ميزة في النظام.',
             searchPlaceholder: 'ابحث في مواضيع المساعدة (مثل ATM، ساعة، طباعة، مرتجع)...',
             topics: [
@@ -1138,7 +1138,7 @@ export const AboutMeView: React.FC<AboutMeViewProps> = ({
             ],
           },
           ne: {
-            heading: 'हेल्प र लर्निङ सेन्टर — MY ERP SHOP गाइड',
+            heading: 'हेल्प र लर्निङ सेन्टर — Billing App गाइड',
             subtitle: 'कुनै पनि मोड्युल वा सुविधा बुझ्न तलको विषय छान्नुहोस् वा खोज्नुहोस्।',
             searchPlaceholder: 'सहायता विषय खोज्नुहोस् (जस्तै ATM, घडी, प्रिन्ट, रिटर्न)...',
             topics: [

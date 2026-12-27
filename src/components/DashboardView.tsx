@@ -1084,7 +1084,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
               ? activeBranchProfile.shopName
               : erpStore.settings.shopNameEn && erpStore.settings.shopNameEn !== 'MY ERP'
               ? erpStore.settings.shopNameEn
-              : 'MY ERP SHOP';
+              : 'Billing App';
             return (
               <div className="min-w-0 space-y-1">
                 <div className="flex flex-wrap items-center gap-2">

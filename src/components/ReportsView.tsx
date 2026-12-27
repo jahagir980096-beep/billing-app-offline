@@ -1871,7 +1871,7 @@ export const ReportsView: React.FC<ReportsViewProps> = ({
       const a = document.createElement('a');
       a.href = url;
       const safeName = (report.title || activeReport || 'report').replace(/[^a-zA-Z0-9_-]+/g, '_');
-      a.download = `MY_ERP_${safeName}_${dateFrom}_to_${dateTo}.csv`;
+      a.download = `BILLING_APP_${safeName}_${dateFrom}_to_${dateTo}.csv`;
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);

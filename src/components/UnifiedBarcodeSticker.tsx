@@ -1564,7 +1564,7 @@ export const ZebraMediaSettingsPanel: React.FC<ZebraMediaSettingsPanelProps> = (
                 transport: hwRes.transport === 'windows_raw_usb' ? 'Windows EXE Raw USB' : hwRes.transport,
                 summary,
               })
-            : t('Saved setting ({summary}), but Web Browser cannot switch Zebra USB hardware directly. Open MY ERP SHOP Windows EXE app for 1-click Direct Thermal / Thermal Transfer switching (or download .ZPL).', {
+            : t('Saved setting ({summary}), but Web Browser cannot switch Zebra USB hardware directly. Open Billing App Windows EXE app for 1-click Direct Thermal / Thermal Transfer switching (or download .ZPL).', {
                 summary,
               }),
         });
@@ -1727,7 +1727,7 @@ export const ZebraMediaSettingsPanel: React.FC<ZebraMediaSettingsPanelProps> = (
         <div className="px-2.5 py-1.5 rounded-lg bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800/60 text-[10.5px] font-semibold text-amber-900 dark:text-amber-200 flex items-start gap-1.5">
           <AlertTriangle className="w-3.5 h-3.5 shrink-0 mt-0.5 text-amber-600 dark:text-amber-400" />
           <span>
-            {t('Web Browser Note: Chrome/Edge cannot directly switch Zebra USB hardware between Direct Thermal & Thermal Transfer. Use the MY ERP SHOP Windows EXE app for real 1-click USB hardware switching (or use Download .ZPL).')}
+            {t('Web Browser Note: Chrome/Edge cannot directly switch Zebra USB hardware between Direct Thermal & Thermal Transfer. Use the Billing App Windows EXE app for real 1-click USB hardware switching (or use Download .ZPL).')}
           </span>
         </div>
       )}
@@ -2034,7 +2034,7 @@ export const UnifiedBarcodeStickerCard: React.FC<UnifiedBarcodeStickerCardProps>
             ...darknessStrokeStyle,
           }}
         >
-          {displayNameEn}
+          {isArabicTitle ? displayNameEn : displayNameEn.toUpperCase()}
         </div>
 
         {showSecondary && (
@@ -3204,7 +3204,7 @@ export const QuickUnifiedBarcodeModal: React.FC<QuickBarcodeModalProps> = ({
             <div className="flex items-center justify-between gap-3 px-2.5 py-1.5 rounded-xl bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800">
               <div className="min-w-0">
                 <div className="font-bold text-slate-900 dark:text-white truncate text-[11.5px]">
-                  {resolvedItem.nameEn}
+                  {/[\u0600-\u06FF]/.test(resolvedItem.nameEn) ? resolvedItem.nameEn : resolvedItem.nameEn.toUpperCase()}
                 </div>
                 <div className="text-[10px] font-mono text-slate-500 dark:text-slate-400 truncate ltr-keep">
                   {resolvedItem.branchName} · {resolvedItem.barcode}

@@ -100,7 +100,7 @@ export const MobileReportsView: React.FC<MobileReportsViewProps> = ({ currentUse
   const handlePrint = () => {
     if (!printRef.current) return;
     printElementInHiddenIframe(printRef.current, {
-      title: `MY-ERP-Report-${tab}-${dateFrom}`,
+      title: `BILLING-APP-Report-${tab}-${dateFrom}`,
       pageCss: 'size: A4 portrait; margin: 10mm;',
       dir,
     });

@@ -1658,7 +1658,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div>
                       <div className="font-semibold text-slate-900 dark:text-white text-xs">{t('Company / Default Shop Logo (Printed on Top of Bills)')}</div>
-                      <div className="text-[11px] text-slate-500">{t('Company-level logo for Thermal, A5, A4, and Warranty prints. Each branch can also upload its own isolated logo in Branch Management. Separate from the official MY ERP SHOP software logo.')}</div>
+                      <div className="text-[11px] text-slate-500">{t('Company-level logo for Thermal, A5, A4, and Warranty prints. Each branch can also upload its own isolated logo in Branch Management. Separate from the official Billing App software logo.')}</div>
                     </div>
                     <div className="flex items-center gap-2">
                       <label className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium border transition ${canEditCurrentSection ? 'bg-cyan-600 hover:bg-cyan-500 text-white border-cyan-600 cursor-pointer' : 'opacity-50 bg-slate-200 text-slate-500 border-slate-300'}`}>
@@ -3310,7 +3310,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                     className="px-3 py-2 rounded-lg bg-white dark:bg-slate-900 border border-indigo-200 dark:border-indigo-800 text-slate-900 dark:text-white text-xs"
                     style={{ fontFamily: PRINT_FONT_STACKS[selectedBillFont] }}
                   >
-                    <div className="font-bold">INVOICE #1024 · MY ERP SHOP</div>
+                    <div className="font-bold">INVOICE #1024 · Billing App</div>
                     <div className="text-[11px] opacity-80">Total Amount: QAR 1,250.00</div>
                   </div>
                 </div>
@@ -3630,7 +3630,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                       <div className="text-center text-[0.82em] border-t border-dashed border-black mt-2 pt-1 space-y-0.5">
                         <div>{footerTextVal}</div>
                         <div className="text-[0.7em] leading-tight opacity-80 pt-0.5">
-                          <div>Power by my ERP</div>
+                          <div>Power by Billing App</div>
                           <div>Create by Jahangir</div>
                         </div>
                       </div>
@@ -5147,7 +5147,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                   </span>
                 </div>
                 <p>
-                  {t('Extracts all tables, column schemas, primary keys, and relationships from Microsoft Access (.mdb/.accdb) with zero row truncation, auto-classifies MY ERP SHOP modules, previews duplicates before import, supports atomic rollback, and verifies post-import financial totals.')}
+                  {t('Extracts all tables, column schemas, primary keys, and relationships from Microsoft Access (.mdb/.accdb) with zero row truncation, auto-classifies Billing App modules, previews duplicates before import, supports atomic rollback, and verifies post-import financial totals.')}
                 </p>
               </div>
 
@@ -5261,8 +5261,8 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                         : 'Stock_Import';
                       XLSX.utils.book_append_sheet(wb, ws, sheetName);
                       const fileName = isParty
-                        ? `MY-ERP-SHOP-${importTargetModule === 'customers' ? 'Customers' : 'Suppliers'}-Template.xlsx`
-                        : 'MY-ERP-SHOP-Stock-Import-Template.xlsx';
+                        ? `Billing-App-${importTargetModule === 'customers' ? 'Customers' : 'Suppliers'}-Template.xlsx`
+                        : 'Billing-App-Stock-Import-Template.xlsx';
                       XLSX.writeFile(wb, fileName);
                       showToast(t('Excel template downloaded: ') + fileName);
                     }}

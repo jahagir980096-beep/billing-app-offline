@@ -28,7 +28,7 @@ $filePath = $env:MY_ERP_RAW_FILE
 $docTitle = $env:MY_ERP_RAW_DOC
 if ([string]::IsNullOrWhiteSpace($printerName)) { throw 'Missing printer name.' }
 if ([string]::IsNullOrWhiteSpace($filePath) -or -not (Test-Path -LiteralPath $filePath)) { throw 'Missing raw print file.' }
-if ([string]::IsNullOrWhiteSpace($docTitle)) { $docTitle = 'MY ERP SHOP Raw ZPL' }
+if ([string]::IsNullOrWhiteSpace($docTitle)) { $docTitle = 'Billing App Raw ZPL' }
 
 $src = @"
 using System;
@@ -190,7 +190,7 @@ async function sendRawBytesToWindowsPrinter(options) {
     return { ok: false, error: 'Raw print job exceeds 4 MB safety limit.' };
   }
 
-  const docTitle = String(options?.docTitle || 'MY ERP SHOP ZPL Job')
+  const docTitle = String(options?.docTitle || 'Billing App ZPL Job')
     .replace(/[\r\n]/g, ' ')
     .trim()
     .slice(0, 120);

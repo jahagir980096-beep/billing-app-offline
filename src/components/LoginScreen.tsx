@@ -850,7 +850,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
           <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-2xl bg-white/90 dark:bg-white/15 p-0.5 shadow-lg shadow-pink-500/25 ring-1 ring-white/60 flex items-center justify-center shrink-0 overflow-hidden">
             <SoftwareBrandLogo
               size="sm"
-              alt="MY ERP SHOP Official Logo"
+              alt="Billing App Official Logo"
               className="w-full h-full rounded-[14px]"
             />
           </div>
@@ -1247,7 +1247,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
               <div className="w-14 h-14 sm:w-16 sm:h-16 lg:w-[60px] lg:h-[60px] rounded-[18px] bg-white/90 dark:bg-white/15 p-1 shadow-xl shadow-pink-500/30 ring-2 ring-white/70 dark:ring-pink-200/40 flex items-center justify-center overflow-hidden">
                 <SoftwareBrandLogo
                   size="md"
-                  alt="MY ERP SHOP Official Logo"
+                  alt="Billing App Official Logo"
                   className="w-full h-full rounded-[14px]"
                 />
               </div>

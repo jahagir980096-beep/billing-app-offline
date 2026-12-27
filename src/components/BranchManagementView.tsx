@@ -1573,7 +1573,7 @@ export const BranchManagementView: React.FC<BranchManagementViewProps> = ({
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div>
                     <div className="font-semibold text-slate-800 dark:text-slate-200 text-xs">{t('Branch Logo (Isolated to This Branch Only)')}</div>
-                    <div className="text-[10.5px] text-slate-500">{t('Displayed on this branch bills & invoices. Never shown in other branches and never replaces MY ERP SHOP Software Logo.')}</div>
+                    <div className="text-[10.5px] text-slate-500">{t('Displayed on this branch bills & invoices. Never shown in other branches and never replaces Billing App Software Logo.')}</div>
                   </div>
                   <div className="flex items-center gap-1.5">
                     <label className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-cyan-600 hover:bg-cyan-500 text-white text-[11px] font-semibold cursor-pointer">

@@ -8,8 +8,8 @@ export const UI_LANGUAGES_ORDERED: { id: Language; number: number; label: string
 ];
 
 const en = {
-  appName: 'MY ERP SHOP',
-  tagline: 'Multi-Branch Retail & Service ERP — By Jahagir',
+  appName: 'Billing App',
+  tagline: 'Offline Retail POS & Billing System — By Jahagir',
   currency: 'QAR',
   currencySymbol: 'QAR',
   dir: 'ltr' as 'ltr' | 'rtl',
@@ -697,7 +697,7 @@ const en = {
 
 const ar: typeof en = {
   ...en,
-  appName: 'نظام إدارة المتجر',
+  appName: 'Billing App',
   tagline: 'نظام ERP متكامل للهواتف والساعات والصيانة',
   dir: 'rtl',
   today: 'اليوم',
@@ -1376,7 +1376,7 @@ const ar: typeof en = {
 
 const ne: typeof en = {
   ...en,
-  appName: 'माई शप ERP',
+  appName: 'Billing App',
   tagline: 'मोबाइल, इलेक्ट्रोनिक्स तथा घडी पसल ERP प्रणाली',
   dir: 'ltr' as const,
   today: 'आज',
@@ -2055,7 +2055,7 @@ const ne: typeof en = {
 
 const hi: typeof en = {
   ...en,
-  appName: 'माई शॉप ERP',
+  appName: 'Billing App',
   tagline: 'मोबाइल, इलेक्ट्रॉनिक्स और घड़ी रिटेल ERP सिस्टम',
   dir: 'ltr' as const,
   today: 'आज',

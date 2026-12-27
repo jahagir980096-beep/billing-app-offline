@@ -224,8 +224,8 @@ describe('All Admin Permissions + Live Zebra Direct Thermal (^MTD) / Thermal Tra
   });
 
   it('packs Exit and Local Backups as .zip (database.json + .xlsx), round-trips ZIP restore, and exposes PC Power ON/OFF switch in Settings, Login & Sidebar', async () => {
-    const exitFileName = buildZipBackupFileName('MY_ERP_SHOP_ExitBackup');
-    expect(exitFileName.startsWith('MY_ERP_SHOP_ExitBackup_')).toBe(true);
+    const exitFileName = buildZipBackupFileName('BILLING_APP_ExitBackup');
+    expect(exitFileName.startsWith('BILLING_APP_ExitBackup_')).toBe(true);
     expect(exitFileName.endsWith('.zip')).toBe(true);
 
     const sampleSnapshot = JSON.stringify({
@@ -249,7 +249,7 @@ describe('All Admin Permissions + Live Zebra Direct Thermal (^MTD) / Thermal Tra
 
     // App.tsx Exit Backup uses ZIP (not raw .json) and does NOT render PowerControls inside Sidebar or as overlapping overlay
     const appSrc = readProjectFile('src/App.tsx');
-    expect(appSrc).toContain("buildZipBackupFileName('MY_ERP_SHOP_ExitBackup')");
+    expect(appSrc).toContain("buildZipBackupFileName('BILLING_APP_ExitBackup')");
     expect(appSrc).toContain('writeZipBackupToLocalFolder');
     expect(appSrc).not.toContain('<PowerControls');
 

@@ -186,7 +186,7 @@ export const MobileSettingsView: React.FC<MobileSettingsViewProps> = ({
           <div className="flex justify-between gap-2">
             <span className="text-slate-500">{t('Shop Name')}:</span>
             <span className="font-extrabold text-slate-900 dark:text-white text-right">
-              {branchProfile?.shopName || settings.shopNameEn || 'MY ERP SHOP'}
+              {branchProfile?.shopName || settings.shopNameEn || 'Billing App'}
             </span>
           </div>
           <div className="flex justify-between gap-2">

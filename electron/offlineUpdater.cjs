@@ -891,7 +891,7 @@ function validateOfflineZipPackage(zipInput, options = {}) {
       });
       return {
         ok: false,
-        error: `Invalid MY ERP SHOP update ZIP: update-manifest.json is missing.${sourceHint}`,
+        error: `Invalid Billing App update ZIP: update-manifest.json is missing.${sourceHint}`,
         filePath,
         fileName,
         sizeBytes,
@@ -935,7 +935,7 @@ function validateOfflineZipPackage(zipInput, options = {}) {
     if (!appIdValid) {
       return {
         ok: false,
-        error: 'This ZIP package is not a valid MY ERP SHOP software update package.',
+        error: 'This ZIP package is not a valid Billing App software update package.',
         filePath,
         fileName,
         sizeBytes,
@@ -1796,7 +1796,7 @@ function installOfflineZipPackage(zipInput, options) {
     const layout = normalizeZipEntryLayout(rawEntries);
     const entries = layout.entries;
     if (!layout.manifestBuf) {
-      throw new Error('Invalid MY ERP SHOP update ZIP: update-manifest.json is missing.');
+      throw new Error('Invalid Billing App update ZIP: update-manifest.json is missing.');
     }
     const fullManifest = parseManifestJsonBuffer(layout.manifestBuf);
 
@@ -1838,7 +1838,7 @@ function installOfflineZipPackage(zipInput, options) {
       throw new Error('Simulated installation failure after extraction (rollback verification test).');
     }
 
-    emit('installing', 90, `Applying MY ERP SHOP v${targetManifest.version} (Build ${targetManifest.buildNumber})...`);
+    emit('installing', 90, `Applying Billing App v${targetManifest.version} (Build ${targetManifest.buildNumber})...`);
     if (fs.existsSync(paths.liveAppDir)) {
       previousSwapDir = path.join(paths.baseDir, `live-app-prev-${Date.now()}`);
       renameWithRetrySync(paths.liveAppDir, previousSwapDir);
@@ -2470,7 +2470,7 @@ async function installOfflineExePackage(exePath, options) {
       child.unref();
     }
 
-    emit('completed', 100, 'Installer launched safely. Closing MY ERP SHOP so upgrade completes cleanly...');
+    emit('completed', 100, 'Installer launched safely. Closing Billing App so upgrade completes cleanly...');
     if (typeof options.onLaunched === 'function') {
       options.onLaunched();
     }
