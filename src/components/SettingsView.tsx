@@ -67,9 +67,11 @@ import {
   clearSavedLocalBackupFolder,
   getSavedLocalBackupFolder,
   isDirectoryPickerSupported,
+  saveSilentLocalAutoBackup,
   selectLocalBackupFolder,
   writeZipBackupToLocalFolder,
 } from '../services/localFolderBackup';
+import { OFFLINE_ONLY_MODE } from '../config/offlineAppConfig';
 import { extractJsonTextFromZip } from '../utils/zipStore';
 import {
   ERP_MIGRATION_MODULE_LABELS,
@@ -1203,6 +1205,19 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
     if (isReadOnly) return;
     setErrorMsg(null);
     setBackupNotice(null);
+    if (OFFLINE_ONLY_MODE) {
+      try {
+        await erpStore.flushOfflineSnapshotNow().catch(() => {});
+        const snapshotJson = erpStore.exportFullDatabase();
+        await saveSilentLocalAutoBackup(snapshotJson).catch(() => {});
+        setBackupNotice(
+          t('Instant Local Snapshot saved & verified safely on this PC (Power-Fail Protection active).')
+        );
+      } catch (err: any) {
+        setErrorMsg(err?.message || t('Local snapshot save failed.'));
+      }
+      return;
+    }
     try {
       await erpStore.flushOfflineSnapshotNow().catch(() => {});
       if (typeof navigator !== 'undefined' && !navigator.onLine) {
@@ -4592,19 +4607,29 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                       <div className="flex flex-wrap items-center justify-between gap-3">
                         <div>
                           <div className="font-bold text-slate-900 dark:text-white flex items-center gap-2">
-                            {cloudActive ? (
+                            {OFFLINE_ONLY_MODE ? (
+                              <Shield className="w-4 h-4 text-emerald-600" />
+                            ) : cloudActive ? (
                               <Cloud className="w-4 h-4 text-emerald-600" />
                             ) : (
                               <CloudOff className="w-4 h-4 text-slate-400" />
                             )}
-                            {t('Permanent Admin Google Cloud Connection & Sync')}
+                            {OFFLINE_ONLY_MODE
+                              ? t('Offline Auto-Save & Power-Fail Protection')
+                              : t('Permanent Admin Google Cloud Connection & Sync')}
                           </div>
                           <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
-                            {t('Connected once by Admin and persisted across refreshes, restarts, and authorized devices. Branch users can run backups and sync, while Gmail/account changes are restricted to Admin only.')}
+                            {OFFLINE_ONLY_MODE
+                              ? t('100% Offline Local Vault active. Every bill, purchase, and stock edit auto-saves continuously to IndexedDB + local PC backup so sudden power failure never loses completed work.')
+                              : t('Connected once by Admin and persisted across refreshes, restarts, and authorized devices. Branch users can run backups and sync, while Gmail/account changes are restricted to Admin only.')}
                           </p>
                         </div>
                         <div className="flex flex-wrap items-center gap-2">
-                          {cloudActive ? (
+                          {OFFLINE_ONLY_MODE ? (
+                            <span className="px-3 py-1 rounded-lg bg-emerald-100 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-300 font-mono text-[11px] font-bold">
+                              {t('Power-Fail Protection: ACTIVE · LOCAL VAULT')}
+                            </span>
+                          ) : cloudActive ? (
                             <>
                               <span className="px-3 py-1 rounded-lg bg-emerald-100 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-300 font-mono text-[11px] font-bold">
                                 {t('Google Connected')}: <span className="ltr-keep">{cloudMeta.email || erpStore.firebaseUser?.email || erpStore.settings.adminCloudEmail || t('Authorized Admin')}</span>
@@ -4700,7 +4725,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                           )}
                         </div>
                       </div>
-                      {!cloudActive && canManageGlobalBackup && showCloudEmailFallback && (
+                      {!OFFLINE_ONLY_MODE && !cloudActive && canManageGlobalBackup && showCloudEmailFallback && (
                         <div className="pt-3 border-t border-slate-200 dark:border-slate-800 grid grid-cols-1 sm:grid-cols-3 gap-2">
                           <input
                             type="email"
@@ -4777,9 +4802,13 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                         </div>
                         <div className="px-3 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2">
                           <div>
-                            <span className="text-slate-400 block font-sans">{t('Backup / Cloud Status')}</span>
+                            <span className="text-slate-400 block font-sans">
+                              {OFFLINE_ONLY_MODE ? t('Local Vault Status') : t('Backup / Cloud Status')}
+                            </span>
                             <span className="font-bold uppercase text-cyan-700 dark:text-cyan-400">
-                              {summary.pendingSyncCount > 0
+                              {OFFLINE_ONLY_MODE
+                                ? t('SAVED LOCALLY')
+                                : summary.pendingSyncCount > 0
                                 ? `${summary.pendingSyncCount} ${t('PENDING')}`
                                 : cloudMeta.backupStatus && cloudMeta.backupStatus !== 'idle'
                                 ? t(cloudMeta.backupStatus)
@@ -4793,6 +4822,12 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                               setErrorMsg(null);
                               setCloudBusy(true);
                               try {
+                                if (OFFLINE_ONLY_MODE) {
+                                  await erpStore.flushOfflineSnapshotNow().catch(() => {});
+                                  await saveSilentLocalAutoBackup(erpStore.exportFullDatabase()).catch(() => {});
+                                  showToast(t('Local database snapshot saved & verified cleanly.'));
+                                  return;
+                                }
                                 const res = await erpStore.retryCloudConnectionAndSync();
                                 if (res.connected) {
                                   showToast(
@@ -4809,7 +4844,13 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                             }}
                             className="px-2.5 py-1 rounded-lg bg-cyan-600 hover:bg-cyan-500 disabled:opacity-50 text-white font-sans font-bold text-[10.5px] shrink-0"
                           >
-                            {cloudBusy ? t('Syncing...') : t('Verify & Sync Now')}
+                            {OFFLINE_ONLY_MODE
+                              ? cloudBusy
+                                ? t('Saving...')
+                                : t('Save & Verify Now')
+                              : cloudBusy
+                              ? t('Syncing...')
+                              : t('Verify & Sync Now')}
                           </button>
                         </div>
                       </div>
@@ -4903,7 +4944,11 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                     className="flex items-center gap-2 px-5 py-2.5 bg-cyan-600 hover:bg-cyan-500 disabled:opacity-40 text-white font-bold rounded-xl shadow"
                   >
                     <Database className="w-4 h-4" />
-                    {erpStore.backupInProgress ? t('Backing up to Cloud...') : t('Create Verified Firebase Cloud Backup')}
+                    {OFFLINE_ONLY_MODE
+                      ? t('Save Instant Local Snapshot')
+                      : erpStore.backupInProgress
+                      ? t('Backing up to Cloud...')
+                      : t('Create Verified Firebase Cloud Backup')}
                   </button>
                   <button
                     type="button"

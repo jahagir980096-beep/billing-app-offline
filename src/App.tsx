@@ -58,6 +58,7 @@ import {
   Barcode,
 } from 'lucide-react';
 import { erpStore } from './services/erpStore';
+import { OFFLINE_ONLY_MODE } from './config/offlineAppConfig';
 import { CurrencyCode, EmployeeUser, Language, ModuleId, SettingsSectionId, ThemeMode } from './types/erp';
 import { UI_LANGUAGES_ORDERED } from './i18n/translations';
 import { UI_LANGUAGE_STORAGE_KEY, useLanguage } from './i18n/LanguageContext';
@@ -341,7 +342,7 @@ export default function App() {
     root.style.colorScheme = isDark ? 'dark' : 'light';
     const metaTheme = document.querySelector('meta[name="theme-color"]');
     if (metaTheme) {
-      metaTheme.setAttribute('content', isDark ? '#18202c' : '#F7F0EB');
+      metaTheme.setAttribute('content', isDark ? '#18202c' : '#FBF6F1');
     }
   };
 
@@ -764,7 +765,7 @@ export default function App() {
       if (cancelled || inFlight) return;
       if (!canPersistSafeSnapshot()) return;
       const now = Date.now();
-      if (now - lastContinuousSaveAt < 3_500) return;
+      if (now - lastContinuousSaveAt < 2_000) return;
 
       inFlight = true;
       lastContinuousSaveAt = now;
@@ -786,7 +787,7 @@ export default function App() {
       changeDebounceTimer = window.setTimeout(() => {
         changeDebounceTimer = null;
         void runContinuousSilentBackup();
-      }, 4_000);
+      }, 2_000);
     };
 
     const maybeRunDailyBackup = async (fromActivity: boolean) => {
@@ -2146,7 +2147,7 @@ export default function App() {
           }}
         />
         {isAdmin && (
-          <div className="no-print shrink-0 bg-[#FDF2F6] dark:bg-slate-900 text-[#6B1D42] dark:text-rose-200 px-3 sm:px-4 py-1.5 text-xs flex flex-wrap items-center justify-between gap-2 shadow-2xs border-b border-[#E9B7C8] dark:border-slate-800">
+          <div className="no-print shrink-0 bg-[#EEF4FC] dark:bg-slate-900 text-[#1E40AF] dark:text-rose-200 px-3 sm:px-4 py-1.5 text-xs flex flex-wrap items-center justify-between gap-2 shadow-2xs border-b border-[#C6DBF5] dark:border-slate-800">
             <div className="flex items-center gap-2 font-black min-w-0">
               <Truck className="w-4 h-4 text-[#8E335C] dark:text-rose-300 shrink-0" />
               <span className="truncate">
@@ -2157,7 +2158,7 @@ export default function App() {
               <button
                 type="button"
                 onClick={() => setPortalExitConfirm('driver')}
-                className="flex items-center gap-1.5 px-3 py-1 rounded-lg bg-white hover:bg-[#FCE7EF] text-[#7D1747] border border-[#E2AFC3] dark:bg-slate-800 dark:hover:bg-slate-700 dark:text-rose-200 dark:border-slate-700 font-black text-[11px] shadow-2xs liquid-glass-btn-press whitespace-nowrap"
+                className="flex items-center gap-1.5 px-3 py-1 rounded-lg bg-white hover:bg-[#EEF4FC] text-[#1D4ED8] border border-[#C6DBF5] dark:bg-slate-800 dark:hover:bg-slate-700 dark:text-rose-200 dark:border-slate-700 font-black text-[11px] shadow-2xs liquid-glass-btn-press whitespace-nowrap"
               >
                 <ArrowLeft className={`w-3.5 h-3.5 ${isRtl ? 'rotate-180' : ''}`} />
                 {t('Back to Admin Dashboard')}
@@ -2222,7 +2223,7 @@ export default function App() {
           }}
         />
         {isAdmin && (
-          <div className="no-print shrink-0 bg-[#FDF2F6] dark:bg-slate-900 text-[#6B1D42] dark:text-rose-200 px-3 sm:px-4 py-1.5 text-xs flex flex-wrap items-center justify-between gap-2 shadow-2xs border-b border-[#E9B7C8] dark:border-slate-800">
+          <div className="no-print shrink-0 bg-[#EEF4FC] dark:bg-slate-900 text-[#1E40AF] dark:text-rose-200 px-3 sm:px-4 py-1.5 text-xs flex flex-wrap items-center justify-between gap-2 shadow-2xs border-b border-[#C6DBF5] dark:border-slate-800">
             <div className="flex items-center gap-2 font-black min-w-0">
               <ShieldCheck className="w-4 h-4 text-[#8E335C] dark:text-rose-300 shrink-0" />
               <span className="truncate">
@@ -2233,7 +2234,7 @@ export default function App() {
               <button
                 type="button"
                 onClick={() => setPortalExitConfirm('supervisor')}
-                className="flex items-center gap-1.5 px-3 py-1 rounded-lg bg-white hover:bg-[#FCE7EF] text-[#7D1747] border border-[#E2AFC3] dark:bg-slate-800 dark:hover:bg-slate-700 dark:text-rose-200 dark:border-slate-700 font-black text-[11px] shadow-2xs liquid-glass-btn-press whitespace-nowrap"
+                className="flex items-center gap-1.5 px-3 py-1 rounded-lg bg-white hover:bg-[#EEF4FC] text-[#1D4ED8] border border-[#C6DBF5] dark:bg-slate-800 dark:hover:bg-slate-700 dark:text-rose-200 dark:border-slate-700 font-black text-[11px] shadow-2xs liquid-glass-btn-press whitespace-nowrap"
               >
                 <ArrowLeft className={`w-3.5 h-3.5 ${isRtl ? 'rotate-180' : ''}`} />
                 {t('Back to Admin Dashboard')}
@@ -3244,7 +3245,7 @@ export default function App() {
                       type="button"
                       data-erp-mobile-confirm-exit-branch="true"
                       onClick={confirmBranchExit}
-                      className="min-h-[44px] px-4 rounded-2xl bg-[#7D1747] text-white font-black shadow-sm erp-m-tap"
+                      className="min-h-[44px] px-4 rounded-2xl bg-[#1D4ED8] text-white font-black shadow-sm erp-m-tap"
                     >
                       {t('Yes, Go Back')}
                     </button>
@@ -3304,7 +3305,7 @@ export default function App() {
           : tr.back;
         const canGoForwardNow = navHistoryTick >= 0 && forwardStackRef.current.length > 0;
         return (
-          <div className="no-print shrink-0 z-40 bg-gradient-to-r from-[#4A102D] via-[#5E1438] to-[#4A102D] text-white px-2.5 sm:px-3 py-1.5 flex items-center justify-between gap-2 border-b border-[#E9B7C8]/25 shadow-sm text-xs">
+          <div className="no-print shrink-0 z-40 bg-gradient-to-r from-[#1E3A5F] via-[#1E40AF] to-[#1E3A5F] text-white px-2.5 sm:px-3 py-1.5 flex items-center justify-between gap-2 border-b border-[#C6DBF5]/25 shadow-sm text-xs">
             <div className="flex items-center gap-1.5 sm:gap-2 min-w-0">
               <button
                 type="button"
@@ -3312,7 +3313,7 @@ export default function App() {
                 onClick={toggleGlobalSidebar}
                 aria-label={t('Toggle Side Menu')}
                 title={t('Show / Hide Side Menu')}
-                className="shrink-0 px-2 py-1 rounded-lg bg-white/14 hover:bg-white/24 border border-[#E9B7C8]/35 text-white font-bold flex items-center gap-1 liquid-glass-btn-press"
+                className="shrink-0 px-2 py-1 rounded-lg bg-white/14 hover:bg-white/24 border border-[#C6DBF5]/35 text-white font-bold flex items-center gap-1 liquid-glass-btn-press"
               >
                 <PanelLeft className="w-3.5 h-3.5" />
                 <span className="hidden xl:inline">{t('Menu')}</span>
@@ -3326,7 +3327,7 @@ export default function App() {
                 className={`shrink-0 px-2 py-1 rounded-lg border font-bold flex items-center gap-1 whitespace-nowrap transition ${
                   isEntrySessionLocked
                     ? ERP_BACK_LOCKED_DARK_CLASS
-                    : 'bg-white/14 hover:bg-white/24 border-[#E9B7C8]/35 text-white liquid-glass-btn-press'
+                    : 'bg-white/14 hover:bg-white/24 border-[#C6DBF5]/35 text-white liquid-glass-btn-press'
                 }`}
               >
                 <LayoutDashboard className="w-3.5 h-3.5" />
@@ -3341,7 +3342,7 @@ export default function App() {
                 className={`shrink-0 px-2 py-1 rounded-lg border font-bold flex items-center gap-1 whitespace-nowrap transition ${
                   isEntrySessionLocked
                     ? ERP_BACK_LOCKED_DARK_CLASS
-                    : 'bg-white/14 hover:bg-white/24 border-[#E9B7C8]/35 text-white liquid-glass-btn-press'
+                    : 'bg-white/14 hover:bg-white/24 border-[#C6DBF5]/35 text-white liquid-glass-btn-press'
                 }`}
               >
                 {isEntrySessionLocked ? (
@@ -3357,12 +3358,12 @@ export default function App() {
                 onClick={handleStepForward}
                 disabled={!canGoForwardNow || isEntrySessionLocked}
                 title={isEntrySessionLocked ? t(ERP_ENTRY_LOCK_NOTICE) : t('Forward')}
-                className="shrink-0 px-2 py-1 rounded-lg bg-white/14 hover:bg-white/24 disabled:opacity-40 disabled:cursor-not-allowed border border-[#E9B7C8]/35 text-white font-bold flex items-center gap-1 liquid-glass-btn-press whitespace-nowrap"
+                className="shrink-0 px-2 py-1 rounded-lg bg-white/14 hover:bg-white/24 disabled:opacity-40 disabled:cursor-not-allowed border border-[#C6DBF5]/35 text-white font-bold flex items-center gap-1 liquid-glass-btn-press whitespace-nowrap"
               >
                 <ArrowRight className={`w-3.5 h-3.5 ${isRtl ? 'rotate-180' : ''}`} />
                 <span className="hidden xl:inline">{t('Forward')}</span>
               </button>
-              <div className="flex items-center gap-1.5 px-2 sm:px-2.5 py-1 rounded-lg bg-white/10 border border-[#E9B7C8]/30 text-[#F8E9EF] font-bold min-w-0">
+              <div className="flex items-center gap-1.5 px-2 sm:px-2.5 py-1 rounded-lg bg-white/10 border border-[#C6DBF5]/30 text-[#EEF4FC] font-bold min-w-0">
                 {activeProfile?.logoUrl ? (
                   <img
                     src={activeProfile.logoUrl}
@@ -3370,7 +3371,7 @@ export default function App() {
                     className="w-4 h-4 rounded object-contain bg-white p-[1px] shrink-0"
                   />
                 ) : (
-                  <GitBranch className="w-3.5 h-3.5 text-[#E9B7C8] shrink-0" />
+                  <GitBranch className="w-3.5 h-3.5 text-[#C6DBF5] shrink-0" />
                 )}
                 <span className="truncate">
                   <span className="hidden md:inline">{t('Currently Working In')}: </span>
@@ -3394,7 +3395,7 @@ export default function App() {
                 onClick={() => setIsGlobalSearchOpen(true)}
                 title={`${t('Global ERP Search')} (Ctrl+Shift+F)`}
                 aria-label={t('Global ERP Search')}
-                className="hidden md:inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-white/12 hover:bg-white/22 border border-[#E9B7C8]/25 text-[#F8E9EF] font-semibold liquid-glass-btn-press"
+                className="hidden md:inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-white/12 hover:bg-white/22 border border-[#C6DBF5]/25 text-[#EEF4FC] font-semibold liquid-glass-btn-press"
               >
                 <Search className="w-3.5 h-3.5" />
               </button>
@@ -3409,7 +3410,7 @@ export default function App() {
                   className={`px-2.5 py-1 rounded-lg font-black flex items-center gap-1 shadow-sm whitespace-nowrap transition ${
                     isEntrySessionLocked
                       ? ERP_BACK_LOCKED_DARK_CLASS
-                      : 'bg-[#F8E9EF] hover:bg-white text-[#4A102D] liquid-glass-btn-press'
+                      : 'bg-[#EEF4FC] hover:bg-white text-[#1E3A5F] liquid-glass-btn-press'
                   }`}
                 >
                   <ArrowLeft className={`w-3.5 h-3.5 ${isRtl ? 'rotate-180' : ''}`} />
@@ -3466,7 +3467,7 @@ export default function App() {
                 onClick={toggleGlobalSidebar}
                 aria-label={t('Toggle Side Menu')}
                 title={t('Show / Hide Side Menu')}
-                className="shrink-0 flex items-center justify-center w-9 h-9 rounded-xl liquid-glass-control border text-[#4A102D] dark:text-slate-200 liquid-glass-btn-press"
+                className="shrink-0 flex items-center justify-center w-9 h-9 rounded-xl liquid-glass-control border text-[#1E3A5F] dark:text-slate-200 liquid-glass-btn-press"
               >
                 <PanelLeft className="w-4 h-4" />
               </button>
@@ -3479,7 +3480,7 @@ export default function App() {
                 className={`shrink-0 h-9 px-2 rounded-xl border text-xs font-bold flex items-center gap-1 transition ${
                   isEntrySessionLocked
                     ? ERP_BACK_LOCKED_LIGHT_CLASS
-                    : 'liquid-glass-control text-[#4A102D] dark:text-slate-200 liquid-glass-btn-press'
+                    : 'liquid-glass-control text-[#1E3A5F] dark:text-slate-200 liquid-glass-btn-press'
                 }`}
                 title={isEntrySessionLocked ? t(ERP_ENTRY_LOCK_NOTICE) : t('Go to Dashboard')}
               >
@@ -3514,7 +3515,7 @@ export default function App() {
                 data-erp-global-forward-btn="true"
                 onClick={handleStepForward}
                 disabled={!canGoForwardHeader || isEntrySessionLocked}
-                className="shrink-0 h-9 px-2 rounded-xl liquid-glass-control border text-[#4A102D] dark:text-slate-200 disabled:opacity-40 disabled:cursor-not-allowed text-xs font-bold flex items-center gap-1 liquid-glass-btn-press"
+                className="shrink-0 h-9 px-2 rounded-xl liquid-glass-control border text-[#1E3A5F] dark:text-slate-200 disabled:opacity-40 disabled:cursor-not-allowed text-xs font-bold flex items-center gap-1 liquid-glass-btn-press"
                 title={isEntrySessionLocked ? t(ERP_ENTRY_LOCK_NOTICE) : t('Forward')}
               >
                 <ArrowRight className={`w-3.5 h-3.5 ${isRtl ? 'rotate-180' : ''}`} />
@@ -3527,24 +3528,24 @@ export default function App() {
                 <SoftwareBrandLogo
                   size="sm"
                   alt="MY ERP SHOP"
-                  className="shadow-md shadow-[#7D1747]/20 ring-1 ring-[#E9B7C8]/70"
+                  className="shadow-md shadow-[#1D4ED8]/20 ring-1 ring-[#C6DBF5]/70"
                 />
                 {activeBranchProfile?.logoUrl && (
                   <img
                     src={activeBranchProfile.logoUrl}
                     alt={activeBranchProfile.shopName}
                     title={activeBranchProfile.shopName}
-                    className="w-7 h-7 lg:w-8 lg:h-8 rounded-lg object-contain bg-white border border-[#E9B7C8]/70 dark:border-slate-700 p-0.5 shrink-0"
+                    className="w-7 h-7 lg:w-8 lg:h-8 rounded-lg object-contain bg-white border border-[#C6DBF5]/70 dark:border-slate-700 p-0.5 shrink-0"
                   />
                 )}
                 <div className="min-w-0 overflow-hidden">
-                  <span className="font-black text-[#251923] dark:text-white text-sm lg:text-base tracking-tight leading-none block truncate">
+                  <span className="font-black text-[#1A2638] dark:text-white text-sm lg:text-base tracking-tight leading-none block truncate">
                     {headerBrandTitle}
                   </span>
-                  <span className="text-[10px] text-[#7D1747] dark:text-[#E9B7C8] font-semibold block leading-tight truncate lg:hidden">
+                  <span className="text-[10px] text-[#1D4ED8] dark:text-[#C6DBF5] font-semibold block leading-tight truncate lg:hidden">
                     {activeBranchLabel}
                   </span>
-                  <span className="hidden lg:block text-[10px] text-[#81717B] dark:text-[#E9B7C8]/90 font-medium leading-tight truncate">
+                  <span className="hidden lg:block text-[10px] text-[#56657A] dark:text-[#C6DBF5]/90 font-medium leading-tight truncate">
                     {isAllBranchesSelected
                       ? `${tr.allBranches} · ${t('Admin Control Center')}`
                       : `${activeBranchLabel}${activeBranchProfile?.phone ? ` · ${activeBranchProfile.phone}` : ''}`}
@@ -3562,16 +3563,16 @@ export default function App() {
                 onClick={() => setIsGlobalSearchOpen(true)}
                 title={`${t('Global ERP Search')} (Ctrl+Shift+F)`}
                 aria-label={t('Global ERP Search')}
-                className="hidden md:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl liquid-glass-control border text-[#81717B] dark:text-slate-300 hover:text-[#4A102D] dark:hover:text-white text-xs font-semibold liquid-glass-btn-press shrink-0"
+                className="hidden md:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl liquid-glass-control border text-[#56657A] dark:text-slate-300 hover:text-[#1E3A5F] dark:hover:text-white text-xs font-semibold liquid-glass-btn-press shrink-0"
               >
-                <Search className="w-3.5 h-3.5 text-[#7D1747] dark:text-[#E9B7C8]" />
+                <Search className="w-3.5 h-3.5 text-[#1D4ED8] dark:text-[#C6DBF5]" />
                 <span className="hidden 2xl:inline">{t('Search ERP')}</span>
                 <kbd className="erp-kbd hidden xl:inline-flex ltr-keep">Ctrl+Shift+F</kbd>
               </button>
 
               {/* Multi-Branch Switcher (Locked strictly to opened branch; Super Admin switches from Admin Dashboard) */}
               <div className="hidden lg:flex items-center gap-1 liquid-glass-control border rounded-xl px-2 py-1 text-xs shrink-0">
-                <GitBranch className="w-3.5 h-3.5 text-[#7D1747] dark:text-[#E9B7C8] shrink-0" />
+                <GitBranch className="w-3.5 h-3.5 text-[#1D4ED8] dark:text-[#C6DBF5] shrink-0" />
                 <select
                   value={effectiveHeaderBranchId}
                   disabled={!isAdmin || Boolean(erpStore.openedBranchId)}
@@ -3582,7 +3583,7 @@ export default function App() {
                       : t('Select Branch')
                   }
                   aria-label={t('Select Branch')}
-                  className="bg-transparent text-[#251923] dark:text-white font-bold focus:outline-none disabled:opacity-90 disabled:cursor-default max-w-[118px] xl:max-w-[165px] 2xl:max-w-[205px] truncate"
+                  className="bg-transparent text-[#1A2638] dark:text-white font-bold focus:outline-none disabled:opacity-90 disabled:cursor-default max-w-[118px] xl:max-w-[165px] 2xl:max-w-[205px] truncate"
                 >
                   {isAdmin ? (
                     <>
@@ -3611,7 +3612,7 @@ export default function App() {
 
               {/* Per-User Quick Language Selector (Desktop lg+ in Header; Mobile in Sidebar Drawer) */}
               <div className="hidden lg:flex items-center gap-1 liquid-glass-control border rounded-xl px-2 py-1 text-xs shrink-0">
-                <Languages className="w-3.5 h-3.5 text-[#7D1747] dark:text-[#E9B7C8] shrink-0" />
+                <Languages className="w-3.5 h-3.5 text-[#1D4ED8] dark:text-[#C6DBF5] shrink-0" />
                 <select
                   value={activeUiLang}
                   onChange={(e) => {
@@ -3621,7 +3622,7 @@ export default function App() {
                     if (updated) setCurrentUser({ ...updated });
                   }}
                   aria-label={t('Interface Language')}
-                  className="bg-transparent text-[#251923] dark:text-white font-bold focus:outline-none text-[11px]"
+                  className="bg-transparent text-[#1A2638] dark:text-white font-bold focus:outline-none text-[11px]"
                 >
                   {UI_LANGUAGES_ORDERED.map((lang) => (
                     <option key={lang.id} value={lang.id} className="bg-white dark:bg-slate-900">
@@ -3646,9 +3647,9 @@ export default function App() {
                 onClick={handleQuickThemeToggle}
                 title={isDarkActive ? t('Switch to Light Mode') : t('Switch to Dark Mode')}
                 aria-label={isDarkActive ? t('Switch to Light Mode') : t('Switch to Dark Mode')}
-                className="flex items-center justify-center w-9 h-9 lg:w-auto lg:h-auto lg:p-2 rounded-xl liquid-glass-control border text-[#4A102D] dark:text-slate-200 liquid-glass-btn-press shrink-0"
+                className="flex items-center justify-center w-9 h-9 lg:w-auto lg:h-auto lg:p-2 rounded-xl liquid-glass-control border text-[#1E3A5F] dark:text-slate-200 liquid-glass-btn-press shrink-0"
               >
-                {isDarkActive ? <Sun className="w-4 h-4 text-amber-400" /> : <Moon className="w-4 h-4 text-[#7D1747]" />}
+                {isDarkActive ? <Sun className="w-4 h-4 text-amber-400" /> : <Moon className="w-4 h-4 text-[#1D4ED8]" />}
               </button>
 
               <div className="hidden lg:flex items-center gap-2">
@@ -3656,8 +3657,8 @@ export default function App() {
                 <PWAInstallButton />
               </div>
 
-              {/* Admin One-Time Google Cloud Connection (Super Admin Only — Hidden for Branch Accounts) */}
-              {isSuper && !isSupervisor && (() => {
+              {/* Admin One-Time Google Cloud Connection (Super Admin Only — Hidden in Offline Mode & for Branch Accounts) */}
+              {!OFFLINE_ONLY_MODE && isSuper && !isSupervisor && (() => {
                 const cloudActive = erpStore.isAdminCloudActive() || Boolean(erpStore.firebaseUser?.email);
                 return (
                   <button
@@ -3712,14 +3713,14 @@ export default function App() {
               <div
                 onClick={() => handleNavigate('about_me')}
                 title={`${currentUser.name} (${translateRole(currentUser.role)})`}
-                className="hidden lg:flex items-center gap-1.5 px-2 py-1 rounded-xl bg-[#F8E9EF]/85 dark:bg-[#7D1747]/30 border border-[#E9B7C8]/85 dark:border-[#E9B7C8]/30 text-xs text-[#251923] dark:text-white cursor-pointer shrink-0 liquid-glass-btn-press"
+                className="hidden lg:flex items-center gap-1.5 px-2 py-1 rounded-xl bg-[#EEF4FC]/85 dark:bg-[#1D4ED8]/30 border border-[#C6DBF5]/85 dark:border-[#C6DBF5]/30 text-xs text-[#1A2638] dark:text-white cursor-pointer shrink-0 liquid-glass-btn-press"
               >
-                <div className="w-5 h-5 rounded-md bg-gradient-to-br from-[#7D1747] to-[#4A102D] flex items-center justify-center text-[10px] font-black text-white">
+                <div className="w-5 h-5 rounded-md bg-gradient-to-br from-[#1D4ED8] to-[#1E3A5F] flex items-center justify-center text-[10px] font-black text-white">
                   {currentUser.name.charAt(0)}
                 </div>
                 <div className={isRtl ? 'text-right' : 'text-left'}>
-                  <span className="font-bold text-[#251923] dark:text-white block leading-none">{currentUser.name.split(' ')[0]}</span>
-                  <span className="text-[9px] text-[#7D1747] dark:text-[#E9B7C8] uppercase font-semibold block leading-tight">
+                  <span className="font-bold text-[#1A2638] dark:text-white block leading-none">{currentUser.name.split(' ')[0]}</span>
+                  <span className="text-[9px] text-[#1D4ED8] dark:text-[#C6DBF5] uppercase font-semibold block leading-tight">
                     {translateRole(currentUser.role)}
                   </span>
                 </div>
@@ -3746,9 +3747,9 @@ export default function App() {
       {!isFullScreenWorkspace && isAdmin && erpStore.openedBranchId && (() => {
         const wsBranch = erpStore.branches.find((b) => b.id === erpStore.openedBranchId);
         return (
-          <div className="no-print bg-gradient-to-r from-[#7D1747] via-[#5E1438] to-[#4A102D] text-white px-4 py-2 text-xs flex flex-wrap items-center justify-between gap-2 shadow-sm border-b border-[#E9B7C8]/25">
+          <div className="no-print bg-gradient-to-r from-[#1D4ED8] via-[#1E40AF] to-[#1E3A5F] text-white px-4 py-2 text-xs flex flex-wrap items-center justify-between gap-2 shadow-sm border-b border-[#C6DBF5]/25">
             <div className="flex items-center gap-2 font-black">
-              <GitBranch className="w-4 h-4 text-[#E9B7C8] shrink-0" />
+              <GitBranch className="w-4 h-4 text-[#C6DBF5] shrink-0" />
               <span>
                 {t('Currently Working In')}: {wsBranch ? `${wsBranch.name} (${wsBranch.branchCode})` : erpStore.getBranchName(erpStore.openedBranchId)}
               </span>
@@ -3762,7 +3763,7 @@ export default function App() {
                 className={`flex items-center gap-1.5 px-3 py-1 rounded-lg font-black text-[11px] shadow transition ${
                   isEntrySessionLocked
                     ? ERP_BACK_LOCKED_DARK_CLASS
-                    : 'bg-[#F8E9EF] text-[#4A102D] hover:bg-white liquid-glass-btn-press'
+                    : 'bg-[#EEF4FC] text-[#1E3A5F] hover:bg-white liquid-glass-btn-press'
                 }`}
               >
                 <ArrowLeft className={`w-3.5 h-3.5 ${isRtl ? 'rotate-180' : ''}`} />
@@ -3982,7 +3983,7 @@ export default function App() {
               <TotalSaleProfitToggleButton className="w-full py-2 rounded-xl" />
             </div>
 
-            {isAdmin && !isSupervisor && isSuper && (
+            {!OFFLINE_ONLY_MODE && isAdmin && !isSupervisor && isSuper && (
               <div className="grid grid-cols-1 gap-2">
                 {(() => {
                   const cloudActive = erpStore.isAdminCloudActive() || Boolean(erpStore.firebaseUser?.email);
@@ -4076,16 +4077,16 @@ export default function App() {
                     }
                     handleNavigate(item.id, undefined, { fromSidebar: true });
                   }}
-                  className={`w-full flex items-center justify-between gap-1.5 px-2.5 py-2 rounded-xl text-[11.5px] xl:text-xs font-semibold liquid-glass-nav-item focus:outline-none focus-visible:ring-2 focus-visible:ring-[#7D1747] ${
+                  className={`w-full flex items-center justify-between gap-1.5 px-2.5 py-2 rounded-xl text-[11.5px] xl:text-xs font-semibold liquid-glass-nav-item focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1D4ED8] ${
                     isActive
                       ? 'liquid-glass-nav-active text-white'
                       : item.highlight
-                      ? 'bg-[#F8E9EF]/85 dark:bg-[#7D1747]/30 hover:bg-[#E9B7C8]/45 dark:hover:bg-[#7D1747]/45 text-[#7D1747] dark:text-[#F8E9EF] border border-[#E9B7C8]/90 dark:border-[#E9B7C8]/35 font-bold'
-                      : 'text-[#251923] dark:text-slate-300 hover:bg-white/75 dark:hover:bg-slate-800/70 hover:text-[#7D1747] dark:hover:text-white'
+                      ? 'bg-[#EEF4FC]/85 dark:bg-[#1D4ED8]/30 hover:bg-[#C6DBF5]/45 dark:hover:bg-[#1D4ED8]/45 text-[#1D4ED8] dark:text-[#EEF4FC] border border-[#C6DBF5]/90 dark:border-[#C6DBF5]/35 font-bold'
+                      : 'text-[#1A2638] dark:text-slate-300 hover:bg-white/75 dark:hover:bg-slate-800/70 hover:text-[#1D4ED8] dark:hover:text-white'
                   }`}
                 >
                   <div className="flex items-center gap-2 min-w-0 flex-1 text-start">
-                    <Icon className={`w-4 h-4 shrink-0 ${isActive ? 'text-white' : item.highlight ? 'text-[#7D1747] dark:text-[#E9B7C8]' : 'text-[#81717B] dark:text-slate-400'}`} />
+                    <Icon className={`w-4 h-4 shrink-0 ${isActive ? 'text-white' : item.highlight ? 'text-[#1D4ED8] dark:text-[#C6DBF5]' : 'text-[#56657A] dark:text-slate-400'}`} />
                     <span className="whitespace-normal break-words leading-snug">{`${idx + 1}. ${item.label}`}</span>
                   </div>
                   {item.alwaysOn && (
@@ -4102,17 +4103,17 @@ export default function App() {
             })}
           </div>
 
-          <div className="shrink-0 p-2.5 border-t border-[#E9B7C8]/55 dark:border-slate-700/60 bg-white/45 dark:bg-slate-950/40 text-[10.5px] text-[#81717B] dark:text-slate-400 space-y-1.5">
-            <div className="flex items-center justify-between text-[#251923] dark:text-slate-200">
+          <div className="shrink-0 p-2.5 border-t border-[#C6DBF5]/55 dark:border-slate-700/60 bg-white/45 dark:bg-slate-950/40 text-[10.5px] text-[#56657A] dark:text-slate-400 space-y-1.5">
+            <div className="flex items-center justify-between text-[#1A2638] dark:text-slate-200">
               <span>{t('By Jahagir')}</span>
               <span className="text-emerald-700 dark:text-emerald-300 font-mono text-[10px] font-bold ltr-keep">100% OFFLINE</span>
             </div>
-            <div className="flex items-center justify-between text-[10px] text-[#81717B]">
+            <div className="flex items-center justify-between text-[10px] text-[#56657A]">
               <button
                 type="button"
                 onClick={() => handleNavigate('about_me')}
                 title={t('About Software')}
-                className="inline-flex items-center gap-1.5 font-semibold text-[#251923] dark:text-slate-300 hover:text-[#7D1747] dark:hover:text-[#E9B7C8] transition ltr-keep"
+                className="inline-flex items-center gap-1.5 font-semibold text-[#1A2638] dark:text-slate-300 hover:text-[#1D4ED8] dark:hover:text-[#C6DBF5] transition ltr-keep"
               >
                 <SoftwareBrandLogo size="xs" alt="MY ERP SHOP" />
                 <span>{OFFICIAL_SOFTWARE_NAME}</span>

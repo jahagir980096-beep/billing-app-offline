@@ -1111,14 +1111,14 @@ export const EmployeeManagementView: React.FC<EmployeeManagementViewProps> = ({
           {globalAdminAccounts.length > 0 && (
             <div
               data-erp-global-admin-section="true"
-              className="rounded-2xl border border-[#7D1747]/30 dark:border-[#E9B7C8]/25 bg-gradient-to-br from-[#7D1747]/6 via-white to-amber-50/40 dark:from-[#4A102D]/40 dark:via-slate-800/80 dark:to-slate-900/70 p-4 shadow-sm space-y-3"
+              className="rounded-2xl border border-[#1D4ED8]/30 dark:border-[#C6DBF5]/25 bg-gradient-to-br from-[#1D4ED8]/6 via-white to-amber-50/40 dark:from-[#1E3A5F]/40 dark:via-slate-800/80 dark:to-slate-900/70 p-4 shadow-sm space-y-3"
             >
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <div className="font-black text-xs text-[#7D1747] dark:text-[#F8B4CB] uppercase tracking-wider flex items-center gap-2">
+                <div className="font-black text-xs text-[#1D4ED8] dark:text-[#F4B6D0] uppercase tracking-wider flex items-center gap-2">
                   <Shield className="w-4 h-4" />
                   {t('Global Admin Profile (All Branches Owner)')}
                 </div>
-                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase bg-[#7D1747] text-white">
+                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase bg-[#1D4ED8] text-white">
                   <Lock className="w-3 h-3" /> {t('GLOBAL ADMIN · ALL BRANCHES')}
                 </span>
               </div>
@@ -1127,18 +1127,18 @@ export const EmployeeManagementView: React.FC<EmployeeManagementViewProps> = ({
                   <div
                     key={`global-admin-${adminAcc.id}`}
                     data-erp-global-admin-card="true"
-                    className="p-4 rounded-2xl bg-white/90 dark:bg-slate-900/70 border border-[#7D1747]/20 dark:border-slate-700 flex flex-col justify-between gap-3"
+                    className="p-4 rounded-2xl bg-white/90 dark:bg-slate-900/70 border border-[#1D4ED8]/20 dark:border-slate-700 flex flex-col justify-between gap-3"
                   >
                     <div className="flex items-start justify-between gap-2">
                       <div className="flex items-center gap-2.5 min-w-0">
-                        <div className="w-10 h-10 rounded-2xl bg-gradient-to-tr from-[#7D1747] to-amber-600 text-white flex items-center justify-center font-black text-sm shrink-0">
+                        <div className="w-10 h-10 rounded-2xl bg-gradient-to-tr from-[#1D4ED8] to-amber-600 text-white flex items-center justify-center font-black text-sm shrink-0">
                           {adminAcc.name.charAt(0)}
                         </div>
                         <div className="min-w-0">
                           <h3 className="font-black text-slate-900 dark:text-white text-sm truncate">
                             {adminAcc.name}
                           </h3>
-                          <span className="text-[10px] uppercase font-black text-[#7D1747] dark:text-[#F8B4CB]">
+                          <span className="text-[10px] uppercase font-black text-[#1D4ED8] dark:text-[#F4B6D0]">
                             {t('GLOBAL ADMIN')} • {t('ALL BRANCHES')}
                           </span>
                         </div>

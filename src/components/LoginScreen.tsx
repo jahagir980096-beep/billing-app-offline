@@ -48,6 +48,7 @@ import {
 } from '../services/security';
 import { useLanguage } from '../i18n/LanguageContext';
 import { APP_VERSION } from '../config/appVersion';
+import { OFFLINE_ONLY_MODE } from '../config/offlineAppConfig';
 import {
   checkForAppUpdates,
   performOneClickDirectUpdate,
@@ -390,6 +391,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
 
   // Lightweight silent update check on Login Screen (never interrupts offline usage)
   useEffect(() => {
+    if (OFFLINE_ONLY_MODE) return;
     if (typeof navigator !== 'undefined' && navigator.onLine === false) return;
     const timer = setTimeout(() => {
       void checkForAppUpdates({ silent: true });
@@ -822,12 +824,14 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
       : t('DRIVER PORTAL');
 
   const portalCapabilities = [
-    { icon: Layers, label: t('Multi-Branch Management') },
     { icon: Box, label: t('Stock & Inventory Control') },
     { icon: BarChart3, label: t('Sales & Billing (POS)') },
     { icon: Wrench, label: t('Service & Repair Management') },
     { icon: ShieldCheck, label: t('Accounts & Cash Control') },
-    { icon: Cloud, label: t('Online / Offline Sync & Backup') },
+    {
+      icon: OFFLINE_ONLY_MODE ? ShieldCheck : Cloud,
+      label: OFFLINE_ONLY_MODE ? t('Auto-Save & Offline Backup') : t('Online / Offline Sync & Backup'),
+    },
   ];
 
   return (
@@ -860,8 +864,9 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
           </div>
         </div>
 
-        {/* Right Controls: Direct Update, Language, Dark Mode, Fullscreen, Settings */}
-        <div className="flex items-center justify-between sm:justify-end gap-1.5 sm:gap-2 shrink-0 w-full sm:w-auto">
+        {/* Right Controls: Direct Update (Online only), Language, Dark Mode, Fullscreen, Settings */}
+        <div className="flex items-center justify-end gap-1.5 sm:gap-2 shrink-0 w-full sm:w-auto">
+          {!OFFLINE_ONLY_MODE && (
           <div ref={updateRef} className="sm:relative">
             {(() => {
               const hasNew = loginUpdateSummary.hasNewerVersion || updater.restartRequired || updater.phase === 'downloaded';
@@ -1017,9 +1022,10 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
               </div>
             )}
           </div>
+          )}
 
           <div className="flex items-center gap-1.5 shrink-0">
-            <label className="login-glass-chip inline-flex items-center gap-1.5 px-2.5 sm:px-3 min-h-[38px] sm:min-h-[40px] rounded-full text-xs font-semibold text-slate-800 dark:text-white cursor-pointer">
+            <label className="login-glass-chip inline-flex items-center gap-1.5 px-2.5 sm:px-3 min-h-[44px] sm:min-h-[40px] rounded-full text-xs font-semibold text-slate-800 dark:text-white cursor-pointer">
               <Globe className="w-3.5 h-3.5 text-blue-600 dark:text-sky-300 shrink-0" />
               <select
                 value={language}
@@ -1257,8 +1263,6 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
 
               {flow === 'select' && (
                 <div className="login-glass-chip inline-flex flex-wrap items-center justify-center gap-x-2.5 gap-y-0.5 px-3.5 py-1 rounded-full text-[11px] sm:text-xs font-medium text-slate-700 dark:text-sky-100/90 mt-0.5">
-                  <span>{t('Multi-Branch')}</span>
-                  <span aria-hidden="true" className="opacity-45">|</span>
                   <span>{t('Stock')}</span>
                   <span aria-hidden="true" className="opacity-45">|</span>
                   <span>{t('Sales')}</span>
@@ -1314,26 +1318,26 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
               {flow === 'select' && (
                 <div key="flow-select" className="login-flow-enter space-y-4">
                   <div className="flex justify-center">
-                    <span className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-emerald-600/15 dark:bg-emerald-500/20 border border-emerald-500/40 text-emerald-800 dark:text-emerald-200 text-[11px] font-black uppercase tracking-wider">
-                      <Zap className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-300" />
+                    <span className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-blue-500/12 dark:bg-blue-500/20 border border-blue-400/35 text-blue-800 dark:text-sky-200 text-[11px] font-black uppercase tracking-wider">
+                      <Zap className="w-3.5 h-3.5 text-pink-500 dark:text-pink-300" />
                       {t('100% Offline · Single-Branch POS & Billing')}
                     </span>
                   </div>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-5 max-w-2xl mx-auto">
-                    {/* CARD 1: ADMIN LOGIN */}
+                  <div className="grid grid-cols-1 sm:grid-cols-2 max-w-2xl mx-auto gap-4 sm:gap-5">
+                    {/* CARD 1: ADMIN LOGIN (Blue + Cream Liquid Glass) */}
                     <button
                       type="button"
                       onClick={() => resetInputs('admin')}
-                      className="login-portal-card login-portal-card--admin group flex flex-col items-center text-center p-5 sm:p-6 min-h-[236px] justify-between focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
+                      className="login-portal-card login-portal-card--admin group flex flex-col items-center text-center p-5 sm:p-6 min-h-[236px] justify-between focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400"
                     >
                       <div className="relative z-10 flex flex-col items-center w-full">
-                        <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-slate-800 via-slate-900 to-emerald-800 text-white shadow-lg shadow-slate-900/35 ring-2 ring-white/55 flex items-center justify-center mb-3.5 transition-transform duration-150 group-hover:scale-105">
-                          <Crown className="w-7 h-7 text-amber-300" />
+                        <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-blue-500 via-blue-600 to-sky-600 text-white shadow-lg shadow-blue-600/30 ring-2 ring-white/65 flex items-center justify-center mb-3.5 transition-transform duration-150 group-hover:scale-105">
+                          <Crown className="w-7 h-7 text-amber-200" />
                         </div>
                         <h3 className="text-base sm:text-lg font-black text-slate-900 dark:text-white leading-snug">
                           {t('ADMIN LOGIN')}
                         </h3>
-                        <p className="text-xs font-bold text-emerald-700 dark:text-emerald-300 mt-0.5">
+                        <p className="text-xs font-bold text-blue-700 dark:text-sky-300 mt-0.5">
                           {t('Shop Owner / Super Admin')}
                         </p>
                         <p className="text-xs text-slate-600 dark:text-slate-200/85 mt-2 leading-relaxed max-w-[28ch]">
@@ -1342,7 +1346,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
                       </div>
 
                       <div className="relative z-10 w-full mt-4">
-                        <span className="w-full min-h-[46px] px-5 py-2.5 rounded-full bg-gradient-to-r from-slate-800 via-slate-900 to-emerald-800 group-hover:brightness-110 text-white font-bold text-xs sm:text-sm shadow-lg shadow-slate-900/30 ring-1 ring-white/25 inline-flex items-center justify-center gap-2 transition">
+                        <span className="w-full min-h-[46px] px-5 py-2.5 rounded-full bg-gradient-to-r from-blue-500 via-blue-600 to-sky-600 group-hover:brightness-110 text-white font-bold text-xs sm:text-sm shadow-lg shadow-blue-600/25 ring-1 ring-white/30 inline-flex items-center justify-center gap-2 transition">
                           <LogIn className="w-4 h-4 shrink-0" />
                           <span className="whitespace-nowrap">{t('Admin Sign In')}</span>
                           <ArrowRight className={`w-4 h-4 shrink-0 ${isRtl ? 'rotate-180' : ''}`} />
@@ -1350,20 +1354,20 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
                       </div>
                     </button>
 
-                    {/* CARD 2: SALESMAN LOGIN (SINGLE BRANCH) */}
+                    {/* CARD 2: SALESMAN LOGIN (Light Pink + Cream Liquid Glass) */}
                     <button
                       type="button"
                       onClick={() => resetInputs('staff')}
-                      className="login-portal-card login-portal-card--staff group flex flex-col items-center text-center p-5 sm:p-6 min-h-[236px] justify-between focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-400"
+                      className="login-portal-card login-portal-card--staff group flex flex-col items-center text-center p-5 sm:p-6 min-h-[236px] justify-between focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pink-400"
                     >
                       <div className="relative z-10 flex flex-col items-center w-full">
-                        <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-emerald-500 via-teal-600 to-cyan-700 text-white shadow-lg shadow-teal-600/35 ring-2 ring-white/55 flex items-center justify-center mb-3.5 transition-transform duration-150 group-hover:scale-105">
+                        <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-pink-400 via-pink-500 to-rose-500 text-white shadow-lg shadow-pink-500/30 ring-2 ring-white/65 flex items-center justify-center mb-3.5 transition-transform duration-150 group-hover:scale-105">
                           <Users className="w-7 h-7 text-white" />
                         </div>
                         <h3 className="text-base sm:text-lg font-black text-slate-900 dark:text-white leading-snug">
                           {t('SALESMAN LOGIN')}
                         </h3>
-                        <p className="text-xs font-bold text-teal-700 dark:text-teal-300 mt-0.5">
+                        <p className="text-xs font-bold text-pink-700 dark:text-pink-300 mt-0.5">
                           {t('Single-Branch Counter Staff')}
                         </p>
                         <p className="text-xs text-slate-600 dark:text-slate-200/85 mt-2 leading-relaxed max-w-[28ch]">
@@ -1372,7 +1376,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
                       </div>
 
                       <div className="relative z-10 w-full mt-4">
-                        <span className="w-full min-h-[46px] px-5 py-2.5 rounded-full bg-gradient-to-r from-emerald-500 via-teal-600 to-cyan-700 group-hover:brightness-110 text-white font-bold text-xs sm:text-sm shadow-lg shadow-teal-700/30 ring-1 ring-white/25 inline-flex items-center justify-center gap-2 transition">
+                        <span className="w-full min-h-[46px] px-5 py-2.5 rounded-full bg-gradient-to-r from-pink-400 via-pink-500 to-rose-500 group-hover:brightness-110 text-white font-bold text-xs sm:text-sm shadow-lg shadow-pink-500/25 ring-1 ring-white/30 inline-flex items-center justify-center gap-2 transition">
                           <LogIn className="w-4 h-4 shrink-0" />
                           <span className="whitespace-nowrap">{t('Salesman Sign In')}</span>
                           <ArrowRight className={`w-4 h-4 shrink-0 ${isRtl ? 'rotate-180' : ''}`} />
@@ -1382,7 +1386,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
                   </div>
 
                   {/* Integrated ERP Capabilities Row */}
-                  <div className="pt-3 border-t border-slate-900/10 dark:border-white/15 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5">
+                  <div className="pt-3 border-t border-slate-900/10 dark:border-white/15 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5">
                     {portalCapabilities.map(({ icon: Icon, label }) => (
                       <div
                         key={label}

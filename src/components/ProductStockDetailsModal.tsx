@@ -634,7 +634,7 @@ export const ProductStockDetailsModal: React.FC<ProductStockDetailsModalProps> =
                           <td className="px-2 py-1 border border-slate-200 dark:border-slate-800">
                             <div>{b.supplierName || b.purchaseInvoiceNumber || '—'}</div>
                             {b.distributorName && (
-                              <div className="text-[10px] font-bold text-[#7D1747] dark:text-[#F8B4CB]">
+                              <div className="text-[10px] font-bold text-[#1D4ED8] dark:text-[#F4B6D0]">
                                 {t('Dist')}: {b.distributorName}
                               </div>
                             )}
@@ -761,7 +761,7 @@ export const ProductStockDetailsModal: React.FC<ProductStockDetailsModalProps> =
                           <td className="px-2 py-1 border border-slate-200 dark:border-slate-800">
                             <div>{p.supplierName}</div>
                             {p.distributorName && (
-                              <div className="text-[10px] font-bold text-[#7D1747] dark:text-[#F8B4CB]">
+                              <div className="text-[10px] font-bold text-[#1D4ED8] dark:text-[#F4B6D0]">
                                 {t('Dist')}: {p.distributorName}
                               </div>
                             )}

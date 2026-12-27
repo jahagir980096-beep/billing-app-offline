@@ -289,7 +289,7 @@ export const MobileAppShell: React.FC<MobileAppShellProps> = ({
     { id: 'stock_checking', label: t('Stock Checking'), icon: Boxes, color: 'bg-indigo-700' },
     { id: 'stock_adjustments', label: t('Stock Adjust'), icon: Boxes, color: 'bg-amber-700' },
     { id: 'stock_history', label: t('Stock History'), icon: BarChart3, color: 'bg-slate-600' },
-    { id: 'barcode_mgmt', label: t('Barcode'), icon: Barcode, color: 'bg-[#7D1747]' },
+    { id: 'barcode_mgmt', label: t('Barcode'), icon: Barcode, color: 'bg-[#1D4ED8]' },
     { id: 'customers', label: t('Customers'), icon: Users, color: 'bg-sky-600' },
     { id: 'suppliers', label: t('Suppliers'), icon: Wallet, color: 'bg-blue-600' },
     { id: 'customer_dues', label: t('Customer Dues'), icon: Banknote, color: 'bg-amber-600' },
@@ -379,7 +379,7 @@ export const MobileAppShell: React.FC<MobileAppShellProps> = ({
             onClick={() => onNavigate('dashboard')}
             aria-label={t('Dashboard')}
             title={t('Dashboard')}
-            className="w-8 h-8 rounded-xl bg-[#7D1747]/12 dark:bg-white/12 border border-[#7D1747]/20 dark:border-white/15 text-[#7D1747] dark:text-[#E9B7C8] flex items-center justify-center shrink-0 erp-m-tap shadow-xs"
+            className="w-8 h-8 rounded-xl bg-[#1D4ED8]/12 dark:bg-white/12 border border-[#1D4ED8]/20 dark:border-white/15 text-[#1D4ED8] dark:text-[#C6DBF5] flex items-center justify-center shrink-0 erp-m-tap shadow-xs"
           >
             <Home className="w-4 h-4" />
           </button>
@@ -390,7 +390,7 @@ export const MobileAppShell: React.FC<MobileAppShellProps> = ({
             disabled={!(canStepBack ?? (!isHome || Boolean(isAdmin && openedBranchId)))}
             aria-label={t('Back')}
             title={t('Back')}
-            className="w-8 h-8 rounded-xl bg-[#7D1747]/12 dark:bg-white/12 border border-[#7D1747]/20 dark:border-white/15 text-[#7D1747] dark:text-[#E9B7C8] disabled:opacity-35 flex items-center justify-center shrink-0 erp-m-tap shadow-xs"
+            className="w-8 h-8 rounded-xl bg-[#1D4ED8]/12 dark:bg-white/12 border border-[#1D4ED8]/20 dark:border-white/15 text-[#1D4ED8] dark:text-[#C6DBF5] disabled:opacity-35 flex items-center justify-center shrink-0 erp-m-tap shadow-xs"
           >
             <ArrowLeft className={`w-4 h-4 ${isRtl ? 'rotate-180' : ''}`} />
           </button>
@@ -401,7 +401,7 @@ export const MobileAppShell: React.FC<MobileAppShellProps> = ({
             disabled={!canStepForward}
             aria-label={t('Forward')}
             title={t('Forward')}
-            className="w-8 h-8 rounded-xl bg-[#7D1747]/12 dark:bg-white/12 border border-[#7D1747]/20 dark:border-white/15 text-[#7D1747] dark:text-[#E9B7C8] disabled:opacity-35 flex items-center justify-center shrink-0 erp-m-tap shadow-xs"
+            className="w-8 h-8 rounded-xl bg-[#1D4ED8]/12 dark:bg-white/12 border border-[#1D4ED8]/20 dark:border-white/15 text-[#1D4ED8] dark:text-[#C6DBF5] disabled:opacity-35 flex items-center justify-center shrink-0 erp-m-tap shadow-xs"
           >
             <ArrowRight className={`w-4 h-4 ${isRtl ? 'rotate-180' : ''}`} />
           </button>
@@ -409,7 +409,7 @@ export const MobileAppShell: React.FC<MobileAppShellProps> = ({
             <h1 className="text-xs font-black text-slate-900 dark:text-white truncate leading-tight">
               {shopName}
             </h1>
-            <div className="text-[10px] font-bold text-[#7D1747] dark:text-[#E9B7C8] truncate leading-tight">
+            <div className="text-[10px] font-bold text-[#1D4ED8] dark:text-[#C6DBF5] truncate leading-tight">
               {isAdmin && openedBranchId
                 ? `ADMIN → ${branchLabel}`
                 : isAdminViewOnly
@@ -448,13 +448,13 @@ export const MobileAppShell: React.FC<MobileAppShellProps> = ({
             aria-label={isDarkActive ? t('Light Mode') : t('Dark Mode')}
             className="w-9 h-9 rounded-xl bg-slate-100/90 dark:bg-slate-800/90 text-slate-700 dark:text-slate-200 flex items-center justify-center erp-m-tap"
           >
-            {isDarkActive ? <Sun className="w-4 h-4 text-amber-400" /> : <Moon className="w-4 h-4 text-[#7D1747]" />}
+            {isDarkActive ? <Sun className="w-4 h-4 text-amber-400" /> : <Moon className="w-4 h-4 text-[#1D4ED8]" />}
           </button>
           <button
             type="button"
             onClick={() => setIsProfileOpen(true)}
             aria-label={t('User Profile')}
-            className="w-9 h-9 rounded-xl bg-[#7D1747] text-white font-black text-xs flex items-center justify-center shadow-xs erp-m-tap"
+            className="w-9 h-9 rounded-xl bg-[#1D4ED8] text-white font-black text-xs flex items-center justify-center shadow-xs erp-m-tap"
           >
             {(currentUser.name || 'U').slice(0, 1).toUpperCase()}
           </button>
@@ -495,12 +495,12 @@ export const MobileAppShell: React.FC<MobileAppShellProps> = ({
                 item.disabled
                   ? 'text-slate-400 dark:text-slate-600 opacity-45 cursor-not-allowed'
                   : item.active
-                  ? 'text-[#7D1747] dark:text-[#F8B4CB] bg-[#7D1747]/12 dark:bg-[#7D1747]/28 font-black shadow-2xs'
+                  ? 'text-[#1D4ED8] dark:text-[#F4B6D0] bg-[#1D4ED8]/12 dark:bg-[#1D4ED8]/28 font-black shadow-2xs'
                   : 'text-slate-500 dark:text-slate-400 font-semibold'
               }`}
             >
               {item.active && !item.disabled && (
-                <span className="absolute top-1 w-6 h-0.5 rounded-full bg-[#7D1747] dark:bg-[#F8B4CB]" />
+                <span className="absolute top-1 w-6 h-0.5 rounded-full bg-[#1D4ED8] dark:bg-[#F4B6D0]" />
               )}
               <Icon className={`w-5 h-5 transition-transform duration-150 ${item.active ? 'scale-110' : ''}`} />
               <span className="text-[10px] leading-tight truncate max-w-full px-1">{item.label}</span>
@@ -515,7 +515,7 @@ export const MobileAppShell: React.FC<MobileAppShellProps> = ({
           <div className="erp-m-sheet" onClick={(e) => e.stopPropagation()}>
             <div className="px-4 py-3 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
               <h3 className="text-sm font-black text-slate-900 dark:text-white flex items-center gap-2">
-                <LayoutGrid className="w-4 h-4 text-[#7D1747]" />
+                <LayoutGrid className="w-4 h-4 text-[#1D4ED8]" />
                 {t('All ERP Modules')}
               </h3>
               <button
@@ -552,7 +552,7 @@ export const MobileAppShell: React.FC<MobileAppShellProps> = ({
                       onNavigate(mod.id);
                     }}
                     className={`erp-m-card erp-m-tap p-3 flex flex-col items-center justify-center gap-2 text-center min-h-[88px] ${
-                      isModActive ? 'ring-2 ring-[#7D1747]' : ''
+                      isModActive ? 'ring-2 ring-[#1D4ED8]' : ''
                     }`}
                   >
                     <span className={`w-10 h-10 rounded-2xl ${mod.color} text-white flex items-center justify-center shadow-sm`}>
@@ -620,7 +620,7 @@ export const MobileAppShell: React.FC<MobileAppShellProps> = ({
                     setIsProfileOpen(false);
                     onNavigate('settings', undefined, { settingsSection: 'desktop_updates' });
                   }}
-                  className="px-2.5 py-1 rounded-xl bg-[#7D1747] text-white font-extrabold text-[11px] flex items-center gap-1 erp-m-tap"
+                  className="px-2.5 py-1 rounded-xl bg-[#1D4ED8] text-white font-extrabold text-[11px] flex items-center gap-1 erp-m-tap"
                 >
                   <RefreshCw className="w-3 h-3" />
                   <span>{t('Updates')}</span>

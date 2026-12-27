@@ -1148,7 +1148,7 @@ export const BranchManagementView: React.FC<BranchManagementViewProps> = ({
                         <button
                           type="button"
                           onClick={() => onOpenBranchBarcode(br.id)}
-                          className="px-3 py-1.5 rounded-lg bg-pink-50 dark:bg-pink-950/60 hover:bg-pink-100 dark:hover:bg-pink-900/60 border border-pink-300 dark:border-pink-700 text-[#7D1747] dark:text-[#F8B4CB] font-bold flex items-center gap-1"
+                          className="px-3 py-1.5 rounded-lg bg-pink-50 dark:bg-pink-950/60 hover:bg-pink-100 dark:hover:bg-pink-900/60 border border-pink-300 dark:border-pink-700 text-[#1D4ED8] dark:text-[#F4B6D0] font-bold flex items-center gap-1"
                         >
                           <Barcode className="w-3.5 h-3.5" />
                           {t('Barcode')}

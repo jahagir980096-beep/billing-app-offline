@@ -621,7 +621,7 @@ export const MobileSalesPosView: React.FC<MobileSalesPosViewProps> = ({ currentU
           onClick={() => setSubTab('pos')}
           className={`py-2 rounded-xl text-xs font-black transition ${
             subTab === 'pos'
-              ? 'bg-[#7D1747] text-white shadow-sm'
+              ? 'bg-[#1D4ED8] text-white shadow-sm'
               : 'text-slate-700 dark:text-slate-300'
           }`}
         >
@@ -632,7 +632,7 @@ export const MobileSalesPosView: React.FC<MobileSalesPosViewProps> = ({ currentU
           onClick={() => setSubTab('history')}
           className={`py-2 rounded-xl text-xs font-black transition ${
             subTab === 'history'
-              ? 'bg-[#7D1747] text-white shadow-sm'
+              ? 'bg-[#1D4ED8] text-white shadow-sm'
               : 'text-slate-700 dark:text-slate-300'
           }`}
         >
@@ -663,7 +663,7 @@ export const MobileSalesPosView: React.FC<MobileSalesPosViewProps> = ({ currentU
                   </div>
                 </div>
                 <div className="text-right shrink-0">
-                  <div className="text-xs font-mono font-black text-[#7D1747] dark:text-[#E9B7C8]">
+                  <div className="text-xs font-mono font-black text-[#1D4ED8] dark:text-[#C6DBF5]">
                     {currency} {erpStore.getSaleNetRevenue(sale).toFixed(2)}
                   </div>
                   <div className="text-[10px] font-bold text-emerald-600 dark:text-emerald-400">
@@ -678,7 +678,7 @@ export const MobileSalesPosView: React.FC<MobileSalesPosViewProps> = ({ currentU
 
       {/* 1. Compact Customer + Date Row */}
       <div className="erp-m-card p-2.5 flex items-center gap-2">
-        <User className="w-4 h-4 text-[#7D1747] shrink-0" />
+        <User className="w-4 h-4 text-[#1D4ED8] shrink-0" />
         <select
           value={selectedCustomerId}
           onChange={(e) => setSelectedCustomerId(e.target.value)}
@@ -735,7 +735,7 @@ export const MobileSalesPosView: React.FC<MobileSalesPosViewProps> = ({ currentU
               setIsScannerOpen(true);
             }}
             aria-label={t('Scan Barcode')}
-            className="shrink-0 h-11 px-3 rounded-2xl bg-[#7D1747] text-white flex items-center justify-center gap-1.5 shadow-sm font-extrabold text-xs erp-m-tap"
+            className="shrink-0 h-11 px-3 rounded-2xl bg-[#1D4ED8] text-white flex items-center justify-center gap-1.5 shadow-sm font-extrabold text-xs erp-m-tap"
           >
             <Barcode className="w-4 h-4" />
             <span>{t('Scan')}</span>
@@ -761,7 +761,7 @@ export const MobileSalesPosView: React.FC<MobileSalesPosViewProps> = ({ currentU
                 key={item.id}
                 type="button"
                 onClick={() => addProductToBill(item)}
-                className="w-full px-3 py-2.5 flex items-center justify-between gap-2 text-left hover:bg-[#7D1747]/5 erp-m-tap"
+                className="w-full px-3 py-2.5 flex items-center justify-between gap-2 text-left hover:bg-[#1D4ED8]/5 erp-m-tap"
               >
                 <div className="min-w-0">
                   <div className="text-xs font-extrabold text-slate-900 dark:text-white truncate">
@@ -773,7 +773,7 @@ export const MobileSalesPosView: React.FC<MobileSalesPosViewProps> = ({ currentU
                 </div>
                 <div className="shrink-0 flex items-center gap-2">
                   <div className="text-right font-mono ltr-keep">
-                    <div className="text-xs font-black text-[#7D1747] dark:text-[#E9B7C8]">
+                    <div className="text-xs font-black text-[#1D4ED8] dark:text-[#C6DBF5]">
                       {t('Sell')}: {currency} {item.price.toFixed(2)}
                     </div>
                     {isCostRevealed && (
@@ -782,7 +782,7 @@ export const MobileSalesPosView: React.FC<MobileSalesPosViewProps> = ({ currentU
                       </div>
                     )}
                   </div>
-                  <span className="w-7 h-7 rounded-lg bg-[#7D1747] text-white flex items-center justify-center">
+                  <span className="w-7 h-7 rounded-lg bg-[#1D4ED8] text-white flex items-center justify-center">
                     <Plus className="w-4 h-4" />
                   </span>
                 </div>
@@ -808,7 +808,7 @@ export const MobileSalesPosView: React.FC<MobileSalesPosViewProps> = ({ currentU
             </span>
             <span
               key={badgePopKey}
-              className="erp-m-badge-pop px-2 py-0.5 rounded-full bg-[#7D1747] text-white text-[10.5px] font-black font-mono ltr-keep"
+              className="erp-m-badge-pop px-2 py-0.5 rounded-full bg-[#1D4ED8] text-white text-[10.5px] font-black font-mono ltr-keep"
             >
               {totalQty}
             </span>
@@ -838,7 +838,7 @@ export const MobileSalesPosView: React.FC<MobileSalesPosViewProps> = ({ currentU
                 triggerMobileTapFeedback('tap');
                 setShowCatalogSheet(true);
               }}
-              className="px-3.5 py-2 rounded-xl bg-[#7D1747]/10 dark:bg-[#7D1747]/30 text-[#7D1747] dark:text-[#F8B4CB] text-xs font-extrabold erp-m-tap"
+              className="px-3.5 py-2 rounded-xl bg-[#1D4ED8]/10 dark:bg-[#1D4ED8]/30 text-[#1D4ED8] dark:text-[#F4B6D0] text-xs font-extrabold erp-m-tap"
             >
               + {t('Pick from Items List')}
             </button>
@@ -910,7 +910,7 @@ export const MobileSalesPosView: React.FC<MobileSalesPosViewProps> = ({ currentU
                     <button
                       type="button"
                       onClick={() => updateLineQty(line.product.id, 1)}
-                      className="w-8 h-8 rounded-lg bg-[#7D1747] text-white flex items-center justify-center shadow-2xs erp-m-tap"
+                      className="w-8 h-8 rounded-lg bg-[#1D4ED8] text-white flex items-center justify-center shadow-2xs erp-m-tap"
                     >
                       <Plus className="w-3.5 h-3.5" />
                     </button>
@@ -961,7 +961,7 @@ export const MobileSalesPosView: React.FC<MobileSalesPosViewProps> = ({ currentU
               onClick={() => setPaymentMethod(pm.id)}
               className={`min-h-[38px] rounded-xl text-xs font-extrabold border erp-m-tap ${
                 paymentMethod === pm.id
-                  ? 'bg-[#7D1747] text-white border-[#7D1747] shadow-xs'
+                  ? 'bg-[#1D4ED8] text-white border-[#1D4ED8] shadow-xs'
                   : 'bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700'
               }`}
             >
@@ -1090,7 +1090,7 @@ export const MobileSalesPosView: React.FC<MobileSalesPosViewProps> = ({ currentU
             <span className="text-xs font-sans font-extrabold text-slate-600 dark:text-slate-300">
               {t('GRAND TOTAL')}
             </span>
-            <span className="text-xl font-black text-[#7D1747] dark:text-[#F8B4CB]">
+            <span className="text-xl font-black text-[#1D4ED8] dark:text-[#F4B6D0]">
               {currency} {grandTotal.toFixed(2)}
             </span>
           </div>
@@ -1174,7 +1174,7 @@ export const MobileSalesPosView: React.FC<MobileSalesPosViewProps> = ({ currentU
                     }}
                     className={`shrink-0 px-3 py-1.5 rounded-full text-xs font-bold erp-m-tap ${
                       catalogCategory === tab.id
-                        ? 'bg-[#7D1747] text-white shadow-xs'
+                        ? 'bg-[#1D4ED8] text-white shadow-xs'
                         : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200'
                     }`}
                   >
@@ -1202,7 +1202,7 @@ export const MobileSalesPosView: React.FC<MobileSalesPosViewProps> = ({ currentU
                       </div>
                     </div>
                     <div className="shrink-0 text-right font-mono ltr-keep">
-                      <div className="text-xs font-black text-[#7D1747] dark:text-[#E9B7C8]">
+                      <div className="text-xs font-black text-[#1D4ED8] dark:text-[#C6DBF5]">
                         {t('Sell')}: {currency} {item.price.toFixed(2)}
                       </div>
                       {isCostRevealed && (
