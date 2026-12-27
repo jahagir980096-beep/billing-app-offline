@@ -18,6 +18,7 @@ import {
   Receipt,
 } from 'lucide-react';
 import { erpStore } from '../services/erpStore';
+import { normalizeCurrencyCode } from '../utils/countryRules';
 import { EmployeeUser, PaymentMethod, WarrantyCollectionStatus, WarrantyCollectionTask } from '../types/erp';
 import { isAdminRole } from '../services/security';
 import { useLanguage } from '../i18n/LanguageContext';
@@ -125,11 +126,10 @@ export const WarrantyCollectionView: React.FC<WarrantyCollectionViewProps> = ({ 
   const [trackingNumber, setTrackingNumber] = useState('');
   const [actionNotes, setActionNotes] = useState('');
 
-  const drivers = useMemo(() => {
-    const active = erpStore.employees.filter((e) => !e.isDeleted && e.status === 'active');
-    const roleDrivers = active.filter((e) => e.role === 'driver');
-    return roleDrivers.length > 0 ? roleDrivers : active;
-  }, [erpStore.employees]);
+  const drivers = useMemo(
+    () => erpStore.employees.filter((e) => !e.isDeleted && e.status === 'active' && e.role === 'driver'),
+    [erpStore.employees]
+  );
 
   // Consume deep-link from NotificationBell / ToastContainer (open exact Warranty Pickup task)
   useEffect(() => {
@@ -390,7 +390,7 @@ export const WarrantyCollectionView: React.FC<WarrantyCollectionViewProps> = ({ 
       setFeeNotes('');
       setFeedback({
         type: 'ok',
-        text: `Fee payment QAR ${payingNow.toFixed(2)} recorded for ${updated.warrantyRefNumber} (${updated.paymentReceiptNumber || 'Receipt'}).`,
+        text: `Fee payment ${normalizeCurrencyCode(erpStore.settings?.currency)} ${payingNow.toFixed(2)} recorded for ${updated.warrantyRefNumber} (${updated.paymentReceiptNumber || 'Receipt'}).`,
       });
       setFeeReceiptTask(updated);
     } catch (err: any) {
@@ -654,7 +654,6 @@ export const WarrantyCollectionView: React.FC<WarrantyCollectionViewProps> = ({ 
               <PhoneNumberInput
                 value={customerPhone}
                 onChange={setCustomerPhone}
-                defaultCountryCode={erpStore.settings.defaultWhatsappCountryCode || DEFAULT_PHONE_COUNTRY_CODE}
                 required
                 ariaLabel={t('Customer Phone')}
               />
@@ -894,14 +893,14 @@ export const WarrantyCollectionView: React.FC<WarrantyCollectionViewProps> = ({ 
                             FEE {task.paymentStatus || 'UNPAID'}
                           </span>
                           <span className="font-mono font-bold text-slate-800 dark:text-slate-200">
-                            Fee: QAR {(task.collectionFeeAmount || 0).toFixed(2)}
+                            Fee: {normalizeCurrencyCode(erpStore.settings?.currency)} {(task.collectionFeeAmount || 0).toFixed(2)}
                           </span>
                           <span className="font-mono font-bold text-emerald-700 dark:text-emerald-300">
-                            Paid: QAR {(task.collectedAmount || 0).toFixed(2)}
+                            Paid: {normalizeCurrencyCode(erpStore.settings?.currency)} {(task.collectedAmount || 0).toFixed(2)}
                           </span>
                           {Math.max(0, (task.collectionFeeAmount || 0) - (task.collectedAmount || 0)) > 0.01 && (
                             <span className="font-mono font-bold text-rose-600 dark:text-rose-400">
-                              Balance: QAR {Math.max(0, (task.collectionFeeAmount || 0) - (task.collectedAmount || 0)).toFixed(2)}
+                              Balance: {normalizeCurrencyCode(erpStore.settings?.currency)} {Math.max(0, (task.collectionFeeAmount || 0) - (task.collectedAmount || 0)).toFixed(2)}
                             </span>
                           )}
                           {task.paymentReceiptNumber && (
@@ -917,7 +916,7 @@ export const WarrantyCollectionView: React.FC<WarrantyCollectionViewProps> = ({ 
                                 <span className="font-bold text-slate-700 dark:text-slate-300">{ph.receiptNumber}</span>
                                 <span>· {new Date(ph.collectedAt).toLocaleDateString()}</span>
                                 <span className="uppercase">· {ph.method}</span>
-                                <span className="font-bold text-emerald-700 dark:text-emerald-400">· QAR {ph.amount.toFixed(2)}</span>
+                                <span className="font-bold text-emerald-700 dark:text-emerald-400">· {normalizeCurrencyCode(erpStore.settings?.currency)} {ph.amount.toFixed(2)}</span>
                                 <span className="font-sans">· By {ph.collectedBy}</span>
                                 {ph.notes && <span className="font-sans italic">({ph.notes})</span>}
                               </div>
@@ -1192,14 +1191,14 @@ export const WarrantyCollectionView: React.FC<WarrantyCollectionViewProps> = ({ 
               </div>
               {(feeModalTask.collectedAmount || 0) > 0 && (
                 <div className="text-[11px] font-mono text-emerald-700 dark:text-emerald-300">
-                  {t('Already Paid')}: <span className="ltr-keep">QAR {(feeModalTask.collectedAmount || 0).toFixed(2)}</span>
+                  {t('Already Paid')}: <span className="ltr-keep">{normalizeCurrencyCode(erpStore.settings?.currency)} {(feeModalTask.collectedAmount || 0).toFixed(2)}</span>
                 </div>
               )}
             </div>
 
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="block font-bold mb-1">{t('Total Fee (QAR)')}</label>
+                <label className="block font-bold mb-1">{`${t('Total Fee')} (${normalizeCurrencyCode(erpStore.settings?.currency)})`}</label>
                 <input
                   type="number"
                   min={0}
@@ -1211,7 +1210,7 @@ export const WarrantyCollectionView: React.FC<WarrantyCollectionViewProps> = ({ 
                 />
               </div>
               <div>
-                <label className="block font-bold mb-1">{t('Paying Now (QAR)')} *</label>
+                <label className="block font-bold mb-1">{`${t('Paying Now')} (${normalizeCurrencyCode(erpStore.settings?.currency)})`} *</label>
                 <input
                   type="number"
                   min={0.01}
@@ -1332,16 +1331,16 @@ export const WarrantyCollectionView: React.FC<WarrantyCollectionViewProps> = ({ 
               <div className="grid grid-cols-3 gap-2 bg-slate-50 p-3 rounded-lg border border-slate-300 font-mono text-center">
                 <div>
                   <div className="text-[10px] font-sans uppercase text-slate-500">Total Fee</div>
-                  <div className="font-black text-sm">QAR {(feeReceiptTask.collectionFeeAmount || feeReceiptTask.collectedAmount || 0).toFixed(2)}</div>
+                  <div className="font-black text-sm">{normalizeCurrencyCode(erpStore.settings?.currency)} {(feeReceiptTask.collectionFeeAmount || feeReceiptTask.collectedAmount || 0).toFixed(2)}</div>
                 </div>
                 <div>
                   <div className="text-[10px] font-sans uppercase text-slate-500">Total Paid</div>
-                  <div className="font-black text-sm text-emerald-700">QAR {(feeReceiptTask.collectedAmount || 0).toFixed(2)}</div>
+                  <div className="font-black text-sm text-emerald-700">{normalizeCurrencyCode(erpStore.settings?.currency)} {(feeReceiptTask.collectedAmount || 0).toFixed(2)}</div>
                 </div>
                 <div>
                   <div className="text-[10px] font-sans uppercase text-slate-500">Balance Due</div>
                   <div className="font-black text-sm text-rose-700">
-                    QAR {Math.max(0, (feeReceiptTask.collectionFeeAmount || 0) - (feeReceiptTask.collectedAmount || 0)).toFixed(2)}
+                    {normalizeCurrencyCode(erpStore.settings?.currency)} {Math.max(0, (feeReceiptTask.collectionFeeAmount || 0) - (feeReceiptTask.collectedAmount || 0)).toFixed(2)}
                   </div>
                 </div>
               </div>
@@ -1363,7 +1362,7 @@ export const WarrantyCollectionView: React.FC<WarrantyCollectionViewProps> = ({ 
                         <td className="p-1.5 border border-slate-300 font-mono font-bold">{ph.receiptNumber}</td>
                         <td className="p-1.5 border border-slate-300">{new Date(ph.collectedAt).toLocaleDateString()}</td>
                         <td className="p-1.5 border border-slate-300 uppercase">{ph.method}</td>
-                        <td className="p-1.5 border border-slate-300 text-right font-mono font-bold">QAR {ph.amount.toFixed(2)}</td>
+                        <td className="p-1.5 border border-slate-300 text-right font-mono font-bold">{normalizeCurrencyCode(erpStore.settings?.currency)} {ph.amount.toFixed(2)}</td>
                         <td className="p-1.5 border border-slate-300">{ph.collectedBy}</td>
                       </tr>
                     ))}

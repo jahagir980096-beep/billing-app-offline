@@ -22,6 +22,7 @@ import {
   ClipboardCheck,
   LogIn,
   BarChart3,
+  Layers,
   Box,
   Wrench,
   Cloud,
@@ -47,7 +48,6 @@ import {
 } from '../services/security';
 import { useLanguage } from '../i18n/LanguageContext';
 import { APP_VERSION } from '../config/appVersion';
-import { OFFLINE_ONLY_MODE } from '../config/offlineAppConfig';
 import {
   checkForAppUpdates,
   performOneClickDirectUpdate,
@@ -72,7 +72,6 @@ import {
 } from '../services/backupRestoreCenterService';
 import { CloudLoadDiagnosticBanner } from './CloudLoadDiagnosticBanner';
 import { PowerControls } from './PowerControls';
-import { SINGLE_BRANCH_MODE, MAX_ACTIVE_BRANCHES } from '../config/offlineAppConfig';
 import {
   SoftwareBrandLogo,
   OFFICIAL_SOFTWARE_NAME,
@@ -91,7 +90,7 @@ interface LoginScreenProps {
   sessionNotice?: string | null;
 }
 
-type LoginFlow = 'select' | 'admin' | 'staff';
+type LoginFlow = 'select' | 'admin' | 'staff' | 'supervisor' | 'driver';
 type GlassQuality = 'on' | 'reduced' | 'off';
 type UiAnimMode = 'smooth' | 'off';
 
@@ -106,7 +105,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
   const [flow, setFlow] = useState<LoginFlow>(() => {
     const hint = initialHintRef.current;
     if (hint?.rememberMe && hint.flow && ['admin', 'staff'].includes(hint.flow)) {
-      return hint.flow as LoginFlow;
+      return hint.flow;
     }
     return 'select';
   });
@@ -122,13 +121,10 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
   const [, setStoreTick] = useState(0);
   useEffect(() => erpStore.subscribe(() => setStoreTick((n) => n + 1)), []);
 
-  // Staff Login State (Branch Step -> Staff Step) — single branch in offline edition
-  const activeBranchesRaw = erpStore.branches.filter(
+  // Staff Login State (Branch Step -> Staff Step) — exclude deactivated & archived branches
+  const activeBranches = erpStore.branches.filter(
     (b) => b.isActive !== false && b.status !== 'inactive' && !b.isDeleted
   );
-  const activeBranches = SINGLE_BRANCH_MODE
-    ? activeBranchesRaw.slice(0, MAX_ACTIVE_BRANCHES)
-    : activeBranchesRaw;
   const [selectedBranchId, setSelectedBranchId] = useState(() => {
     const rememberedBranchId = initialHintRef.current?.rememberMe
       ? initialHintRef.current.branchId || ''
@@ -819,17 +815,19 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
       ? t('Login Portal')
       : flow === 'admin'
       ? t('ADMIN LOGIN')
-      : t('SALESMAN / STAFF LOGIN');
+      : flow === 'staff'
+      ? t('SALESMAN / STAFF LOGIN')
+      : flow === 'supervisor'
+      ? t('STORE & SUPERVISOR PORTAL')
+      : t('DRIVER PORTAL');
 
   const portalCapabilities = [
+    { icon: Layers, label: t('Multi-Branch Management') },
     { icon: Box, label: t('Stock & Inventory Control') },
     { icon: BarChart3, label: t('Sales & Billing (POS)') },
     { icon: Wrench, label: t('Service & Repair Management') },
     { icon: ShieldCheck, label: t('Accounts & Cash Control') },
-    {
-      icon: OFFLINE_ONLY_MODE ? ShieldCheck : Cloud,
-      label: OFFLINE_ONLY_MODE ? t('Auto-Save & Offline Backup') : t('Online / Offline Sync & Backup'),
-    },
+    { icon: Cloud, label: t('Online / Offline Sync & Backup') },
   ];
 
   return (
@@ -848,7 +846,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
           <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-2xl bg-white/90 dark:bg-white/15 p-0.5 shadow-lg shadow-pink-500/25 ring-1 ring-white/60 flex items-center justify-center shrink-0 overflow-hidden">
             <SoftwareBrandLogo
               size="sm"
-              alt="Billing App Official Logo"
+              alt="MY ERP SHOP Official Logo"
               className="w-full h-full rounded-[14px]"
             />
           </div>
@@ -862,8 +860,164 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
           </div>
         </div>
 
-        {/* Right Controls: Language, Dark Mode, Fullscreen, Settings */}
-        <div className="flex items-center justify-end gap-1.5 sm:gap-2 shrink-0 w-full sm:w-auto">
+        {/* Right Controls: Direct Update, Language, Dark Mode, Fullscreen, Settings */}
+        <div className="flex items-center justify-between sm:justify-end gap-1.5 sm:gap-2 shrink-0 w-full sm:w-auto">
+          <div ref={updateRef} className="sm:relative">
+            {(() => {
+              const hasNew = loginUpdateSummary.hasNewerVersion || updater.restartRequired || updater.phase === 'downloaded';
+              const targetVer = loginUpdateSummary.newerAvailableVersion || loginUpdateSummary.latestAvailableVersion;
+              const isBusy =
+                updateActionBusy ||
+                updater.phase === 'checking' ||
+                updater.phase === 'downloading' ||
+                updater.phase === 'installing';
+              return (
+                <button
+                  type="button"
+                  data-testid="login-header-update-btn"
+                  onClick={() => {
+                    setSettingsOpen(false);
+                    if (hasNew && !isBusy) {
+                      void handleLoginHeaderDirectUpdate();
+                    } else {
+                      setUpdatePopoverOpen((prev) => !prev);
+                    }
+                  }}
+                  aria-label={t('Software Update')}
+                  aria-expanded={updatePopoverOpen}
+                  title={
+                    hasNew
+                      ? `${t('Update & Restart')} v${targetVer}`
+                      : `${t('Check Update')} (v${loginUpdateSummary.installedVersion})`
+                  }
+                  className={
+                    hasNew
+                      ? 'inline-flex items-center gap-1.5 px-2.5 sm:px-3 min-h-[38px] sm:min-h-[40px] rounded-full text-xs font-extrabold bg-emerald-600 hover:bg-emerald-500 text-white shadow-md shadow-emerald-600/30 border border-emerald-400/60 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300'
+                      : 'login-glass-chip inline-flex items-center gap-1.5 px-2.5 sm:px-3 min-h-[38px] sm:min-h-[40px] rounded-full text-xs font-semibold text-slate-800 dark:text-sky-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400'
+                  }
+                >
+                  {isBusy ? (
+                    <Loader2 className="w-3.5 h-3.5 animate-spin shrink-0" />
+                  ) : hasNew ? (
+                    <Download className="w-3.5 h-3.5 shrink-0" />
+                  ) : (
+                    <RefreshCw className="w-3.5 h-3.5 text-cyan-600 dark:text-sky-300 shrink-0" />
+                  )}
+                  <span className="whitespace-nowrap ltr-keep text-[11px] sm:text-xs">
+                    {updater.phase === 'downloading'
+                      ? `${Math.round(updater.progressPercent)}%`
+                      : updater.phase === 'installing' || updater.restartRequired
+                      ? t('Restarting...')
+                      : hasNew
+                      ? `${t('Update')} v${targetVer}`
+                      : t('Update')}
+                  </span>
+                </button>
+              );
+            })()}
+
+            {updatePopoverOpen && (
+              <div
+                data-testid="login-header-update-popover"
+                className={`absolute left-0 right-0 sm:left-auto ${isRtl ? 'sm:left-0 sm:right-auto' : 'sm:right-0'} top-full mt-2 w-full sm:w-72 rounded-2xl p-3.5 z-40 bg-white/95 dark:bg-slate-900/95 border border-slate-200 dark:border-sky-300/25 shadow-2xl text-xs space-y-2.5 text-slate-800 dark:text-slate-100`}
+              >
+                <div className="flex items-center justify-between border-b border-slate-200/80 dark:border-white/10 pb-2">
+                  <span className="font-bold text-slate-900 dark:text-white flex items-center gap-1.5">
+                    <RefreshCw className="w-3.5 h-3.5 text-cyan-600 dark:text-sky-400" />
+                    {t('Software Update')}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => setUpdatePopoverOpen(false)}
+                    aria-label={t('Close')}
+                    className="p-1 rounded-lg text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white"
+                  >
+                    <X className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+
+                <div className="flex items-center justify-between text-[11px]">
+                  <span className="text-slate-500 dark:text-slate-400">{t('Current Version')}:</span>
+                  <span className="font-mono font-bold text-slate-900 dark:text-white ltr-keep">
+                    v{loginUpdateSummary.installedVersion}
+                  </span>
+                </div>
+
+                {loginUpdateSummary.hasNewerVersion && (
+                  <div className="flex items-center justify-between text-[11px]">
+                    <span className="text-emerald-700 dark:text-emerald-400 font-semibold">{t('New Version')}:</span>
+                    <span className="font-mono font-extrabold text-emerald-700 dark:text-emerald-300 ltr-keep">
+                      v{loginUpdateSummary.newerAvailableVersion}
+                    </span>
+                  </div>
+                )}
+
+                {updater.phase === 'downloading' && (
+                  <div className="space-y-1">
+                    <div className="flex justify-between text-[10.5px] font-semibold text-cyan-700 dark:text-sky-300">
+                      <span>{t('Downloading & installing...')}</span>
+                      <span className="font-mono tabular-nums">{Math.round(updater.progressPercent)}%</span>
+                    </div>
+                    <div className="w-full h-1.5 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden">
+                      <div
+                        className="h-full bg-emerald-500 transition-all duration-200"
+                        style={{ width: `${Math.min(100, Math.max(0, updater.progressPercent))}%` }}
+                      />
+                    </div>
+                  </div>
+                )}
+
+                {(updateFeedback || updater.errorMessage) && (
+                  <div
+                    className={`p-2 rounded-xl text-[11px] font-semibold leading-snug ${
+                      updateFeedback?.type === 'err' || updater.phase === 'error'
+                        ? 'bg-rose-50 dark:bg-rose-950/60 text-rose-700 dark:text-rose-200 border border-rose-200 dark:border-rose-800'
+                        : 'bg-emerald-50 dark:bg-emerald-950/50 text-emerald-800 dark:text-emerald-200 border border-emerald-200 dark:border-emerald-800'
+                    }`}
+                  >
+                    {updateFeedback?.text || updater.errorMessage}
+                  </div>
+                )}
+
+                <div className="flex flex-col gap-1.5 pt-1">
+                  {(loginUpdateSummary.hasNewerVersion || updater.restartRequired || updater.phase === 'downloaded') && (
+                    <button
+                      type="button"
+                      disabled={updateActionBusy || updater.phase === 'downloading' || updater.phase === 'installing'}
+                      onClick={() => void handleLoginHeaderDirectUpdate()}
+                      className="w-full py-2 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 disabled:opacity-50 text-white font-extrabold flex items-center justify-center gap-1.5 shadow-sm transition"
+                    >
+                      {updater.phase === 'downloading' || updater.phase === 'installing' ? (
+                        <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                      ) : (
+                        <Download className="w-3.5 h-3.5" />
+                      )}
+                      <span>
+                        {updater.restartRequired || updater.phase === 'downloaded'
+                          ? `${t('Restart & Apply')} v${loginUpdateSummary.latestAvailableVersion}`
+                          : `${t('Update & Restart')} v${loginUpdateSummary.newerAvailableVersion}`}
+                      </span>
+                    </button>
+                  )}
+
+                  <button
+                    type="button"
+                    disabled={updateActionBusy || updater.phase === 'checking' || updater.phase === 'downloading'}
+                    onClick={() => void handleLoginHeaderCheckUpdate()}
+                    className="w-full py-1.5 px-3 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 disabled:opacity-50 text-slate-800 dark:text-slate-100 font-semibold flex items-center justify-center gap-1.5 transition"
+                  >
+                    {updater.phase === 'checking' ? (
+                      <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                    ) : (
+                      <RefreshCw className="w-3.5 h-3.5" />
+                    )}
+                    <span>{updater.phase === 'checking' ? t('Checking...') : t('Check for Updates')}</span>
+                  </button>
+                </div>
+              </div>
+            )}
+          </div>
+
           <div className="flex items-center gap-1.5 shrink-0">
             <label className="login-glass-chip inline-flex items-center gap-1.5 px-2.5 sm:px-3 min-h-[38px] sm:min-h-[40px] rounded-full text-xs font-semibold text-slate-800 dark:text-white cursor-pointer">
               <Globe className="w-3.5 h-3.5 text-blue-600 dark:text-sky-300 shrink-0" />
@@ -1087,7 +1241,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
               <div className="w-14 h-14 sm:w-16 sm:h-16 lg:w-[60px] lg:h-[60px] rounded-[18px] bg-white/90 dark:bg-white/15 p-1 shadow-xl shadow-pink-500/30 ring-2 ring-white/70 dark:ring-pink-200/40 flex items-center justify-center overflow-hidden">
                 <SoftwareBrandLogo
                   size="md"
-                  alt="Billing App Official Logo"
+                  alt="MY ERP SHOP Official Logo"
                   className="w-full h-full rounded-[14px]"
                 />
               </div>
@@ -1103,6 +1257,8 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
 
               {flow === 'select' && (
                 <div className="login-glass-chip inline-flex flex-wrap items-center justify-center gap-x-2.5 gap-y-0.5 px-3.5 py-1 rounded-full text-[11px] sm:text-xs font-medium text-slate-700 dark:text-sky-100/90 mt-0.5">
+                  <span>{t('Multi-Branch')}</span>
+                  <span aria-hidden="true" className="opacity-45">|</span>
                   <span>{t('Stock')}</span>
                   <span aria-hidden="true" className="opacity-45">|</span>
                   <span>{t('Sales')}</span>
@@ -1154,65 +1310,71 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
                 <CloudLoadDiagnosticBanner compact onConnectCloud={handleConnectCloudFromBanner} />
               </div>
 
-              {/* STEP 0: TWO PREMIUM LIQUID GLASS PORTAL CARDS */}
+              {/* STEP 0: DISTINCT 2-ROLE OFFLINE BILLING PORTAL CARDS (ADMIN & SALESMAN ONLY) */}
               {flow === 'select' && (
                 <div key="flow-select" className="login-flow-enter space-y-4">
-                  <div className="grid grid-cols-1 sm:grid-cols-2 max-w-2xl mx-auto gap-4">
+                  <div className="flex justify-center">
+                    <span className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-emerald-600/15 dark:bg-emerald-500/20 border border-emerald-500/40 text-emerald-800 dark:text-emerald-200 text-[11px] font-black uppercase tracking-wider">
+                      <Zap className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-300" />
+                      {t('100% Offline · Single-Branch POS & Billing')}
+                    </span>
+                  </div>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-5 max-w-2xl mx-auto">
                     {/* CARD 1: ADMIN LOGIN */}
                     <button
                       type="button"
                       onClick={() => resetInputs('admin')}
-                      className="login-portal-card login-portal-card--admin group flex flex-col items-center text-center p-4 sm:p-5 min-h-[218px] lg:min-h-[224px] justify-between focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-400"
+                      className="login-portal-card login-portal-card--admin group flex flex-col items-center text-center p-5 sm:p-6 min-h-[236px] justify-between focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
                     >
                       <div className="relative z-10 flex flex-col items-center w-full">
-                        <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-teal-500 via-teal-600 to-cyan-700 text-white shadow-lg shadow-teal-700/40 ring-2 ring-white/55 flex items-center justify-center mb-3 transition-transform duration-150 group-hover:scale-105">
-                          <Crown className="w-6 h-6 text-amber-200" />
+                        <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-slate-800 via-slate-900 to-emerald-800 text-white shadow-lg shadow-slate-900/35 ring-2 ring-white/55 flex items-center justify-center mb-3.5 transition-transform duration-150 group-hover:scale-105">
+                          <Crown className="w-7 h-7 text-amber-300" />
                         </div>
-                        <h3 className="text-[15px] sm:text-base font-extrabold text-slate-900 dark:text-white leading-snug">
+                        <h3 className="text-base sm:text-lg font-black text-slate-900 dark:text-white leading-snug">
                           {t('ADMIN LOGIN')}
                         </h3>
-                        <p className="text-[11px] font-semibold text-teal-700 dark:text-teal-200 mt-0.5">
-                          {t('Super Admin / Branch Admin')}
+                        <p className="text-xs font-bold text-emerald-700 dark:text-emerald-300 mt-0.5">
+                          {t('Shop Owner / Super Admin')}
                         </p>
-                        <p className="text-[11.5px] text-slate-600 dark:text-slate-200/85 mt-2 leading-snug max-w-[24ch]">
-                          {t('Full system access and branch management.')}
+                        <p className="text-xs text-slate-600 dark:text-slate-200/85 mt-2 leading-relaxed max-w-[28ch]">
+                          {t('Full offline control: POS billing, inventory, purchases, reports, staff permissions & local backups.')}
                         </p>
                       </div>
 
-                      <div className="relative z-10 w-full mt-3.5">
-                        <span className="w-full min-h-[44px] px-4 py-2 rounded-full bg-gradient-to-r from-teal-600 via-teal-700 to-cyan-700 group-hover:brightness-110 text-white font-bold text-xs sm:text-[13px] shadow-lg shadow-teal-800/35 ring-1 ring-white/30 inline-flex items-center justify-center gap-2 transition">
+                      <div className="relative z-10 w-full mt-4">
+                        <span className="w-full min-h-[46px] px-5 py-2.5 rounded-full bg-gradient-to-r from-slate-800 via-slate-900 to-emerald-800 group-hover:brightness-110 text-white font-bold text-xs sm:text-sm shadow-lg shadow-slate-900/30 ring-1 ring-white/25 inline-flex items-center justify-center gap-2 transition">
                           <LogIn className="w-4 h-4 shrink-0" />
-                          <span className="whitespace-nowrap">{t('Enter Portal')}</span>
+                          <span className="whitespace-nowrap">{t('Admin Sign In')}</span>
                           <ArrowRight className={`w-4 h-4 shrink-0 ${isRtl ? 'rotate-180' : ''}`} />
                         </span>
                       </div>
                     </button>
 
-                    {/* CARD 2: SALESMAN / STAFF LOGIN */}
+                    {/* CARD 2: SALESMAN LOGIN (SINGLE BRANCH) */}
                     <button
                       type="button"
                       onClick={() => resetInputs('staff')}
-                      className="login-portal-card login-portal-card--staff group flex flex-col items-center text-center p-4 sm:p-5 min-h-[218px] lg:min-h-[224px] justify-between focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
+                      className="login-portal-card login-portal-card--staff group flex flex-col items-center text-center p-5 sm:p-6 min-h-[236px] justify-between focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-400"
                     >
                       <div className="relative z-10 flex flex-col items-center w-full">
-                        <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-amber-500 via-orange-500 to-amber-600 text-white shadow-lg shadow-amber-600/40 ring-2 ring-white/55 flex items-center justify-center mb-3 transition-transform duration-150 group-hover:scale-105">
-                          <Users className="w-6 h-6 text-white" />
+                        <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-emerald-500 via-teal-600 to-cyan-700 text-white shadow-lg shadow-teal-600/35 ring-2 ring-white/55 flex items-center justify-center mb-3.5 transition-transform duration-150 group-hover:scale-105">
+                          <Users className="w-7 h-7 text-white" />
                         </div>
-                        <h3 className="text-[15px] sm:text-base font-extrabold text-slate-900 dark:text-white leading-snug">
-                          {t('SALESMAN / STAFF LOGIN')}
+                        <h3 className="text-base sm:text-lg font-black text-slate-900 dark:text-white leading-snug">
+                          {t('SALESMAN LOGIN')}
                         </h3>
-                        <p className="text-[11px] font-semibold text-amber-700 dark:text-amber-200 mt-0.5">
-                          {t('Branch Staff')}
+                        <p className="text-xs font-bold text-teal-700 dark:text-teal-300 mt-0.5">
+                          {t('Single-Branch Counter Staff')}
                         </p>
-                        <p className="text-[11.5px] text-slate-600 dark:text-slate-200/85 mt-2 leading-snug max-w-[24ch]">
-                          {t('Select active branch and login with staff credentials.')}
+                        <p className="text-xs text-slate-600 dark:text-slate-200/85 mt-2 leading-relaxed max-w-[28ch]">
+                          {t('Fast counter billing, stock lookup, repairs, daily cash & all modules enabled by Admin.')}
                         </p>
                       </div>
 
-                      <div className="relative z-10 w-full mt-3.5">
-                        <span className="w-full min-h-[44px] px-4 py-2 rounded-full bg-gradient-to-r from-amber-500 via-orange-500 to-amber-600 group-hover:brightness-110 text-white font-bold text-xs sm:text-[13px] shadow-lg shadow-amber-700/35 ring-1 ring-white/30 inline-flex items-center justify-center gap-2 transition">
-                          <GitBranch className="w-4 h-4 shrink-0" />
-                          <span className="whitespace-nowrap">{t('Select Branch')}</span>
+                      <div className="relative z-10 w-full mt-4">
+                        <span className="w-full min-h-[46px] px-5 py-2.5 rounded-full bg-gradient-to-r from-emerald-500 via-teal-600 to-cyan-700 group-hover:brightness-110 text-white font-bold text-xs sm:text-sm shadow-lg shadow-teal-700/30 ring-1 ring-white/25 inline-flex items-center justify-center gap-2 transition">
+                          <LogIn className="w-4 h-4 shrink-0" />
+                          <span className="whitespace-nowrap">{t('Salesman Sign In')}</span>
                           <ArrowRight className={`w-4 h-4 shrink-0 ${isRtl ? 'rotate-180' : ''}`} />
                         </span>
                       </div>
@@ -1220,7 +1382,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
                   </div>
 
                   {/* Integrated ERP Capabilities Row */}
-                  <div className="pt-3 border-t border-slate-900/10 dark:border-white/15 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5">
+                  <div className="pt-3 border-t border-slate-900/10 dark:border-white/15 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5">
                     {portalCapabilities.map(({ icon: Icon, label }) => (
                       <div
                         key={label}
@@ -1488,6 +1650,195 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
               >
                 <Lock className="w-4 h-4" />
                 <span>{t('Verify Branch & Sign In as Staff')}</span>
+              </button>
+            </form>
+          )}
+
+          {/* FLOW 3: SUPERVISOR LOGIN */}
+          {flow === 'supervisor' && (
+            <form
+              key="flow-supervisor"
+              onSubmit={handleSupervisorSubmit}
+              className="login-flow-enter login-glass-form-panel p-5 sm:p-6 space-y-4 max-w-md mx-auto"
+            >
+              <div className="flex items-center justify-between gap-2">
+                <button
+                  type="button"
+                  onClick={() => resetInputs('select')}
+                  className="inline-flex items-center gap-1 text-xs font-bold text-slate-600 dark:text-sky-200 hover:text-amber-700 dark:hover:text-white min-h-[36px]"
+                >
+                  <ChevronLeft className={`w-4 h-4 ${isRtl ? 'rotate-180' : ''}`} />
+                  <span>{t('Back to Role Selection')}</span>
+                </button>
+                <div className="flex items-center gap-2">
+                  <span className="text-[11px] font-extrabold uppercase tracking-wide text-amber-700 dark:text-amber-200">
+                    {t('SUPERVISOR LOGIN')}
+                  </span>
+                  <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-amber-400 to-orange-600 text-white flex items-center justify-center shadow">
+                    <ClipboardCheck className="w-5 h-5" />
+                  </div>
+                </div>
+              </div>
+
+              <div className="p-3 rounded-xl bg-amber-500/15 dark:bg-amber-500/20 border border-amber-500/35 text-[11.5px] text-amber-900 dark:text-amber-100 font-medium leading-relaxed">
+                {t('Store & Supervisor Portal login for Main Store operations, cash handover confirmation, and authorized branch monitoring.')}
+              </div>
+
+              <div className="space-y-3 text-xs">
+                <div>
+                  <label className="block font-semibold text-slate-700 dark:text-sky-100 mb-1.5">
+                    {t('Supervisor Username / Employee Code *')}
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    autoFocus
+                    autoComplete="off"
+                    value={supUser}
+                    onChange={(e) => setSupUser(e.target.value)}
+                    placeholder={t('Enter supervisor ID or username')}
+                    className="login-glass-input px-3.5 py-2.5"
+                  />
+                </div>
+                <div>
+                  <label className="block font-semibold text-slate-700 dark:text-sky-100 mb-1.5">
+                    {t('Password *')}
+                  </label>
+                  <div className="relative">
+                    <input
+                      type={showSupPass ? 'text' : 'password'}
+                      required
+                      autoComplete="off"
+                      value={supPass}
+                      onChange={(e) => setSupPass(e.target.value)}
+                      placeholder={t('Enter password')}
+                      className={`login-glass-input px-3.5 py-2.5 ${isRtl ? 'pl-11' : 'pr-11'} font-mono`}
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowSupPass(!showSupPass)}
+                      aria-label={showSupPass ? t('Hide password') : t('Show password')}
+                      className={`absolute ${isRtl ? 'left-3' : 'right-3'} top-1/2 -translate-y-1/2 text-slate-500 dark:text-sky-200/70 hover:text-slate-900 dark:hover:text-white p-1`}
+                    >
+                      {showSupPass ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <label className="flex items-center gap-2 text-xs text-slate-700 dark:text-sky-100/85 cursor-pointer select-none">
+                <input
+                  type="checkbox"
+                  checked={rememberMe}
+                  onChange={(e) => {
+                    const checked = e.target.checked;
+                    setRememberMe(checked);
+                    if (!checked) clearRememberedLoginHint();
+                  }}
+                  className="w-4 h-4 rounded border-slate-300 text-amber-600 focus:ring-amber-500"
+                />
+                <span>{t('Remember Me on this device (stay logged in for 30 days)')}</span>
+              </label>
+
+              <button
+                type="submit"
+                disabled={lockoutSeconds > 0}
+                className="w-full min-h-[46px] py-3 rounded-full bg-gradient-to-r from-amber-500 via-orange-500 to-amber-600 hover:brightness-110 disabled:opacity-50 text-white font-bold text-xs sm:text-sm shadow-lg shadow-amber-700/35 ring-1 ring-white/25 transition flex items-center justify-center gap-2"
+              >
+                <UserCheck className="w-4 h-4" />
+                <span>{t('Sign In to Supervisor Monitor')}</span>
+              </button>
+            </form>
+          )}
+
+          {/* FLOW 4: DRIVER PORTAL LOGIN */}
+          {flow === 'driver' && (
+            <form
+              key="flow-driver"
+              onSubmit={handleDriverSubmit}
+              className="login-flow-enter login-glass-form-panel p-5 sm:p-6 space-y-4 max-w-md mx-auto"
+            >
+              <div className="flex items-center justify-between gap-2">
+                <button
+                  type="button"
+                  onClick={() => resetInputs('select')}
+                  className="inline-flex items-center gap-1 text-xs font-bold text-slate-600 dark:text-sky-200 hover:text-blue-700 dark:hover:text-white min-h-[36px]"
+                >
+                  <ChevronLeft className={`w-4 h-4 ${isRtl ? 'rotate-180' : ''}`} />
+                  <span>{t('Back to Role Selection')}</span>
+                </button>
+                <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-sky-400 to-blue-700 text-white flex items-center justify-center shadow">
+                  <Truck className="w-5 h-5" />
+                </div>
+              </div>
+
+              <div className="p-3 rounded-xl bg-blue-500/15 dark:bg-sky-500/20 border border-blue-500/35 text-[11.5px] text-blue-950 dark:text-sky-100 font-medium leading-relaxed">
+                {t('Isolated Driver Portal: View assigned cash pickup bills, record collected cash, and submit challans to Supervisor.')}
+              </div>
+
+              <div className="space-y-3 text-xs">
+                <div>
+                  <label className="block font-semibold text-slate-700 dark:text-sky-100 mb-1.5">
+                    {t('Driver Username / Employee Code *')}
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    autoFocus
+                    autoComplete="off"
+                    value={driverIdentifier}
+                    onChange={(e) => setDriverIdentifier(e.target.value)}
+                    placeholder={t('Enter driver username or ID')}
+                    className="login-glass-input px-3.5 py-2.5"
+                  />
+                </div>
+                <div>
+                  <label className="block font-semibold text-slate-700 dark:text-sky-100 mb-1.5">
+                    {t('Driver Password *')}
+                  </label>
+                  <div className="relative">
+                    <input
+                      type={showDriverPass ? 'text' : 'password'}
+                      required
+                      autoComplete="off"
+                      value={driverPassword}
+                      onChange={(e) => setDriverPassword(e.target.value)}
+                      placeholder={t('Enter password')}
+                      className={`login-glass-input px-3.5 py-2.5 ${isRtl ? 'pl-11' : 'pr-11'} font-mono`}
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowDriverPass(!showDriverPass)}
+                      aria-label={showDriverPass ? t('Hide password') : t('Show password')}
+                      className={`absolute ${isRtl ? 'left-3' : 'right-3'} top-1/2 -translate-y-1/2 text-slate-500 dark:text-sky-200/70 hover:text-slate-900 dark:hover:text-white p-1`}
+                    >
+                      {showDriverPass ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <label className="flex items-center gap-2 text-xs text-slate-700 dark:text-sky-100/85 cursor-pointer select-none">
+                <input
+                  type="checkbox"
+                  checked={rememberMe}
+                  onChange={(e) => {
+                    const checked = e.target.checked;
+                    setRememberMe(checked);
+                    if (!checked) clearRememberedLoginHint();
+                  }}
+                  className="w-4 h-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500"
+                />
+                <span>{t('Remember Me on this device (stay logged in for 30 days)')}</span>
+              </label>
+
+              <button
+                type="submit"
+                disabled={lockoutSeconds > 0}
+                className="w-full min-h-[46px] py-3 rounded-full bg-gradient-to-r from-sky-500 via-blue-600 to-blue-700 hover:brightness-110 disabled:opacity-50 text-white font-bold text-xs sm:text-sm shadow-lg shadow-blue-700/35 ring-1 ring-white/25 transition flex items-center justify-center gap-2"
+              >
+                <Truck className="w-4 h-4" />
+                <span>{t('Sign In to Driver Portal')}</span>
               </button>
             </form>
           )}
@@ -2023,7 +2374,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
           </span>
           <span aria-hidden="true" className="opacity-45 hidden sm:inline">·</span>
           <span className="text-slate-600 dark:text-sky-100/75">
-            {t('Secure System')} · {OFFICIAL_SOFTWARE_AUTHOR}
+            {t('Secure Offline System')} · {OFFICIAL_SOFTWARE_AUTHOR}
           </span>
         </div>
 

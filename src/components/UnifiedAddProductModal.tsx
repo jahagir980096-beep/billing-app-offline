@@ -15,6 +15,7 @@ import {
   TransactionType,
 } from '../types/erp';
 import { erpStore } from '../services/erpStore';
+import { normalizeCurrencyCode } from '../utils/countryRules';
 import {
   DEFAULT_PRICE_CODE_MAPPING,
   canEditBarcodePrintPrice,
@@ -280,7 +281,7 @@ export const UnifiedAddProductModal: React.FC<UnifiedAddProductModalProps> = ({
         ? ''
         : currentManagedBrands[0] || 'Samsung';
     const initBarcode = erpStore.generateUniqueBranchBarcode(initBranch);
-    const initColor = mobileColorEnabled ? currentManagedColors[0] || 'Black' : 'No Color';
+    const initColor = '';
     const initSubCat =
       defaultCat === 'service'
         ? 'LCD / Display'
@@ -609,7 +610,7 @@ export const UnifiedAddProductModal: React.FC<UnifiedAddProductModalProps> = ({
         isWatch || isGeneralAcc || isNoStockCat
           ? ''
           : mappedCategoryType === 'mobile' && !mobileColorEnabled
-          ? 'No Color'
+          ? ''
           : (color === '__CUSTOM__' ? customColor : color).trim();
       const purVal = Math.max(0, Number(purchasePrice) || 0);
       const sellVal = Math.max(0, Number(sellingPrice) || 0);
@@ -814,7 +815,7 @@ export const UnifiedAddProductModal: React.FC<UnifiedAddProductModalProps> = ({
           ram: resolvedRam,
           storage: resolvedStorage,
           storageRam: resolvedStorageRam,
-          color: resolvedColor || (mobileColorEnabled ? '' : 'No Color'),
+          color: resolvedColor || '',
           warrantyPeriod: resolvedWarranty || erpStore.settings.defaultWarrantyPeriod || '1 Year',
           purchasePrice: purVal,
           sellingPrice: sellVal,
@@ -1299,7 +1300,7 @@ export const UnifiedAddProductModal: React.FC<UnifiedAddProductModalProps> = ({
               <div className="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-950/70 border border-slate-200 dark:border-slate-800 grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div>
                   <label className="text-amber-700 dark:text-amber-300 block mb-1 font-bold">
-                    {t('Purchase Price (QAR)')}
+                    {`${t('Purchase Price')} (${normalizeCurrencyCode(erpStore.settings?.currency)})`}
                   </label>
                   <NumericInput
                     mode="decimal"
@@ -1320,7 +1321,7 @@ export const UnifiedAddProductModal: React.FC<UnifiedAddProductModalProps> = ({
                 </div>
                 <div>
                   <label className="text-emerald-700 dark:text-emerald-300 block mb-1 font-bold">
-                    {t('Selling Price (QAR)')} {!allowEditSelling ? `• ${t('Locked')}` : ''}
+                    {`${t('Selling Price')} (${normalizeCurrencyCode(erpStore.settings?.currency)})`} {!allowEditSelling ? `• ${t('Locked')}` : ''}
                   </label>
                   <NumericInput
                     mode="decimal"
@@ -1644,7 +1645,7 @@ export const UnifiedAddProductModal: React.FC<UnifiedAddProductModalProps> = ({
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
                     <label className="text-amber-700 dark:text-amber-300 block mb-1 font-bold">
-                      {t('4. Purchase Rate / Cost Price (QAR)')}
+                      {`${t('4. Purchase Rate / Cost Price')} (${normalizeCurrencyCode(erpStore.settings?.currency)})`}
                     </label>
                     <NumericInput
                       mode="decimal"
@@ -1681,7 +1682,7 @@ export const UnifiedAddProductModal: React.FC<UnifiedAddProductModalProps> = ({
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 border-t border-slate-200 dark:border-slate-800">
                   <div>
                     <label className="text-emerald-700 dark:text-emerald-300 block mb-1 font-bold">
-                      {t('5. Selling Rate (QAR)')} {!allowEditSelling ? `• ${t('Locked')}` : ''}
+                      {`${t('5. Selling Rate')} (${normalizeCurrencyCode(erpStore.settings?.currency)})`} {!allowEditSelling ? `• ${t('Locked')}` : ''}
                     </label>
                     <NumericInput
                       mode="decimal"
@@ -1691,13 +1692,13 @@ export const UnifiedAddProductModal: React.FC<UnifiedAddProductModalProps> = ({
                       disabled={!allowEditSelling}
                       value={Number(sellingPrice) || 0}
                       onChangeValue={(v) => setSellingPrice(v === 0 ? '' : String(v))}
-                      placeholder={t('Selling / Service charge (QAR)')}
+                      placeholder={`${t('Selling / Service charge')} (${normalizeCurrencyCode(erpStore.settings?.currency)})`}
                       className="w-full bg-white dark:bg-slate-950 border border-emerald-400 dark:border-emerald-500/40 rounded-xl px-3 py-2 text-base md:text-xs text-emerald-700 dark:text-emerald-300 font-mono font-bold disabled:opacity-60"
                     />
                   </div>
                   <div>
                     <label className="text-indigo-700 dark:text-indigo-300 block mb-1 font-bold">
-                      {t('Barcode Print Price (MRP / Shelf Price) (QAR)')}
+                      {`${t('Barcode Print Price (MRP / Shelf Price)')} (${normalizeCurrencyCode(erpStore.settings?.currency)})`}
                     </label>
                     <NumericInput
                       mode="decimal"
@@ -1917,7 +1918,7 @@ export const UnifiedAddProductModal: React.FC<UnifiedAddProductModalProps> = ({
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                   <div>
                     <label className="text-amber-700 dark:text-amber-300 block mb-1 font-bold">
-                      {t('Purchase Price (QAR)')}
+                      {`${t('Purchase Price')} (${normalizeCurrencyCode(erpStore.settings?.currency)})`}
                     </label>
                     <NumericInput
                       mode="decimal"
@@ -1938,7 +1939,7 @@ export const UnifiedAddProductModal: React.FC<UnifiedAddProductModalProps> = ({
                   </div>
                   <div>
                     <label className="text-emerald-700 dark:text-emerald-300 block mb-1 font-bold">
-                      {t('Selling Price (QAR)')} {!allowEditSelling ? `• ${t('Locked')}` : ''}
+                      {`${t('Selling Price')} (${normalizeCurrencyCode(erpStore.settings?.currency)})`} {!allowEditSelling ? `• ${t('Locked')}` : ''}
                     </label>
                     <NumericInput
                       mode="decimal"
@@ -1948,7 +1949,7 @@ export const UnifiedAddProductModal: React.FC<UnifiedAddProductModalProps> = ({
                       disabled={!allowEditSelling}
                       value={Number(sellingPrice) || 0}
                       onChangeValue={(v) => setSellingPrice(v === 0 ? '' : String(v))}
-                      placeholder={t('Selling price (QAR)')}
+                      placeholder={`${t('Selling price')} (${normalizeCurrencyCode(erpStore.settings?.currency)})`}
                       className="w-full bg-white dark:bg-slate-950 border border-emerald-400 dark:border-emerald-500/40 rounded-xl px-3 py-2 text-base md:text-xs text-emerald-700 dark:text-emerald-300 font-mono font-bold disabled:opacity-60"
                     />
                   </div>
@@ -2278,8 +2279,8 @@ export const UnifiedAddProductModal: React.FC<UnifiedAddProductModalProps> = ({
                 <div>
                   <label className="text-emerald-700 dark:text-emerald-300 block mb-1 font-bold">
                     {noStockTargetCategory === 'repairing'
-                      ? t('Service Charge / Selling Price (QAR)')
-                      : t('Selling Price (QAR)')}
+                      ? `${t('Service Charge / Selling Price')} (${normalizeCurrencyCode(erpStore.settings?.currency)})`
+                      : `${t('Selling Price')} (${normalizeCurrencyCode(erpStore.settings?.currency)})`}
                   </label>
                   <NumericInput
                     mode="decimal"
@@ -2290,7 +2291,7 @@ export const UnifiedAddProductModal: React.FC<UnifiedAddProductModalProps> = ({
                     value={Number(sellingPrice) || 0}
                     onChangeValue={(v) => setSellingPrice(v === 0 ? '' : String(v))}
                     placeholder={
-                      noStockTargetCategory === 'repairing' ? t('Service charge (QAR)') : t('Selling price (QAR)')
+                      noStockTargetCategory === 'repairing' ? `${t('Service charge')} (${normalizeCurrencyCode(erpStore.settings?.currency)})` : `${t('Selling price')} (${normalizeCurrencyCode(erpStore.settings?.currency)})`
                     }
                     className="w-full bg-white dark:bg-slate-950 border border-emerald-400 dark:border-emerald-500/40 rounded-xl px-3 py-2 text-base md:text-xs text-emerald-700 dark:text-emerald-300 font-mono font-bold disabled:opacity-60"
                   />
@@ -2839,7 +2840,7 @@ export const UnifiedAddProductModal: React.FC<UnifiedAddProductModalProps> = ({
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
                     <label className="text-amber-700 dark:text-amber-300 block mb-1 font-bold">
-                      {t('4. Purchase Rate / Cost Price (QAR)')}
+                      {`${t('4. Purchase Rate / Cost Price')} (${normalizeCurrencyCode(erpStore.settings?.currency)})`}
                     </label>
                     <NumericInput
                       mode="decimal"
@@ -2892,7 +2893,7 @@ export const UnifiedAddProductModal: React.FC<UnifiedAddProductModalProps> = ({
                   </div>
                   <div>
                     <label className="text-indigo-700 dark:text-indigo-300 block mb-1 font-bold">
-                      {t('Barcode Print Price (MRP / Shelf Price) (QAR)')}
+                      {`${t('Barcode Print Price (MRP / Shelf Price)')} (${normalizeCurrencyCode(erpStore.settings?.currency)})`}
                     </label>
                     <NumericInput
                       mode="decimal"

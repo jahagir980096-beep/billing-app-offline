@@ -6,7 +6,7 @@ import {
   SalesReturn,
   StockAdjustment,
 } from '../types/erp';
-import { formatProductDisplayName, parseRamStorage } from '../utils/productSpecFormat';
+import { cleanDisplayColor, formatProductDisplayName, parseRamStorage } from '../utils/productSpecFormat';
 
 export type MobileUnitStockStatus = 'available' | 'sold' | 'returned' | 'damaged';
 export type MobileBarcodeStatus = 'valid' | 'missing' | 'duplicate' | 'dummy';
@@ -251,7 +251,7 @@ export function getMobileUnitsForBranch(branchOverride?: string): MobileUnitReco
     const rawBc = (m.barcode || '').trim();
     if (!rawBc || isDummyOrInvalidMobileBarcode(rawBc, m.id)) continue;
     const spec = parseRamStorage(m.ram, m.storage, m.storageRam);
-    const vKey = buildVariantKey(br, m.brand || '', m.model || m.nameEn || '', spec.ram, spec.storage, m.color || '');
+    const vKey = buildVariantKey(br, m.brand || '', m.model || m.nameEn || '', spec.ram, spec.storage, cleanDisplayColor(m.color));
     const bcKey = `${br}::${rawBc.toLowerCase()}`;
     let set = barcodeVariantsMap.get(bcKey);
     if (!set) {
@@ -269,7 +269,7 @@ export function getMobileUnitsForBranch(branchOverride?: string): MobileUnitReco
   for (const m of uniqueDevices) {
     const br = erpStore.resolveCanonicalBranchId(m.branchId || 'br-main');
     const spec = parseRamStorage(m.ram, m.storage, m.storageRam);
-    const vKey = buildVariantKey(br, m.brand || '', m.model || m.nameEn || '', spec.ram, spec.storage, m.color || '');
+    const vKey = buildVariantKey(br, m.brand || '', m.model || m.nameEn || '', spec.ram, spec.storage, cleanDisplayColor(m.color));
     const st = resolveUnitStatus(m, returnedImeiSet, returnedItemIdSet, damagedItemIdSet);
     const acc = variantStats.get(vKey) || { total: 0, available: 0, sold: 0, returned: 0, damaged: 0 };
     acc.total += 1;
@@ -290,8 +290,8 @@ export function getMobileUnitsForBranch(branchOverride?: string): MobileUnitReco
     const brand = (m.brand || '').trim() || 'Generic';
     const model = (m.model || '').trim() || (m.nameEn || '').trim() || 'Mobile';
     const rawNameEn = (m.nameEn || `${brand} ${model}`).trim();
-    const productName = formatProductDisplayName(rawNameEn, spec.ram, spec.storage, m.storageRam, ' / ', model);
-    const color = (m.color || '').trim();
+    const productName = formatProductDisplayName(rawNameEn, spec.ram, spec.storage, m.storageRam, ' / ', m.model);
+    const color = erpStore.settings.mobileColorEnabled !== false ? cleanDisplayColor(m.color) : '';
     const vKey = buildVariantKey(br, brand, model, spec.ram, spec.storage, color);
     const vStat = variantStats.get(vKey) || { total: 1, available: 0, sold: 0, returned: 0, damaged: 0 };
     const stockStatus = resolveUnitStatus(m, returnedImeiSet, returnedItemIdSet, damagedItemIdSet);

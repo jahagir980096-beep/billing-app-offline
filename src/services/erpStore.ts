@@ -90,6 +90,7 @@ import {
   normalizeCountryCode,
 } from '../utils/phoneCountryCode';
 import {
+  cleanDisplayColor,
   formatProductDisplayName,
   formatRamStorage,
   parseRamStorage,
@@ -2108,7 +2109,7 @@ class ErpDataStore {
     clearDriveOAuthUnavailable();
     this.driveUnavailableReason = null;
     try {
-      const folderName = this.settings.googleDriveFolderName || 'Billing App Backups';
+      const folderName = this.settings.googleDriveFolderName || 'MY ERP Backups';
       const folder = await ensureDriveBackupFolder(folderName, this.settings.googleDriveFolderId);
       const nowIso = getQatarNowIso();
       this.settings.googleDriveConnected = true;
@@ -2951,7 +2952,7 @@ class ErpDataStore {
    * Resolves the Shop / Branch Logo for printed bills, invoices, receipts, warranty sheets & shop documents:
    * 1. If the specific branch has its own uploaded logo -> returns THAT branch's logo.
    * 2. Otherwise -> falls back to the Company Logo (erpStore.settings.logoUrl).
-   * 3. Strictly isolated: NEVER leaks another branch's logo and NEVER falls back to the Billing App Software Logo.
+   * 3. Strictly isolated: NEVER leaks another branch's logo and NEVER falls back to the MY ERP SHOP Software Logo.
    */
   getDocumentLogoUrl(branchId?: string | null): string {
     if (branchId && branchId !== 'ALL') {
@@ -12657,6 +12658,7 @@ class ErpDataStore {
       const cleanedBrands = Array.from(new Set(updates.customBrands.map((b) => b.trim()).filter(Boolean)));
       this.settings.customBrands = cleanedBrands;
     }
+    this.buildFastSearchIndex();
     await this.persistDoc('settings', 'general', this.settings);
     this.addAuditLog(
       'UPDATE_IMEI_COLOR_SETTINGS',
@@ -20109,7 +20111,7 @@ class ErpDataStore {
     const atmPayments = cardSalesNet;
     const otherPaymentTransactions = addMoney(bankSalesTotal, nonCashOtherPaymentsIn);
 
-    const rawRechargeProfitEntries = includeGlobalCashbook
+    const rechargeProfitEntries = includeGlobalCashbook
       ? this.cashbook.filter(
           (c) =>
             !c.isDeleted &&
@@ -20119,17 +20121,6 @@ class ErpDataStore {
             matchBr(c.branchId)
         )
       : [];
-    const monthlyClosingKeys = new Set(
-      rawRechargeProfitEntries
-        .filter((c) => c.category === 'recharge_monthly_closing' && c.rechargeMonthKey)
-        .map((c) => `${this.resolveCanonicalBranchId(c.branchId)}::${c.rechargeMonthKey}`)
-    );
-    const rechargeProfitEntries = rawRechargeProfitEntries.filter(
-      (c) =>
-        c.category === 'recharge_monthly_closing' ||
-        !c.rechargeMonthKey ||
-        !monthlyClosingKeys.has(`${this.resolveCanonicalBranchId(c.branchId)}::${c.rechargeMonthKey}`)
-    );
     const rechargeDailySales = rechargeProfitEntries.reduce(
       (sum, c) => addMoney(sum, Number(c.rechargeSalesTotal ?? 0)),
       0
@@ -22096,22 +22087,9 @@ class ErpDataStore {
 
     // 2. Service Lab & Finalized Recharge Income
     const serviceIncome = roundMoney(monthServiceJobs.reduce((sum, j) => sum + Number(j.totalAmount || 0), 0));
-    const rawRechargeCashEntries = monthCashbook.filter(
-      (c) => c.type === 'cash_in' && (c.category === 'recharge_daily_profit' || c.category === 'recharge_monthly_closing')
-    );
-    const monthlyClosingKeys = new Set(
-      rawRechargeCashEntries
-        .filter((c) => c.category === 'recharge_monthly_closing' && c.rechargeMonthKey)
-        .map((c) => `${this.resolveCanonicalBranchId(c.branchId)}::${c.rechargeMonthKey}`)
-    );
     const rechargeProfit = roundMoney(
-      rawRechargeCashEntries
-        .filter(
-          (c) =>
-            c.category === 'recharge_monthly_closing' ||
-            !c.rechargeMonthKey ||
-            !monthlyClosingKeys.has(`${this.resolveCanonicalBranchId(c.branchId)}::${c.rechargeMonthKey}`)
-        )
+      monthCashbook
+        .filter((c) => c.type === 'cash_in' && (c.category === 'recharge_daily_profit' || c.category === 'recharge_monthly_closing'))
         .reduce((sum, c) => sum + Number(c.rechargeProfitTotal ?? c.amount ?? 0), 0)
     );
 
@@ -22441,7 +22419,7 @@ class ErpDataStore {
     return JSON.stringify(
       {
         exportedAt: new Date().toISOString(),
-        app: 'Billing App',
+        app: 'MY ERP SHOP',
         createdBy: 'Jahagir',
         contact: OWNER_DEFAULT_PHONE,
         owner: this.settings.ownerName,
@@ -24291,7 +24269,7 @@ class ErpDataStore {
   async connectGoogleDriveBackupSession(
     operator: string,
     operatorRole: UserRole,
-    folderName = 'Billing App Backups'
+    folderName = 'MY ERP Backups'
   ): Promise<{ email: string; folderId: string; folderName: string }> {
     if (!isSuperAdmin(operatorRole)) {
       throw new Error('Only Admin can connect Google Drive backup storage.');
@@ -24357,7 +24335,7 @@ class ErpDataStore {
     const token = getDriveAccessToken();
     if (!token) throw new Error('Google Drive session is not active. Click Connect Google Drive first.');
     const folderId = this.settings.googleDriveFolderId;
-    const folderName = this.settings.googleDriveFolderName || 'Billing App Backups';
+    const folderName = this.settings.googleDriveFolderName || 'MY ERP Backups';
     return listDriveBackupFiles(folderId, folderName);
   }
 
@@ -24387,13 +24365,13 @@ class ErpDataStore {
       throw new Error('Google Drive OAuth token missing or expired. Click "Connect Google Drive" first.');
     }
 
-    const folderName = this.settings.googleDriveFolderName || 'Billing App Backups';
+    const folderName = this.settings.googleDriveFolderName || 'MY ERP Backups';
     const folder = await ensureDriveBackupFolder(folderName, this.settings.googleDriveFolderId);
 
     const dateTag = getQatarTodayYmd();
     const jsonPayload = this.exportFullDatabase();
     const checksum = this.computeSimpleChecksum(jsonPayload);
-    const fileName = `BILLING_APP_${type}_${dateTag}_${Date.now()}.json`;
+    const fileName = `MY_ERP_${type}_${dateTag}_${Date.now()}.json`;
 
     const driveFile = await uploadVerifiedJsonToDrive({
       fileName,
@@ -24474,7 +24452,7 @@ class ErpDataStore {
     if (!token) throw new Error('Google Drive session is not active.');
     const files = await listDriveBackupFiles(
       this.settings.googleDriveFolderId,
-      this.settings.googleDriveFolderName || 'Billing App Backups'
+      this.settings.googleDriveFolderName || 'MY ERP Backups'
     );
     const targetFile = files.find((f) => f.id === fileId);
     const newerVerified = files.find(
@@ -25397,7 +25375,7 @@ class ErpDataStore {
         module === 'customers' ? p.type === 'customer' || p.type === 'both' : p.type === 'supplier'
       );
       return {
-        filename: `BILLING_APP_${module}_${dateTag}.csv`,
+        filename: `MY_ERP_${module}_${dateTag}.csv`,
         content: toCsv(
           ['ID', 'Name', 'Phone', 'Type', 'Category', 'Address', 'Balance (QAR)', 'Deleted'],
           list.map((p) => [p.id, p.name, p.phone, p.type, p.category, p.address || '', p.currentBalance, p.isDeleted ? 'Yes' : 'No'])
@@ -25412,14 +25390,14 @@ class ErpDataStore {
         ...this.accessories.map((a) => ['Service Part', a.nameEn, a.barcode, '', a.stock, a.purchasePrice, a.sellingPrice, 'in_stock', a.isDeleted ? 'Yes' : 'No']),
       ];
       return {
-        filename: `BILLING_APP_products_${dateTag}.csv`,
+        filename: `MY_ERP_products_${dateTag}.csv`,
         content: toCsv(['Department', 'Product Name', 'Barcode', 'IMEI', 'Stock', 'Purchase Rate', 'Selling Rate', 'Status', 'Deleted'], rows),
       };
     }
 
     if (module === 'purchases') {
       return {
-        filename: `BILLING_APP_purchases_${dateTag}.csv`,
+        filename: `MY_ERP_purchases_${dateTag}.csv`,
         content: toCsv(
           ['Invoice #', 'Supplier Bill #', 'Date', 'Department', 'Supplier', 'Subtotal', 'Discount', 'Total', 'Paid', 'Balance', 'Status'],
           this.purchases.map((p) => [p.invoiceNumber, p.supplierBillNumber || '', p.purchaseDate, p.type, p.partyName, p.subtotal, p.discount, p.totalAmount, p.paidAmount, p.balance, p.status])
@@ -25429,7 +25407,7 @@ class ErpDataStore {
 
     if (module === 'sales') {
       return {
-        filename: `BILLING_APP_sales_${dateTag}.csv`,
+        filename: `MY_ERP_sales_${dateTag}.csv`,
         content: toCsv(
           ['Invoice #', 'Date', 'Department', 'Customer', 'Phone', 'Payment Method', 'Subtotal', 'VAT', 'Grand Total', 'Cash Received', 'Return Change', 'Balance', 'Status'],
           this.sales.map((s) => [s.invoiceNumber, s.saleDate, s.type, s.customerName, s.customerPhone || '', s.paymentMethod, s.subtotal, s.tax, s.grandTotal, s.receivedAmount ?? s.paidAmount, s.returnChange ?? 0, s.balance, s.status])
@@ -25439,7 +25417,7 @@ class ErpDataStore {
 
     if (module === 'service_jobs') {
       return {
-        filename: `BILLING_APP_service_jobs_${dateTag}.csv`,
+        filename: `MY_ERP_service_jobs_${dateTag}.csv`,
         content: toCsv(
           ['Job #', 'Date', 'Customer', 'Phone', 'Device', 'IMEI/Serial', 'Technician', 'Total', 'Advance', 'Balance', 'Status'],
           this.serviceJobs.map((j) => [j.jobNumber, j.serviceDate, j.customerName, j.customerPhone, `${j.brand} ${j.model}`, j.imeiOrSerial, j.technicianName, j.totalAmount, j.advancePaid, j.balanceDue, j.status])
@@ -25448,7 +25426,7 @@ class ErpDataStore {
     }
 
     return {
-      filename: `BILLING_APP_cashbook_${dateTag}.csv`,
+      filename: `MY_ERP_cashbook_${dateTag}.csv`,
       content: toCsv(
         ['Date', 'Type', 'Category', 'Party', 'Payment Method', 'Amount', 'Description', 'Deleted'],
         this.cashbook.map((c) => [c.date, c.type, c.category, c.partyName || '', c.paymentMethod, c.amount, c.description, c.isDeleted ? 'Yes' : 'No'])
@@ -25830,7 +25808,7 @@ class ErpDataStore {
           imageUrl: m.imageUrl,
           brand: m.brand,
           model: m.model,
-          color: m.color,
+          color: this.settings.mobileColorEnabled !== false ? (cleanDisplayColor(m.color) || undefined) : undefined,
           warrantyPeriod: m.warrantyPeriod || batches[0]?.warrantyPeriod,
           unit: m.unit || 'PCS',
           piecesPerBox: normalizePiecesPerBox(m.piecesPerBox) || undefined,
@@ -27782,7 +27760,7 @@ class ErpDataStore {
   }
 
   /**
-   * Executes a full multi-module Microsoft Access (.mdb) safe migration into Billing App
+   * Executes a full multi-module Microsoft Access (.mdb) safe migration into MY ERP SHOP
    * with strict zero-data-loss append/merge semantics, dependency-ordered table ingestion,
    * atomic transactional rollback on failure, and post-import financial reconciliation.
    */

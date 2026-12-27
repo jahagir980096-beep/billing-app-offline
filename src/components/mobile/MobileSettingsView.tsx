@@ -19,16 +19,17 @@ import {
 } from 'lucide-react';
 import { erpStore } from '../../services/erpStore';
 import { CurrencyCode, EmployeeUser, Language, SettingsSectionId } from '../../types/erp';
-import { getCountryRulesForCurrency } from '../../utils/phoneCountryCode';
 import { useLanguage } from '../../i18n/LanguageContext';
 import { useCostVisibility } from '../../contexts/CostVisibilityContext';
 import { isAdminRole } from '../../services/security';
 import { isSoundAlertsEnabled, setSoundAlertsEnabled } from '../../services/notifySave';
 import { APP_VERSION } from '../../config/appVersion';
-import { OFFLINE_ONLY_MODE } from '../../config/offlineAppConfig';
-import { saveSilentLocalAutoBackup } from '../../services/localFolderBackup';
 import { SettingsView } from '../SettingsView';
 import { DesktopUpdatesPanel } from '../DesktopUpdatesPanel';
+import {
+  buildCurrencyCountrySettingsPatch,
+  formatCountryRulesSummary,
+} from '../../utils/countryRules';
 
 export interface MobileSettingsViewProps {
   currentUser: EmployeeUser;
@@ -99,12 +100,6 @@ export const MobileSettingsView: React.FC<MobileSettingsViewProps> = ({
   const handleSyncCloud = async () => {
     setSyncing(true);
     try {
-      if (OFFLINE_ONLY_MODE) {
-        await erpStore.flushOfflineSnapshotNow('manual');
-        await saveSilentLocalAutoBackup(erpStore.exportFullDatabase()).catch(() => {});
-        flashSaved(t('Local Backup Snapshot Saved'));
-        return;
-      }
       await erpStore.retryCloudConnectionAndSync();
       flashSaved(t('Cloud Sync Completed'));
     } catch {
@@ -120,7 +115,7 @@ export const MobileSettingsView: React.FC<MobileSettingsViewProps> = ({
         <button
           type="button"
           onClick={() => setShowMobileUpdates(false)}
-          className="px-3.5 py-2 rounded-xl bg-[#0F766E] text-white text-xs font-extrabold erp-m-tap"
+          className="px-3.5 py-2 rounded-xl bg-[#7D1747] text-white text-xs font-extrabold erp-m-tap"
         >
           ← {t('Back to Mobile Settings')}
         </button>
@@ -135,7 +130,7 @@ export const MobileSettingsView: React.FC<MobileSettingsViewProps> = ({
         <button
           type="button"
           onClick={() => setShowFullDesktopSettings(false)}
-          className="px-3.5 py-2 rounded-xl bg-[#0F766E] text-white text-xs font-extrabold erp-m-tap"
+          className="px-3.5 py-2 rounded-xl bg-[#7D1747] text-white text-xs font-extrabold erp-m-tap"
         >
           ← {t('Back to Mobile Settings')}
         </button>
@@ -149,7 +144,7 @@ export const MobileSettingsView: React.FC<MobileSettingsViewProps> = ({
       {/* Header Banner */}
       <div className="erp-m-card p-3.5 flex items-center justify-between gap-2">
         <div className="flex items-center gap-2.5 min-w-0">
-          <div className="w-10 h-10 rounded-2xl bg-[#0F766E] text-white flex items-center justify-center shrink-0">
+          <div className="w-10 h-10 rounded-2xl bg-[#7D1747] text-white flex items-center justify-center shrink-0">
             <Settings className="w-5 h-5" />
           </div>
           <div className="min-w-0">
@@ -176,14 +171,14 @@ export const MobileSettingsView: React.FC<MobileSettingsViewProps> = ({
       {/* 1. Shop & Branch Summary */}
       <div className="erp-m-card p-3.5 space-y-2">
         <div className="flex items-center gap-2 text-xs font-black text-slate-900 dark:text-white">
-          <Building2 className="w-4 h-4 text-[#0F766E]" />
+          <Building2 className="w-4 h-4 text-[#7D1747]" />
           <span>{t('Shop & Branch Info')}</span>
         </div>
         <div className="grid grid-cols-1 gap-1.5 text-xs bg-slate-50 dark:bg-slate-800/70 p-3 rounded-xl">
           <div className="flex justify-between gap-2">
             <span className="text-slate-500">{t('Shop Name')}:</span>
             <span className="font-extrabold text-slate-900 dark:text-white text-right">
-              {branchProfile?.shopName || settings.shopNameEn || 'Billing App'}
+              {branchProfile?.shopName || settings.shopNameEn || 'MY ERP SHOP'}
             </span>
           </div>
           <div className="flex justify-between gap-2">
@@ -200,7 +195,7 @@ export const MobileSettingsView: React.FC<MobileSettingsViewProps> = ({
           </div>
           <div className="flex justify-between gap-2">
             <span className="text-slate-500">{t('Logged In')}:</span>
-            <span className="font-bold text-[#0F766E] dark:text-[#99F6E4]">
+            <span className="font-bold text-[#7D1747] dark:text-[#E9B7C8]">
               {currentUser.name} ({currentUser.role})
             </span>
           </div>
@@ -210,7 +205,7 @@ export const MobileSettingsView: React.FC<MobileSettingsViewProps> = ({
       {/* 2. Display, Theme & Sound */}
       <div className="erp-m-card p-3.5 space-y-3">
         <div className="flex items-center gap-2 text-xs font-black text-slate-900 dark:text-white">
-          {isDarkActive ? <Moon className="w-4 h-4 text-[#0F766E]" /> : <Sun className="w-4 h-4 text-[#0F766E]" />}
+          {isDarkActive ? <Moon className="w-4 h-4 text-[#7D1747]" /> : <Sun className="w-4 h-4 text-[#7D1747]" />}
           <span>{t('Display & Quick Controls')}</span>
         </div>
 
@@ -222,7 +217,7 @@ export const MobileSettingsView: React.FC<MobileSettingsViewProps> = ({
           <button
             type="button"
             onClick={onToggleTheme}
-            className="px-3 py-1.5 rounded-xl bg-[#0F766E] text-white text-xs font-extrabold flex items-center gap-1.5 erp-m-tap"
+            className="px-3 py-1.5 rounded-xl bg-[#7D1747] text-white text-xs font-extrabold flex items-center gap-1.5 erp-m-tap"
           >
             {isDarkActive ? <Sun className="w-3.5 h-3.5" /> : <Moon className="w-3.5 h-3.5" />}
             <span>{isDarkActive ? t('Light Mode') : t('Dark Mode')}</span>
@@ -310,7 +305,7 @@ export const MobileSettingsView: React.FC<MobileSettingsViewProps> = ({
       {/* 3. Language Selection */}
       <div className="erp-m-card p-3.5 space-y-2.5">
         <div className="flex items-center gap-2 text-xs font-black text-slate-900 dark:text-white">
-          <Globe className="w-4 h-4 text-[#0F766E]" />
+          <Globe className="w-4 h-4 text-[#7D1747]" />
           <span>{t('App Language')}</span>
         </div>
         <div className="grid grid-cols-2 gap-2">
@@ -324,7 +319,7 @@ export const MobileSettingsView: React.FC<MobileSettingsViewProps> = ({
               }}
               className={`py-2.5 px-3 rounded-xl text-xs font-extrabold border erp-m-tap flex items-center justify-between ${
                 language === item.id
-                  ? 'bg-[#0F766E] text-white border-[#0F766E]'
+                  ? 'bg-[#7D1747] text-white border-[#7D1747]'
                   : 'bg-slate-50 dark:bg-slate-800/70 text-slate-800 dark:text-slate-200 border-slate-200 dark:border-slate-700'
               }`}
             >
@@ -339,7 +334,7 @@ export const MobileSettingsView: React.FC<MobileSettingsViewProps> = ({
       <div className="erp-m-card p-3.5 space-y-3">
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-2 text-xs font-black text-slate-900 dark:text-white">
-            <Printer className="w-4 h-4 text-[#0F766E]" />
+            <Printer className="w-4 h-4 text-[#7D1747]" />
             <span>{t('Printer Settings')}</span>
           </div>
           <span className="text-[10px] font-bold text-slate-500">Font: Arial (Unified)</span>
@@ -359,7 +354,7 @@ export const MobileSettingsView: React.FC<MobileSettingsViewProps> = ({
                 }
                 className={`py-2 rounded-xl text-xs font-extrabold font-mono ltr-keep erp-m-tap ${
                   settings.thermalPrinterWidth === w
-                    ? 'bg-[#0F766E] text-white'
+                    ? 'bg-[#7D1747] text-white'
                     : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200'
                 }`}
               >
@@ -396,7 +391,7 @@ export const MobileSettingsView: React.FC<MobileSettingsViewProps> = ({
       <div className="erp-m-card p-3.5 space-y-2">
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-2 text-xs font-black text-slate-900 dark:text-white">
-            <DollarSign className="w-4 h-4 text-[#0F766E]" />
+            <DollarSign className="w-4 h-4 text-[#7D1747]" />
             <span>{t('Currency')}</span>
           </div>
           {!isAdmin && (
@@ -411,22 +406,15 @@ export const MobileSettingsView: React.FC<MobileSettingsViewProps> = ({
               <button
                 key={cur}
                 type="button"
-                onClick={() => {
-                  const rules = getCountryRulesForCurrency(cur);
+                onClick={() =>
                   handleUpdateSetting(
-                    {
-                      currency: cur,
-                      defaultWhatsappCountryCode: rules.countryCode,
-                      vatEnabled: rules.defaultVatEnabled,
-                      taxRatePercent: rules.defaultTaxRatePercent,
-                      invoicePrefix: rules.defaultInvoicePrefix,
-                    },
-                    `${rules.countryName} (${cur} · ${rules.countryCode})`
-                  );
-                }}
+                    buildCurrencyCountrySettingsPatch(cur),
+                    `${t('Currency')}: ${cur} (${t('Auto Country Rules applied')})`
+                  )
+                }
                 className={`py-2 rounded-xl text-xs font-extrabold font-mono ltr-keep erp-m-tap ${
                   settings.currency === cur
-                    ? 'bg-[#0F766E] text-white'
+                    ? 'bg-[#7D1747] text-white'
                     : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200'
                 }`}
               >
@@ -439,25 +427,21 @@ export const MobileSettingsView: React.FC<MobileSettingsViewProps> = ({
             {settings.currency || 'QAR'}
           </div>
         )}
-        {(() => {
-          const rules = getCountryRulesForCurrency(settings.currency);
-          return (
-            <div className="px-2.5 py-1.5 rounded-xl bg-teal-50 dark:bg-teal-950/50 border border-teal-200 dark:border-teal-800 text-[10.5px] font-semibold text-teal-800 dark:text-teal-200">
-              {t('Auto Country Rules')}: <span className="font-black">{rules.countryName}</span> · <span className="font-mono font-black ltr-keep">{rules.countryCode}</span> · {rules.registrationShortLabel} / {rules.taxShortLabel} ({rules.defaultTaxRatePercent}%)
-            </div>
-          );
-        })()}
+        <div
+          data-testid="auto-country-rules-badge"
+          className="px-2.5 py-1.5 rounded-xl bg-cyan-50 dark:bg-cyan-950/40 border border-cyan-200 dark:border-cyan-800/70 text-[10.5px] font-semibold text-cyan-800 dark:text-cyan-200 flex items-center gap-1.5 flex-wrap"
+        >
+          <Globe className="w-3.5 h-3.5 shrink-0 text-cyan-600 dark:text-cyan-400" />
+          <span className="font-bold">{t('Auto Country Rules')}:</span>
+          <span className="font-mono ltr-keep">{formatCountryRulesSummary(settings.currency)}</span>
+        </div>
       </div>
 
-      {/* 6. Local Backup / Sync & Advanced Settings */}
+      {/* 6. Cloud Sync & Advanced Settings */}
       <div className="erp-m-card p-3.5 space-y-2.5">
         <div className="flex items-center gap-2 text-xs font-black text-slate-900 dark:text-white">
-          {OFFLINE_ONLY_MODE ? (
-            <ShieldCheck className="w-4 h-4 text-[#0F766E]" />
-          ) : (
-            <Cloud className="w-4 h-4 text-[#0F766E]" />
-          )}
-          <span>{OFFLINE_ONLY_MODE ? t('Offline Auto-Save & System') : t('Cloud Sync & System')}</span>
+          <Cloud className="w-4 h-4 text-[#7D1747]" />
+          <span>{t('Cloud Sync & System')}</span>
         </div>
         <button
           type="button"
@@ -466,25 +450,17 @@ export const MobileSettingsView: React.FC<MobileSettingsViewProps> = ({
           className="w-full py-2.5 px-3 rounded-xl bg-sky-600 text-white text-xs font-extrabold flex items-center justify-center gap-2 erp-m-tap disabled:opacity-60"
         >
           <RefreshCw className={`w-4 h-4 ${syncing ? 'animate-spin' : ''}`} />
-          <span>
-            {syncing
-              ? t('Saving...')
-              : OFFLINE_ONLY_MODE
-              ? t('Save Local Snapshot Now')
-              : t('Sync Cloud Data Now')}
-          </span>
+          <span>{syncing ? t('Syncing...') : t('Sync Cloud Data Now')}</span>
         </button>
 
-        {isAdmin && (
-          <button
-            type="button"
-            onClick={() => setShowMobileUpdates(true)}
-            className="w-full py-2.5 px-3 rounded-xl bg-teal-600 text-white text-xs font-extrabold flex items-center justify-center gap-2 erp-m-tap"
-          >
-            <RefreshCw className="w-4 h-4" />
-            <span>{t('Offline Updates (ZIP)')}</span>
-          </button>
-        )}
+        <button
+          type="button"
+          onClick={() => setShowMobileUpdates(true)}
+          className="w-full py-2.5 px-3 rounded-xl bg-[#7D1747] text-white text-xs font-extrabold flex items-center justify-center gap-2 erp-m-tap"
+        >
+          <RefreshCw className="w-4 h-4" />
+          <span>{t('Software Updates')} (v{APP_VERSION})</span>
+        </button>
 
         {isAdmin && (
           <button

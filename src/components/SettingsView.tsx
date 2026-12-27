@@ -58,15 +58,18 @@ import { UI_LANGUAGES_ORDERED } from '../i18n/translations';
 import { useLanguage } from '../i18n/LanguageContext';
 import { useCostVisibility } from '../contexts/CostVisibilityContext';
 import {
+  buildCurrencyCountrySettingsPatch,
+  formatCountryRulesSummary,
+  getCountryRulesForCurrency,
+} from '../utils/countryRules';
+import {
   LocalBackupFolderStatus,
   clearSavedLocalBackupFolder,
   getSavedLocalBackupFolder,
   isDirectoryPickerSupported,
-  saveSilentLocalAutoBackup,
   selectLocalBackupFolder,
   writeZipBackupToLocalFolder,
 } from '../services/localFolderBackup';
-import { OFFLINE_ONLY_MODE } from '../config/offlineAppConfig';
 import { extractJsonTextFromZip } from '../utils/zipStore';
 import {
   ERP_MIGRATION_MODULE_LABELS,
@@ -95,7 +98,7 @@ import { printElementInHiddenIframe } from '../utils/directPrint';
 import { compressShopLogoFile } from '../utils/shopLogoUpload';
 import { PrinterProfileIndicatorBar, PrinterProfilesSettingsCard } from './PrinterProfileWidgets';
 import { CountryCodeSelect, PhoneNumberInput } from './PhoneNumberInput';
-import { DEFAULT_PHONE_COUNTRY_CODE, getCountryRulesForCurrency } from '../utils/phoneCountryCode';
+import { DEFAULT_PHONE_COUNTRY_CODE } from '../utils/phoneCountryCode';
 import {
   DEFAULT_EPSON_TM_U220_CONFIG,
   DEFAULT_GLOBAL_BILL_PRINTER_CONFIG,
@@ -211,7 +214,7 @@ const SETTINGS_SECTIONS: {
   { id: 'audit_logs', num: 24, label: 'Audit Logs', icon: FileSearch },
   { id: 'data_migration', num: 25, label: 'Data Import & Migration', icon: FileSpreadsheet },
   { id: 'recharge_lines', num: 26, label: 'Recharge Register Lines', icon: Radio },
-  { id: 'desktop_updates', num: 27, label: 'Offline Updates (ZIP)', icon: RefreshCw },
+  { id: 'desktop_updates', num: 27, label: 'Software Updates', icon: RefreshCw },
 ];
 
 export const SettingsView: React.FC<SettingsViewProps> = ({
@@ -1201,18 +1204,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
     setErrorMsg(null);
     setBackupNotice(null);
     try {
-      const flushed = await erpStore.flushOfflineSnapshotNow('manual').catch(() => false);
-      if (OFFLINE_ONLY_MODE) {
-        const silentRes = await saveSilentLocalAutoBackup(erpStore.exportFullDatabase()).catch(() => null);
-        setBackupNotice(
-          silentRes?.ok
-            ? `Verified Local Snapshot saved (${silentRes.fileName}) — IndexedDB & PC auto-backup updated.`
-            : flushed
-            ? 'Verified Local Snapshot saved safely to IndexedDB recovery vault.'
-            : 'Local offline database snapshot verified.'
-        );
-        return;
-      }
+      await erpStore.flushOfflineSnapshotNow().catch(() => {});
       if (typeof navigator !== 'undefined' && !navigator.onLine) {
         const queued = await erpStore.queueOfflineCloudBackup('manual', currentUser.name, currentUser.role);
         setBackupNotice(`Offline Mode: Cloud Backup ${queued.id} queued in IndexedDB (Sync Pending) — will auto-sync when online.`);
@@ -1221,10 +1213,6 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
       const rec = await erpStore.createCloudBackup('manual', currentUser.name, currentUser.role);
       setBackupNotice(`Verified Cloud Backup ${rec.id} saved (${rec.recordCount} records, ${(rec.sizeBytes / 1024).toFixed(1)} KB).`);
     } catch (err: any) {
-      if (OFFLINE_ONLY_MODE) {
-        setErrorMsg(err?.message || 'Local snapshot save failed.');
-        return;
-      }
       try {
         const queued = await erpStore.queueOfflineCloudBackup('manual', currentUser.name, currentUser.role);
         setBackupNotice(`Cloud unreachable — Backup ${queued.id} queued safely in IndexedDB (Sync Pending) and will auto-sync when online.`);
@@ -1292,9 +1280,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
       const ok = await erpStore.restoreDatabase(pendingRestore.rawText, currentUser.name, currentUser.role);
       if (ok) {
         setRestoreMessage(
-          OFFLINE_ONLY_MODE
-            ? `Database restored safely to Local Offline DB from "${pendingRestore.fileName}" (${pendingRestore.recordEstimate} records)!`
-            : `Database restored & synced to Cloud Firestore from "${pendingRestore.fileName}" (${pendingRestore.recordEstimate} records)!`
+          `Database restored & synced to Cloud Firestore from "${pendingRestore.fileName}" (${pendingRestore.recordEstimate} records)!`
         );
         setPendingRestore(null);
         setConfirmRestoreOverwrite(false);
@@ -1513,7 +1499,8 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                     disabled={!canEditCurrentSection}
                     value={settings.ownerContact}
                     onChange={(val) => setSettings({ ...settings, ownerContact: val })}
-                    defaultCountryCode={settings.defaultWhatsappCountryCode || DEFAULT_PHONE_COUNTRY_CODE}
+                    defaultCountryCode={settings.defaultWhatsappCountryCode || getCountryRulesForCurrency(settings.currency).countryCode}
+                    placeholder={getCountryRulesForCurrency(settings.currency).phonePlaceholder}
                     ariaLabel={t('Owner Contact')}
                   />
                 </div>
@@ -1622,17 +1609,17 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                 </div>
                 <div>
                   <label className="text-slate-600 dark:text-slate-400 block mb-1 font-semibold">{t(getCountryRulesForCurrency(settings.currency).registrationLabel)}</label>
-                  <input type="text" disabled={!canEditCurrentSection} value={settings.crNumber} onChange={(e) => setSettings({ ...settings, crNumber: e.target.value })} placeholder={t(getCountryRulesForCurrency(settings.currency).registrationPlaceholder)} className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-base md:text-xs text-slate-900 dark:text-white font-mono ltr-keep" />
+                  <input type="text" disabled={!canEditCurrentSection} value={settings.crNumber} onChange={(e) => setSettings({ ...settings, crNumber: e.target.value })} className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-base md:text-xs text-slate-900 dark:text-white font-mono ltr-keep" />
                 </div>
                 <div>
                   <label className="text-slate-600 dark:text-slate-400 block mb-1 font-semibold">{t(getCountryRulesForCurrency(settings.currency).taxLabel)}</label>
-                  <input type="text" disabled={!canEditCurrentSection} value={settings.vatNumber || ''} onChange={(e) => setSettings({ ...settings, vatNumber: e.target.value })} placeholder={t(getCountryRulesForCurrency(settings.currency).taxPlaceholder)} className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-base md:text-xs text-slate-900 dark:text-white font-mono ltr-keep" />
+                  <input type="text" disabled={!canEditCurrentSection} value={settings.vatNumber || ''} onChange={(e) => setSettings({ ...settings, vatNumber: e.target.value })} className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-base md:text-xs text-slate-900 dark:text-white font-mono ltr-keep" />
                 </div>
                 <div>
                   <label className="text-slate-600 dark:text-slate-400 block mb-1 font-semibold">{t('Default Country Code')}</label>
                   <CountryCodeSelect
                     disabled={!canEditCurrentSection}
-                    value={settings.defaultWhatsappCountryCode || getCountryRulesForCurrency(settings.currency).countryCode}
+                    value={settings.defaultWhatsappCountryCode || DEFAULT_PHONE_COUNTRY_CODE}
                     onChange={(code) => setSettings({ ...settings, defaultWhatsappCountryCode: code })}
                     ariaLabel={t('Default Country Code')}
                   />
@@ -1641,11 +1628,22 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                   <label className="text-slate-600 dark:text-slate-400 block mb-1 font-semibold">{t('Shop Address')}</label>
                   <input type="text" disabled={!canEditCurrentSection} value={settings.addressEn} onChange={(e) => setSettings({ ...settings, addressEn: e.target.value })} className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-base md:text-xs text-slate-900 dark:text-white" />
                 </div>
+                <div className="sm:col-span-2">
+                  <label className="text-slate-600 dark:text-slate-400 block mb-1 font-semibold">{t('Supervisor Bill Address')}</label>
+                  <input
+                    type="text"
+                    disabled={!canEditCurrentSection}
+                    value={settings.supervisorBillAddress || ''}
+                    placeholder={t('Optional — leave empty to use each branch address')}
+                    onChange={(e) => setSettings({ ...settings, supervisorBillAddress: e.target.value })}
+                    className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-base md:text-xs text-slate-900 dark:text-white"
+                  />
+                </div>
                 <div className="sm:col-span-2 p-3 rounded-xl bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 space-y-2">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div>
                       <div className="font-semibold text-slate-900 dark:text-white text-xs">{t('Company / Default Shop Logo (Printed on Top of Bills)')}</div>
-                      <div className="text-[11px] text-slate-500">{t('Company-level logo for Thermal, A5, A4, and Warranty prints. Each branch can also upload its own isolated logo in Branch Management. Separate from the official Billing App software logo.')}</div>
+                      <div className="text-[11px] text-slate-500">{t('Company-level logo for Thermal, A5, A4, and Warranty prints. Each branch can also upload its own isolated logo in Branch Management. Separate from the official MY ERP SHOP software logo.')}</div>
                     </div>
                     <div className="flex items-center gap-2">
                       <label className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium border transition ${canEditCurrentSection ? 'bg-cyan-600 hover:bg-cyan-500 text-white border-cyan-600 cursor-pointer' : 'opacity-50 bg-slate-200 text-slate-500 border-slate-300'}`}>
@@ -2989,9 +2987,6 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                 onChange={(v) => setSettings({ ...settings, vatEnabled: v })}
                 disabled={!canEditCurrentSection}
               />
-              <div className="p-3 rounded-xl bg-slate-100 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 text-[11px] text-slate-700 dark:text-slate-300">
-                {t('Currency selected here is fixed globally across all Invoices, POS Billing, Receipts, Vouchers, Cash Closing & Reports. It can only be changed from Settings.')}
-              </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                   <label className="text-slate-600 dark:text-slate-400 block mb-1 font-semibold">{t('Active Display Currency')}</label>
@@ -3000,30 +2995,21 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                     value={settings.currency}
                     onChange={(e) => {
                       const nextCur = e.target.value as CurrencyCode;
-                      const rules = getCountryRulesForCurrency(nextCur);
-                      setSettings({
-                        ...settings,
-                        currency: nextCur,
-                        defaultWhatsappCountryCode: rules.countryCode,
-                        vatEnabled: rules.defaultVatEnabled,
-                        taxRatePercent: rules.defaultTaxRatePercent,
-                        invoicePrefix: rules.defaultInvoicePrefix,
-                      });
+                      setSettings((prev) => ({ ...prev, ...buildCurrencyCountrySettingsPatch(nextCur) }));
                     }}
                     className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-base md:text-xs text-slate-900 dark:text-white font-bold"
                   >
-                    <option value="QAR">QAR — Qatar ({t('Qatari Riyal · +974 · CR · 0% VAT')})</option>
-                    <option value="NPR">NPR — Nepal ({t('Nepali Rupee · +977 · PAN / VAT 13%')})</option>
-                    <option value="INR">INR — India ({t('Indian Rupee · +91 · PAN / GSTIN 18%')})</option>
+                    <option value="QAR">QAR ({t('Qatari Riyal - Base')})</option>
+                    <option value="NPR">NPR ({t('Nepali Rupee')})</option>
+                    <option value="INR">INR ({t('Indian Rupee')})</option>
                   </select>
-                  {(() => {
-                    const rules = getCountryRulesForCurrency(settings.currency);
-                    return (
-                      <div className="mt-1.5 px-2.5 py-1.5 rounded-lg bg-teal-50 dark:bg-teal-950/50 border border-teal-200 dark:border-teal-800 text-[10.5px] font-semibold text-teal-800 dark:text-teal-200">
-                        {t('Auto Country Rules')}: <span className="font-black">{rules.countryName}</span> · {t('Code')}: <span className="font-mono font-black ltr-keep">{rules.countryCode}</span> · {rules.registrationShortLabel} / {rules.taxShortLabel} ({rules.defaultTaxRatePercent}%)
-                      </div>
-                    );
-                  })()}
+                  <div
+                    data-testid="auto-country-rules-badge"
+                    className="mt-2 px-3 py-1.5 rounded-xl bg-cyan-50 dark:bg-cyan-950/40 border border-cyan-200 dark:border-cyan-800/70 text-[11px] font-semibold text-cyan-800 dark:text-cyan-200 flex items-center gap-1.5 flex-wrap"
+                  >
+                    <span className="font-bold">{t('Auto Country Rules')}:</span>
+                    <span className="font-mono ltr-keep">{formatCountryRulesSummary(settings.currency)}</span>
+                  </div>
                 </div>
                 <div>
                   <label className="text-slate-600 dark:text-slate-400 block mb-1 font-semibold">{t('VAT / Tax Rate (%)')}</label>
@@ -3309,7 +3295,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                     className="px-3 py-2 rounded-lg bg-white dark:bg-slate-900 border border-indigo-200 dark:border-indigo-800 text-slate-900 dark:text-white text-xs"
                     style={{ fontFamily: PRINT_FONT_STACKS[selectedBillFont] }}
                   >
-                    <div className="font-bold">INVOICE #1024 · Billing App</div>
+                    <div className="font-bold">INVOICE #1024 · MY ERP SHOP</div>
                     <div className="text-[11px] opacity-80">Total Amount: QAR 1,250.00</div>
                   </div>
                 </div>
@@ -3629,7 +3615,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                       <div className="text-center text-[0.82em] border-t border-dashed border-black mt-2 pt-1 space-y-0.5">
                         <div>{footerTextVal}</div>
                         <div className="text-[0.7em] leading-tight opacity-80 pt-0.5">
-                          <div>Power by Billing App</div>
+                          <div>Power by my ERP</div>
                           <div>Create by Jahangir</div>
                         </div>
                       </div>
@@ -4463,7 +4449,9 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
               </div>
 
               <div className="pt-2 border-t border-slate-200 dark:border-slate-800 space-y-3">
-                <div className="font-bold text-slate-900 dark:text-white">{t('Payment Vouchers')}</div>
+                <div className="font-bold text-slate-900 dark:text-white">{t('Driver Collection & Weekly Supplier Payment Vouchers')}</div>
+                <ToggleRow label={t('Automatic Weekly Supplier Payment Voucher')} desc={t('Allow generating verified Auto Weekly Supplier PV only from explicitly allocated Driver Cash Confirmation')} value={settings.autoWeeklySupplierVoucherEnabled !== false} onChange={(v) => setSettings({ ...settings, autoWeeklySupplierVoucherEnabled: v })} disabled={!isAdmin || isReadOnly} />
+                <ToggleRow label={t('Supervisor Driver Collection Confirmation (Received Money)')} desc={t('Allow Supervisor to confirm Received Money on Driver Collections (isolated from Sales/Supplier ledgers unless allocated)')} value={settings.supervisorCanConfirmDriverCollection !== false} onChange={(v) => setSettings({ ...settings, supervisorCanConfirmDriverCollection: v })} disabled={!isAdmin || isReadOnly} />
                 <ToggleRow label={t('Saved Payment Voucher Edit Lock (Admin Only)')} desc={t('Staff have full operational access to create, settle bills, view, and print Payment Vouchers; editing or deleting saved vouchers is strictly restricted to Administrators')} value={true} onChange={() => {}} disabled={true} />
               </div>
 
@@ -4519,33 +4507,15 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                     </span>
                   </div>
                   <div className="p-3 bg-slate-50 dark:bg-slate-950 rounded-xl border border-slate-200 dark:border-slate-800">
-                    <span className="text-[10px] uppercase font-bold text-slate-500 dark:text-slate-400 block">
-                      {OFFLINE_ONLY_MODE ? t('Storage Mode') : t('Pending Sync Status')}
-                    </span>
-                    <span className={`font-mono font-black text-sm ${OFFLINE_ONLY_MODE ? 'text-emerald-600 dark:text-emerald-400' : summary.pendingSyncCount > 0 || summary.syncStatus === 'pending' ? 'text-amber-600 dark:text-amber-400' : !erpStore.isOnline ? 'text-rose-600 dark:text-rose-400' : 'text-emerald-600 dark:text-emerald-400'}`}>
-                      {OFFLINE_ONLY_MODE
-                        ? t('Offline · Local DB')
-                        : summary.pendingSyncCount > 0
-                        ? `${summary.pendingSyncCount} ${t('Pending')}`
-                        : !erpStore.isOnline
-                        ? t('Offline')
-                        : t('Synced')}
+                    <span className="text-[10px] uppercase font-bold text-slate-500 dark:text-slate-400 block">{t('Pending Sync Status')}</span>
+                    <span className={`font-mono font-black text-sm ${summary.pendingSyncCount > 0 || summary.syncStatus === 'pending' ? 'text-amber-600 dark:text-amber-400' : !erpStore.isOnline ? 'text-rose-600 dark:text-rose-400' : 'text-emerald-600 dark:text-emerald-400'}`}>
+                      {summary.pendingSyncCount > 0 ? `${summary.pendingSyncCount} ${t('Pending')}` : !erpStore.isOnline ? t('Offline') : t('Synced')}
                     </span>
                   </div>
                   <div className="p-3 bg-slate-50 dark:bg-slate-950 rounded-xl border border-slate-200 dark:border-slate-800">
-                    <span className="text-[10px] uppercase font-bold text-slate-500 dark:text-slate-400 block">
-                      {OFFLINE_ONLY_MODE ? t('Last Auto-Save') : t('Last Verified Backup')}
-                    </span>
+                    <span className="text-[10px] uppercase font-bold text-slate-500 dark:text-slate-400 block">{t('Last Verified Backup')}</span>
                     <span className="font-mono font-bold text-slate-900 dark:text-white ltr-keep">
-                      {OFFLINE_ONLY_MODE
-                        ? erpStore.localRecoveryStatus.lastAutoLocalBackupAt
-                          ? new Date(erpStore.localRecoveryStatus.lastAutoLocalBackupAt).toLocaleString()
-                          : t('Auto-Save Active')
-                        : summary.lastBackupAt
-                        ? new Date(summary.lastBackupAt).toLocaleString()
-                        : summary.connected
-                        ? t('Connected & Ready')
-                        : t('Never')}
+                      {summary.lastBackupAt ? new Date(summary.lastBackupAt).toLocaleString() : summary.connected ? t('Connected & Ready') : t('Never')}
                     </span>
                   </div>
                   <div className="p-3 bg-slate-50 dark:bg-slate-950 rounded-xl border border-slate-200 dark:border-slate-800">
@@ -4553,48 +4523,51 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                     <span className="font-mono font-bold text-cyan-600 dark:text-cyan-400 ltr-keep">{summary.totalDatabaseRecords}</span>
                   </div>
                   <div className="p-3 bg-slate-50 dark:bg-slate-950 rounded-xl border border-slate-200 dark:border-slate-800">
-                    <span className="text-[10px] uppercase font-bold text-slate-500 dark:text-slate-400 block">
-                      {OFFLINE_ONLY_MODE ? t('Recovery Points') : t('Cloud Snapshots')}
-                    </span>
-                    <span className="font-mono font-bold text-purple-600 dark:text-purple-300 ltr-keep">
-                      {OFFLINE_ONLY_MODE ? erpStore.localRecoveryStatus.rollingPointsCount || 1 : summary.totalCloudBackups}
-                    </span>
+                    <span className="text-[10px] uppercase font-bold text-slate-500 dark:text-slate-400 block">{t('Cloud Snapshots')}</span>
+                    <span className="font-mono font-bold text-purple-600 dark:text-purple-300 ltr-keep">{summary.totalCloudBackups}</span>
                   </div>
                 </div>
 
-                {/* Global Automatic Schedule (Super Admin Only) */}
+                {/* Global Automatic Schedule & Backup Account ID (Super Admin Only) */}
                 {canManageGlobalBackup ? (
                   <>
                     <ToggleRow
-                      label={OFFLINE_ONLY_MODE ? t('Automatic Daily Local Backup') : t('Automatic Daily Cloud Backup')}
-                      desc={
-                        OFFLINE_ONLY_MODE
-                          ? t('Automatically save a daily verified backup snapshot to local storage & PC backup folder')
-                          : t('Automatically save a daily backup snapshot to independent Cloud Firestore storage')
-                      }
+                      label={t('Automatic Daily Cloud Backup')}
+                      desc={t('Automatically save a daily backup snapshot to independent Cloud Firestore storage')}
                       value={settings.autoDailyBackupEnabled !== false}
                       onChange={(v) => setSettings({ ...settings, autoDailyBackupEnabled: v })}
                       disabled={!canManageGlobalBackup}
                     />
                     <ToggleRow
-                      label={OFFLINE_ONLY_MODE ? t('Automatic Weekly Local Backup') : t('Automatic Weekly Cloud Backup')}
-                      desc={
-                        OFFLINE_ONLY_MODE
-                          ? t('Keep a weekly verified local recovery snapshot for point-in-time Data Recovery')
-                          : t('Keep a weekly immutable cloud snapshot for point-in-time Data Recovery')
-                      }
+                      label={t('Automatic Weekly Cloud Backup')}
+                      desc={t('Keep a weekly immutable cloud snapshot for point-in-time Data Recovery')}
                       value={settings.autoWeeklyBackupEnabled !== false}
                       onChange={(v) => setSettings({ ...settings, autoWeeklyBackupEnabled: v })}
                       disabled={!canManageGlobalBackup}
                     />
+                    <div className="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 space-y-1.5">
+                      <label className="text-slate-600 dark:text-slate-400 block font-semibold">
+                        {t('Admin Backup Account ID (Gmail)')}
+                      </label>
+                      <input
+                        type="email"
+                        value={settings.adminBackupEmail || ''}
+                        onChange={(e) => setSettings({ ...settings, adminBackupEmail: e.target.value })}
+                        placeholder="jahagir8525@gmail.com"
+                        className="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-base md:text-xs font-mono text-slate-900 dark:text-white ltr-keep"
+                      />
+                    </div>
                   </>
                 ) : (
                   <div className="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2 text-[11px]">
                     <div className="flex items-center gap-2 text-slate-600 dark:text-slate-300 font-semibold">
                       <Lock className="w-4 h-4 text-slate-400 shrink-0" />
                       <span>
-                        {t('Global Backup Schedule')}:{' '}
-                        {t('Daily')}: <strong>{settings.autoDailyBackupEnabled !== false ? t('ON') : t('OFF')}</strong> •{' '}
+                        {t('Global Backup Schedule & Backup Account ID')}:{' '}
+                        <strong className="font-mono text-slate-900 dark:text-white ltr-keep">
+                          {summary.adminBackupEmail || t('Admin Configured')}
+                        </strong>{' '}
+                        • {t('Daily')}: <strong>{settings.autoDailyBackupEnabled !== false ? t('ON') : t('OFF')}</strong> •{' '}
                         {t('Weekly')}: <strong>{settings.autoWeeklyBackupEnabled !== false ? t('ON') : t('OFF')}</strong>
                       </span>
                     </div>
@@ -4604,7 +4577,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                   </div>
                 )}
 
-                {/* Backup & Sync Status Summary (Google Account UI removed) */}
+                {/* Permanent Admin Google Cloud Connection & Multi-Device Sync */}
                 {(() => {
                   const cloudActive = erpStore.isAdminCloudActive() || Boolean(erpStore.firebaseUser?.email) || erpStore.cloudConnected;
                   const cloudMeta = erpStore.adminCloudStatus;
@@ -4616,17 +4589,172 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                           {cloudNotice}
                         </div>
                       )}
+                      <div className="flex flex-wrap items-center justify-between gap-3">
+                        <div>
+                          <div className="font-bold text-slate-900 dark:text-white flex items-center gap-2">
+                            {cloudActive ? (
+                              <Cloud className="w-4 h-4 text-emerald-600" />
+                            ) : (
+                              <CloudOff className="w-4 h-4 text-slate-400" />
+                            )}
+                            {t('Permanent Admin Google Cloud Connection & Sync')}
+                          </div>
+                          <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
+                            {t('Connected once by Admin and persisted across refreshes, restarts, and authorized devices. Branch users can run backups and sync, while Gmail/account changes are restricted to Admin only.')}
+                          </p>
+                        </div>
+                        <div className="flex flex-wrap items-center gap-2">
+                          {cloudActive ? (
+                            <>
+                              <span className="px-3 py-1 rounded-lg bg-emerald-100 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-300 font-mono text-[11px] font-bold">
+                                {t('Google Connected')}: <span className="ltr-keep">{cloudMeta.email || erpStore.firebaseUser?.email || erpStore.settings.adminCloudEmail || t('Authorized Admin')}</span>
+                              </span>
+                              {canManageGlobalBackup ? (
+                                <>
+                                  <button
+                                    type="button"
+                                    disabled={cloudBusy}
+                                    onClick={async () => {
+                                      setErrorMsg(null);
+                                      setCloudBusy(true);
+                                      try {
+                                        await erpStore.signInCloudWithGoogle(currentUser.role, currentUser.name);
+                                        showToast(t('Admin Google Cloud connection refreshed.'));
+                                      } catch (err: any) {
+                                        if (!isPopupBlockedError(err)) {
+                                          setErrorMsg(err?.message || t('Google Cloud reconnect failed.'));
+                                          if (isEmbeddedIframe()) setShowCloudEmailFallback(true);
+                                        }
+                                      } finally {
+                                        setCloudBusy(false);
+                                      }
+                                    }}
+                                    className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white font-bold"
+                                  >
+                                    <RefreshCw className="w-3.5 h-3.5" /> {t('Reconnect')}
+                                  </button>
+                                  <button
+                                    type="button"
+                                    disabled={cloudBusy}
+                                    onClick={async () => {
+                                      setCloudBusy(true);
+                                      try {
+                                        await erpStore.signOutCloud(currentUser.role, currentUser.name);
+                                        showToast(t('Admin Google Cloud connection disconnected.'));
+                                      } catch (err: any) {
+                                        if (!isPopupBlockedError(err)) {
+                                          setErrorMsg(err?.message || t('Disconnect failed.'));
+                                        }
+                                      } finally {
+                                        setCloudBusy(false);
+                                      }
+                                    }}
+                                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-200 dark:bg-slate-800 hover:bg-slate-300 text-slate-800 dark:text-slate-200 font-bold"
+                                  >
+                                    <LogOut className="w-3.5 h-3.5" /> {t('Disconnect')}
+                                  </button>
+                                </>
+                              ) : (
+                                <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-[10.5px] font-bold">
+                                  <Lock className="w-3 h-3" /> {t('Admin Only')}
+                                </span>
+                              )}
+                            </>
+                          ) : canManageGlobalBackup ? (
+                            <div className="flex flex-wrap items-center gap-2">
+                              <button
+                                type="button"
+                                disabled={cloudBusy}
+                                onClick={async () => {
+                                  setErrorMsg(null);
+                                  setCloudBusy(true);
+                                  try {
+                                    await erpStore.signInCloudWithGoogle(currentUser.role, currentUser.name);
+                                    showToast(t('Permanent Admin Google Cloud Account connected.'));
+                                  } catch (err: any) {
+                                    if (!isPopupBlockedError(err)) {
+                                      setErrorMsg(err?.message || t('Google Cloud sign-in failed.'));
+                                      if (isEmbeddedIframe()) setShowCloudEmailFallback(true);
+                                    }
+                                  } finally {
+                                    setCloudBusy(false);
+                                  }
+                                }}
+                                className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 disabled:opacity-50 text-white font-bold"
+                              >
+                                <Cloud className="w-4 h-4" />
+                                {cloudBusy ? t('Connecting...') : t('Connect Admin Google Account')}
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => setShowCloudEmailFallback((v) => !v)}
+                                className="px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 font-bold"
+                              >
+                                {showCloudEmailFallback ? t('Hide Email Login') : t('Email / Password Fallback')}
+                              </button>
+                            </div>
+                          ) : (
+                            <span className="px-3 py-1 rounded-lg bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-[11px] font-bold">
+                              {t('Admin Cloud Connection Managed Exclusively by Admin')}
+                            </span>
+                          )}
+                        </div>
+                      </div>
+                      {!cloudActive && canManageGlobalBackup && showCloudEmailFallback && (
+                        <div className="pt-3 border-t border-slate-200 dark:border-slate-800 grid grid-cols-1 sm:grid-cols-3 gap-2">
+                          <input
+                            type="email"
+                            value={fallbackEmail}
+                            onChange={(e) => setFallbackEmail(e.target.value)}
+                            placeholder={t('Admin Firebase Email')}
+                            className="bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-base md:text-xs text-slate-900 dark:text-white outline-none ltr-keep"
+                          />
+                          <input
+                            type="password"
+                            value={fallbackPassword}
+                            onChange={(e) => setFallbackPassword(e.target.value)}
+                            placeholder={t('Firebase Auth Password')}
+                            className="bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-base md:text-xs text-slate-900 dark:text-white font-mono outline-none"
+                          />
+                          <button
+                            type="button"
+                            disabled={cloudBusy}
+                            onClick={async () => {
+                              setErrorMsg(null);
+                              if (!fallbackEmail.trim() || !fallbackPassword) {
+                                setErrorMsg(t('Enter both Firebase Email and Password for fallback sign-in.'));
+                                return;
+                              }
+                              setCloudBusy(true);
+                              try {
+                                const u = await erpStore.signInCloudWithEmailPassword(
+                                  fallbackEmail.trim(),
+                                  fallbackPassword,
+                                  currentUser.role,
+                                  currentUser.name
+                                );
+                                setFallbackPassword('');
+                                setShowCloudEmailFallback(false);
+                                showToast(`${t('Connected via Email fallback')} (${u.email || u.uid}).`);
+                              } catch (err: any) {
+                                if (!isPopupBlockedError(err)) {
+                                  setErrorMsg(err?.message || t('Email/Password sign-in failed.'));
+                                }
+                              } finally {
+                                setCloudBusy(false);
+                              }
+                            }}
+                            className="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 disabled:opacity-50 text-white font-bold"
+                          >
+                            {cloudBusy ? t('Connecting...') : t('Verify & Connect')}
+                          </button>
+                        </div>
+                      )}
                       <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 text-[11px] font-mono">
                         <div className="px-3 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
-                          <span className="text-slate-400 block font-sans">
-                            {OFFLINE_ONLY_MODE ? t('Last Auto-Save') : t('Last Sync')}
-                          </span>
+                          <span className="text-slate-400 block font-sans">{t('Last Sync')}</span>
                           <span className="font-bold text-slate-800 dark:text-slate-200 ltr-keep">
-                            {OFFLINE_ONLY_MODE
-                              ? erpStore.localRecoveryStatus.lastAutoLocalBackupAt
-                                ? new Date(erpStore.localRecoveryStatus.lastAutoLocalBackupAt).toLocaleString()
-                                : t('Active (Auto-Save)')
-                              : cloudMeta.lastSyncAt
+                            {cloudMeta.lastSyncAt
                               ? new Date(cloudMeta.lastSyncAt).toLocaleString()
                               : erpStore.lastSyncTime
                               ? new Date(erpStore.lastSyncTime).toLocaleString()
@@ -4636,13 +4764,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                         <div className="px-3 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
                           <span className="text-slate-400 block font-sans">{t('Last Backup')}</span>
                           <span className="font-bold text-slate-800 dark:text-slate-200 ltr-keep">
-                            {OFFLINE_ONLY_MODE
-                              ? localFolderStatus.lastBackupAt
-                                ? new Date(localFolderStatus.lastBackupAt).toLocaleString()
-                                : erpStore.localRecoveryStatus.lastAutoLocalBackupAt
-                                ? new Date(erpStore.localRecoveryStatus.lastAutoLocalBackupAt).toLocaleString()
-                                : t('Protected Locally')
-                              : cloudMeta.lastBackupAt
+                            {cloudMeta.lastBackupAt
                               ? new Date(cloudMeta.lastBackupAt).toLocaleString()
                               : summary.lastBackupAt
                               ? new Date(summary.lastBackupAt).toLocaleString()
@@ -4655,13 +4777,9 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                         </div>
                         <div className="px-3 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2">
                           <div>
-                            <span className="text-slate-400 block font-sans">
-                              {OFFLINE_ONLY_MODE ? t('Power-Fail Protection') : t('Backup / Cloud Status')}
-                            </span>
+                            <span className="text-slate-400 block font-sans">{t('Backup / Cloud Status')}</span>
                             <span className="font-bold uppercase text-cyan-700 dark:text-cyan-400">
-                              {OFFLINE_ONLY_MODE
-                                ? t('ACTIVE · LOCAL VAULT')
-                                : summary.pendingSyncCount > 0
+                              {summary.pendingSyncCount > 0
                                 ? `${summary.pendingSyncCount} ${t('PENDING')}`
                                 : cloudMeta.backupStatus && cloudMeta.backupStatus !== 'idle'
                                 ? t(cloudMeta.backupStatus)
@@ -4675,12 +4793,6 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                               setErrorMsg(null);
                               setCloudBusy(true);
                               try {
-                                if (OFFLINE_ONLY_MODE) {
-                                  await erpStore.flushOfflineSnapshotNow('manual');
-                                  await saveSilentLocalAutoBackup(erpStore.exportFullDatabase()).catch(() => {});
-                                  showToast(t('Local Auto-Save & Disk Backup verified cleanly.'));
-                                  return;
-                                }
                                 const res = await erpStore.retryCloudConnectionAndSync();
                                 if (res.connected) {
                                   showToast(
@@ -4697,11 +4809,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                             }}
                             className="px-2.5 py-1 rounded-lg bg-cyan-600 hover:bg-cyan-500 disabled:opacity-50 text-white font-sans font-bold text-[10.5px] shrink-0"
                           >
-                            {cloudBusy
-                              ? t('Saving...')
-                              : OFFLINE_ONLY_MODE
-                              ? t('Save & Verify Now')
-                              : t('Verify & Sync Now')}
+                            {cloudBusy ? t('Syncing...') : t('Verify & Sync Now')}
                           </button>
                         </div>
                       </div>
@@ -4795,11 +4903,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                     className="flex items-center gap-2 px-5 py-2.5 bg-cyan-600 hover:bg-cyan-500 disabled:opacity-40 text-white font-bold rounded-xl shadow"
                   >
                     <Database className="w-4 h-4" />
-                    {erpStore.backupInProgress
-                      ? t('Saving Snapshot...')
-                      : OFFLINE_ONLY_MODE
-                      ? t('Save Instant Local Snapshot')
-                      : t('Create Verified Firebase Cloud Backup')}
+                    {erpStore.backupInProgress ? t('Backing up to Cloud...') : t('Create Verified Firebase Cloud Backup')}
                   </button>
                   <button
                     type="button"
@@ -4846,10 +4950,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                     </div>
                     <p className="text-[11px] text-amber-900/90 dark:text-amber-200/90">
                       {t('File')}: <span className="font-mono font-bold ltr-keep">{pendingRestore.fileName}</span> • {t('Detected Records')}:{' '}
-                      <span className="font-mono font-bold ltr-keep">{pendingRestore.recordEstimate}</span>.{' '}
-                      {OFFLINE_ONLY_MODE
-                        ? t('Applying this backup will replace current live local ERP collections with the contents of this snapshot.')
-                        : t('Applying this backup will replace current live ERP collections with the contents of this snapshot and sync to Cloud Firestore.')}
+                      <span className="font-mono font-bold ltr-keep">{pendingRestore.recordEstimate}</span>. {t('Applying this backup will replace current live ERP collections with the contents of this snapshot and sync to Cloud Firestore.')}
                     </p>
                     <label className="flex items-center gap-2 font-semibold text-amber-900 dark:text-amber-200 cursor-pointer">
                       <input
@@ -5001,7 +5102,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                   </span>
                 </div>
                 <p>
-                  {t('Extracts all tables, column schemas, primary keys, and relationships from Microsoft Access (.mdb/.accdb) with zero row truncation, auto-classifies Billing App modules, previews duplicates before import, supports atomic rollback, and verifies post-import financial totals.')}
+                  {t('Extracts all tables, column schemas, primary keys, and relationships from Microsoft Access (.mdb/.accdb) with zero row truncation, auto-classifies MY ERP SHOP modules, previews duplicates before import, supports atomic rollback, and verifies post-import financial totals.')}
                 </p>
               </div>
 

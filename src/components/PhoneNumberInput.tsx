@@ -1,12 +1,11 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import {
   COUNTRY_CODE_OPTIONS,
-  DEFAULT_PHONE_COUNTRY_CODE,
   combinePhoneWithCountryCode,
-  getCountryRulesForCurrency,
   normalizeCountryCode,
   splitPhoneCountryCode,
 } from '../utils/phoneCountryCode';
+import { getCountryRulesForCurrency } from '../utils/countryRules';
 import { erpStore } from '../services/erpStore';
 
 export interface PhoneNumberInputProps {
@@ -23,9 +22,10 @@ export interface PhoneNumberInputProps {
 }
 
 /**
- * Clean, compact phone number field with an inline country code selector.
- * Automatically tracks the active currency's country code (+974 Qatar, +977 Nepal, +91 India)
- * and placeholder when no explicit override is provided.
+ * Clean, compact phone number field with an inline country code selector driven by active currency rules.
+ * - Never duplicates country prefixes when typing, pasting, or editing existing numbers.
+ * - Preserves existing international numbers (including non-default codes like +974 / +977 / +91).
+ * - Keeps empty optional phone fields cleanly empty ('').
  */
 export const PhoneNumberInput: React.FC<PhoneNumberInputProps> = ({
   value,
@@ -39,21 +39,17 @@ export const PhoneNumberInput: React.FC<PhoneNumberInputProps> = ({
   className = '',
   ariaLabel = 'Phone number',
 }) => {
-  const activeCurrency = erpStore.settings?.currency || 'QAR';
-  const activeCountryRules = getCountryRulesForCurrency(activeCurrency);
+  const [, setStoreTick] = useState(0);
+  useEffect(() => erpStore.subscribe(() => setStoreTick((n) => n + 1)), []);
+
+  const countryRules = getCountryRulesForCurrency(erpStore.settings?.currency);
   const resolvedDefaultCode =
-    defaultCountryCode ||
-    erpStore.settings?.defaultWhatsappCountryCode ||
-    activeCountryRules.countryCode ||
-    DEFAULT_PHONE_COUNTRY_CODE;
-  const resolvedPlaceholder =
-    placeholder && placeholder !== '9800961009'
-      ? placeholder
-      : activeCountryRules.phonePlaceholder;
+    defaultCountryCode || erpStore.settings?.defaultWhatsappCountryCode || countryRules.countryCode;
+  const resolvedPlaceholder = placeholder || countryRules.phonePlaceholder;
 
   const normalizedDefault = normalizeCountryCode(
     resolvedDefaultCode,
-    activeCountryRules.countryCode
+    countryRules.countryCode
   );
 
   const parsed = useMemo(
@@ -81,7 +77,7 @@ export const PhoneNumberInput: React.FC<PhoneNumberInputProps> = ({
   }, [selectedCode]);
 
   const handleCodeChange = (nextCode: string) => {
-    const cleanCode = normalizeCountryCode(nextCode, DEFAULT_PHONE_COUNTRY_CODE);
+    const cleanCode = normalizeCountryCode(nextCode, countryRules.countryCode);
     setSelectedCode(cleanCode);
     if (parsed.localNumber.trim()) {
       onChange(combinePhoneWithCountryCode(cleanCode, parsed.localNumber));
@@ -185,7 +181,7 @@ export interface CountryCodeSelectProps {
 }
 
 /**
- * Compact selector for configuring the default country calling code (defaults to +977).
+ * Compact selector for configuring the default country calling code (defaults to active currency's country code).
  */
 export const CountryCodeSelect: React.FC<CountryCodeSelectProps> = ({
   value,
@@ -194,7 +190,8 @@ export const CountryCodeSelect: React.FC<CountryCodeSelectProps> = ({
   className = '',
   ariaLabel = 'Default country code',
 }) => {
-  const normalized = normalizeCountryCode(value, DEFAULT_PHONE_COUNTRY_CODE);
+  const activeCurrencyCode = getCountryRulesForCurrency(erpStore.settings?.currency).countryCode;
+  const normalized = normalizeCountryCode(value, activeCurrencyCode);
   const options = useMemo(() => {
     const exists = COUNTRY_CODE_OPTIONS.some((o) => o.code === normalized);
     if (exists) return COUNTRY_CODE_OPTIONS;
@@ -209,7 +206,7 @@ export const CountryCodeSelect: React.FC<CountryCodeSelectProps> = ({
       dir="ltr"
       value={normalized}
       disabled={disabled}
-      onChange={(e) => onChange(normalizeCountryCode(e.target.value, DEFAULT_PHONE_COUNTRY_CODE))}
+      onChange={(e) => onChange(normalizeCountryCode(e.target.value, activeCurrencyCode))}
       aria-label={ariaLabel}
       className={`w-full bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-base md:text-xs text-slate-900 dark:text-white font-mono font-bold disabled:opacity-60 ${className}`}
     >

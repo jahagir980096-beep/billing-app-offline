@@ -16,6 +16,7 @@ import {
   Download,
 } from 'lucide-react';
 import { erpStore } from '../services/erpStore';
+import { normalizeCurrencyCode } from '../utils/countryRules';
 import { EmployeeUser, Party, PartyType, PartyCategory, PaymentMethod } from '../types/erp';
 import { isAdminRole, isReadOnlySupervisor } from '../services/security';
 import { getQatarMonthKey, getQatarTodayYmd } from '../utils/qatarDate';
@@ -902,19 +903,19 @@ export const PartiesView: React.FC<PartiesViewProps> = ({ mode, currentUser, onB
                       </div>
                       <div>
                         <div className="text-slate-500 uppercase text-[10px] font-bold">Opening Balance</div>
-                        <div className="text-sm font-black font-mono text-slate-900">QAR {maxTradeData.openingBalance.toFixed(2)}</div>
+                        <div className="text-sm font-black font-mono text-slate-900">{normalizeCurrencyCode(erpStore.settings?.currency)} {maxTradeData.openingBalance.toFixed(2)}</div>
                       </div>
                       <div>
                         <div className="text-slate-500 uppercase text-[10px] font-bold">Total Credit (Purchases)</div>
-                        <div className="text-sm font-black font-mono text-rose-700">+QAR {maxTradeData.totalCredit.toFixed(2)}</div>
+                        <div className="text-sm font-black font-mono text-rose-700">+{normalizeCurrencyCode(erpStore.settings?.currency)} {maxTradeData.totalCredit.toFixed(2)}</div>
                       </div>
                       <div>
                         <div className="text-slate-500 uppercase text-[10px] font-bold">Total Debit (Paid/Ret)</div>
-                        <div className="text-sm font-black font-mono text-emerald-700">-QAR {maxTradeData.totalDebit.toFixed(2)}</div>
+                        <div className="text-sm font-black font-mono text-emerald-700">-{normalizeCurrencyCode(erpStore.settings?.currency)} {maxTradeData.totalDebit.toFixed(2)}</div>
                       </div>
                       <div>
                         <div className="text-slate-500 uppercase text-[10px] font-bold">Closing Payable</div>
-                        <div className="text-base font-black font-mono text-slate-900">QAR {maxTradeData.closingBalance.toFixed(2)}</div>
+                        <div className="text-base font-black font-mono text-slate-900">{normalizeCurrencyCode(erpStore.settings?.currency)} {maxTradeData.closingBalance.toFixed(2)}</div>
                       </div>
                     </div>
 
@@ -924,9 +925,9 @@ export const PartiesView: React.FC<PartiesViewProps> = ({ mode, currentUser, onB
                           Previous Month Comparison ({maxTradeData.previousMonthComparison.label}):
                         </span>
                         <div className="flex flex-wrap gap-4 font-mono">
-                          <span>Purchases: <strong>QAR {maxTradeData.previousMonthComparison.totalCredit.toFixed(2)}</strong></span>
-                          <span>Payments: <strong>QAR {maxTradeData.previousMonthComparison.totalDebit.toFixed(2)}</strong></span>
-                          <span>Closing: <strong>QAR {maxTradeData.previousMonthComparison.closingBalance.toFixed(2)}</strong></span>
+                          <span>Purchases: <strong>{normalizeCurrencyCode(erpStore.settings?.currency)} {maxTradeData.previousMonthComparison.totalCredit.toFixed(2)}</strong></span>
+                          <span>Payments: <strong>{normalizeCurrencyCode(erpStore.settings?.currency)} {maxTradeData.previousMonthComparison.totalDebit.toFixed(2)}</strong></span>
+                          <span>Closing: <strong>{normalizeCurrencyCode(erpStore.settings?.currency)} {maxTradeData.previousMonthComparison.closingBalance.toFixed(2)}</strong></span>
                         </div>
                       </div>
                     )}
@@ -985,7 +986,7 @@ export const PartiesView: React.FC<PartiesViewProps> = ({ mode, currentUser, onB
                       <div className="text-right">
                         <div className="text-slate-500 uppercase text-[10px] font-bold">Current Net Balance</div>
                         <div className="text-lg font-black text-slate-900 font-mono">
-                          QAR {selectedParty.currentBalance.toFixed(2)}
+                          {normalizeCurrencyCode(erpStore.settings?.currency)} {selectedParty.currentBalance.toFixed(2)}
                         </div>
                         <div className="text-[11px] text-slate-500">
                           {selectedParty.currentBalance > 0 ? 'Receivable (Customer owes shop)' : selectedParty.currentBalance < 0 ? 'Payable (Shop owes supplier)' : 'Settled'}
@@ -999,8 +1000,8 @@ export const PartiesView: React.FC<PartiesViewProps> = ({ mode, currentUser, onB
                           <th className="p-2.5">Date</th>
                           <th className="p-2.5">Transaction Type</th>
                           <th className="p-2.5">Reference #</th>
-                          <th className="p-2.5 text-right">Debit (QAR)</th>
-                          <th className="p-2.5 text-right">Credit (QAR)</th>
+                          <th className="p-2.5 text-right">Debit ({normalizeCurrencyCode(erpStore.settings?.currency)})</th>
+                          <th className="p-2.5 text-right">Credit ({normalizeCurrencyCode(erpStore.settings?.currency)})</th>
                         </tr>
                       </thead>
                       <tbody className="divide-y divide-slate-100">
@@ -1087,7 +1088,7 @@ export const PartiesView: React.FC<PartiesViewProps> = ({ mode, currentUser, onB
                     documentTitle="Dues Collection Receipt"
                     pdfFormat={duesPaperFormat === 'A4' ? 'a4' : 'a5'}
                     whatsappPhone={duesReceipt.partyPhone}
-                    whatsappMessage={`${erpStore.settings.shopNameEn} — Dues Collection Receipt ${duesReceipt.receiptNo} (Paid: QAR ${duesReceipt.paidNow.toFixed(2)}, Remaining: QAR ${duesReceipt.remainingBalance.toFixed(2)})`}
+                    whatsappMessage={`${erpStore.settings.shopNameEn} — Dues Collection Receipt ${duesReceipt.receiptNo} (Paid: ${normalizeCurrencyCode(erpStore.settings?.currency)} ${duesReceipt.paidNow.toFixed(2)}, Remaining: ${normalizeCurrencyCode(erpStore.settings?.currency)} ${duesReceipt.remainingBalance.toFixed(2)})`}
                     onPrint={() =>
                       printElementInHiddenIframe(duesReceiptRef.current, {
                         title: duesReceipt.receiptNo,
@@ -1109,9 +1110,9 @@ export const PartiesView: React.FC<PartiesViewProps> = ({ mode, currentUser, onB
                   />
                   <div>Customer: <strong>{duesReceipt.partyName}</strong> ({duesReceipt.partyPhone})</div>
                   <div className="erp-common-summary-box space-y-1.5 tabular-nums">
-                    <div className="flex justify-between"><span>Previous Balance:</span><strong>QAR {duesReceipt.previousBalance.toFixed(2)}</strong></div>
-                    <div className="flex justify-between text-emerald-700"><span>Paid Now ({duesReceipt.paymentMethod}):</span><strong>- QAR {duesReceipt.paidNow.toFixed(2)}</strong></div>
-                    <div className="flex justify-between border-t border-slate-300 pt-1.5 text-sm"><span>Remaining Balance:</span><strong>QAR {duesReceipt.remainingBalance.toFixed(2)}</strong></div>
+                    <div className="flex justify-between"><span>Previous Balance:</span><strong>{normalizeCurrencyCode(erpStore.settings?.currency)} {duesReceipt.previousBalance.toFixed(2)}</strong></div>
+                    <div className="flex justify-between text-emerald-700"><span>Paid Now ({duesReceipt.paymentMethod}):</span><strong>- {normalizeCurrencyCode(erpStore.settings?.currency)} {duesReceipt.paidNow.toFixed(2)}</strong></div>
+                    <div className="flex justify-between border-t border-slate-300 pt-1.5 text-sm"><span>Remaining Balance:</span><strong>{normalizeCurrencyCode(erpStore.settings?.currency)} {duesReceipt.remainingBalance.toFixed(2)}</strong></div>
                   </div>
                   <div className="text-[11px] text-slate-600">Ref: {duesReceipt.reference} • Received By: {duesReceipt.receivedBy}</div>
                   <UnifiedPrintFooter
@@ -1149,7 +1150,7 @@ export const PartiesView: React.FC<PartiesViewProps> = ({ mode, currentUser, onB
 
             <div className="space-y-3 text-xs">
               <div>
-                <label className="text-slate-600 dark:text-slate-400 block mb-1 font-semibold">{t('Amount (QAR)')} *</label>
+                <label className="text-slate-600 dark:text-slate-400 block mb-1 font-semibold">{`${t('Amount')} (${normalizeCurrencyCode(erpStore.settings?.currency)})`} *</label>
                 <input
                   type="number"
                   step="0.01"
@@ -1274,7 +1275,6 @@ export const PartiesView: React.FC<PartiesViewProps> = ({ mode, currentUser, onB
                   <PhoneNumberInput
                     value={newPhone}
                     onChange={setNewPhone}
-                    defaultCountryCode={erpStore.settings.defaultWhatsappCountryCode || DEFAULT_PHONE_COUNTRY_CODE}
                     required
                     ariaLabel={t('Mobile Phone')}
                   />
@@ -1311,7 +1311,7 @@ export const PartiesView: React.FC<PartiesViewProps> = ({ mode, currentUser, onB
                   </select>
                 </div>
                 <div>
-                  <label className="text-slate-600 dark:text-slate-400 block mb-1 font-semibold">{t('Opening (QAR)')}</label>
+                  <label className="text-slate-600 dark:text-slate-400 block mb-1 font-semibold">{`${t('Opening')} (${normalizeCurrencyCode(erpStore.settings?.currency)})`}</label>
                   <input type="number" step="0.01" value={newOpeningBalance} onChange={(e) => setNewOpeningBalance(parseFloat(e.target.value) || 0)} className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl px-2 py-2 text-base md:text-xs text-slate-900 dark:text-white font-mono" />
                 </div>
                 <div>

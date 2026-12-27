@@ -18,6 +18,21 @@ export function cleanSpecPart(val?: string | null): string {
   return s;
 }
 
+const IGNORED_COLOR_RE =
+  /^(standard|no\s*color|unspecified|none|null|undefined|n\/?a|-|—)$/i;
+
+/**
+ * Cleans optional product color for storage/display:
+ * - Preserves any real color entered by the user (e.g. "Black", "Titanium Blue").
+ * - Returns "" for empty or legacy placeholder values ("Standard", "No Color", "Unspecified", "None", "N/A").
+ */
+export function cleanDisplayColor(color?: string | null): string {
+  if (color === null || color === undefined) return '';
+  const s = String(color).trim();
+  if (!s || IGNORED_COLOR_RE.test(s)) return '';
+  return s;
+}
+
 function escapeRegExp(str: string): string {
   return str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
@@ -216,36 +231,44 @@ export function stripVariantSpecFromTitle(
 }
 
 /**
- * Extracts a standalone '5G' or '4G' network tag from a string (e.g. model or product name).
+ * Extracts the latest 5G or 4G network tag present in a product/model string.
  */
-export function extractNetworkTagFromText(text?: string | null): '5G' | '4G' | '' {
+export function extractNetworkTag(text?: string | null): '5G' | '4G' | '' {
   const s = String(text || '').trim();
   if (!s) return '';
-  if (/(?:^|[\s(/+,|\-·•])5g(?=$|[\s)/+,|\-·•])/i.test(s)) return '5G';
-  if (/(?:^|[\s(/+,|\-·•])4g(?=$|[\s)/+,|\-·•])/i.test(s)) return '4G';
+  const matches = s.match(/(?:^|[\s/(\-_])(5g|4g)(?=$|[\s/)\-_])/gi);
+  if (!matches || matches.length === 0) return '';
+  const last = matches[matches.length - 1].toUpperCase();
+  if (last.includes('5G')) return '5G';
+  if (last.includes('4G')) return '4G';
   return '';
 }
 
 /**
- * Ensures any 4G / 5G network tag present in `model` is preserved cleanly in `baseName`
- * without duplicating an already-present 4G or 5G token.
+ * Ensures any 4G / 5G tag present in `model` is consistently included in `baseName`
+ * (without duplicating it) and normalized to uppercase `4G` / `5G`.
  */
 export function ensureNetworkTagInName(
   baseName?: string | null,
   model?: string | null
 ): string {
-  const cleanName = String(baseName || '').trim();
-  if (!cleanName) return '';
-  const modelNet = extractNetworkTagFromText(model);
-  if (!modelNet) return cleanName;
-  if (extractNetworkTagFromText(cleanName)) return cleanName;
-  return `${cleanName} ${modelNet}`;
+  const raw = String(baseName || '').trim();
+  if (!raw) return '';
+  const normalizedBase = raw.replace(/(^|[\s/(\-_])(5g|4g)(?=$|[\s/)\-_])/gi, (_, pre, tag) => `${pre}${String(tag).toUpperCase()}`);
+  const baseTag = extractNetworkTag(normalizedBase);
+  const modelTag = extractNetworkTag(model);
+  if (!modelTag) return normalizedBase;
+  if (baseTag) {
+    // If base already has 4G or 5G, keep it normalized
+    return normalizedBase;
+  }
+  return `${normalizedBase} ${modelTag}`.replace(/\s{2,}/g, ' ').trim();
 }
 
 /**
- * Formats a product's display name with 4G/5G (from `model` if not already in name)
- * AND BOTH RAM and Storage whenever available:
- * e.g. "Samsung A35" + model="A35 5G", ram="8GB", storage="128GB" -> "Samsung A35 5G (8GB / 128GB)"
+ * Formats a product's display name with 4G/5G (when present on name or model)
+ * and BOTH RAM and Storage whenever available:
+ * e.g. "Samsung A35" + model="A35 5G" + ram="8GB", storage="128GB" -> "Samsung A35 5G (8GB / 128GB)"
  *      "METROLA G06 (64GB)" + ram="4GB", storage="64GB" -> "METROLA G06 (4GB / 64GB)"
  *      "iPhone 15 Pro" + storage="256GB" -> "iPhone 15 Pro (256GB)"
  *      "USB Cable" -> "USB Cable"
@@ -263,12 +286,12 @@ export function formatProductDisplayName(
 
   const parsed = parseRamStorage(ram, storage, storageRam);
   const spec = formatRamStorage(parsed.ram, parsed.storage, undefined, separator);
-  if (!spec) {
-    return ensureNetworkTagInName(rawName, model);
-  }
+  if (!spec) return ensureNetworkTagInName(rawName, model);
 
-  const strippedBase = stripVariantSpecFromTitle(rawName, parsed.ram, parsed.storage, storageRam);
-  const cleanBase = ensureNetworkTagInName(strippedBase, model);
+  const cleanBase = ensureNetworkTagInName(
+    stripVariantSpecFromTitle(rawName, parsed.ram, parsed.storage, storageRam),
+    model
+  );
   const hasRamAlready = !parsed.ram || hasWholeSpecToken(cleanBase, parsed.ram);
   const hasStorageAlready = !parsed.storage || hasWholeSpecToken(cleanBase, parsed.storage);
   if (hasRamAlready && hasStorageAlready) {

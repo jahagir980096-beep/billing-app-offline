@@ -20,11 +20,14 @@ import { BarcodeSvg, UNIFIED_LABEL_FONT_FAMILY } from './BarcodeSvg';
 import { cleanBarcodeSpecPart, sanitizeEnglishShopName } from '../utils/qrCode';
 import { CurrencyCode, BranchBarcodePrinterConfig, EmployeeUser } from '../types/erp';
 import { erpStore } from '../services/erpStore';
+import { normalizeCurrencyCode } from '../utils/countryRules';
 import { resolveTranslatedName } from '../services/autoTranslate';
 import { DEFAULT_PRICE_CODE_MAPPING, isAdminRole, normalizeDisplayedPriceCode } from '../services/security';
 import { printHtmlInHiddenIframe } from '../utils/directPrint';
 import { useLanguage } from '../i18n/LanguageContext';
 import {
+  cleanDisplayColor,
+  ensureNetworkTagInName,
   formatRamStorage,
   parseRamStorage,
   stripVariantSpecFromTitle,
@@ -329,18 +332,20 @@ export function sanitizeNumericSellingPrice(
   return Math.round(num * 100) / 100;
 }
 
-export function formatStrictStickerPrice(amount: number, currency: CurrencyCode = 'QAR'): string {
+export function formatStrictStickerPrice(amount: number, currency?: CurrencyCode): string {
   if (!Number.isFinite(amount) || amount <= 0) return '';
-  const converted = erpStore.convertFromBaseQar(amount, currency);
+  const activeCurrency = normalizeCurrencyCode(currency || erpStore.settings?.currency);
+  const converted = erpStore.convertFromBaseQar(amount, activeCurrency);
   const formatted = converted.toLocaleString('en-US', {
     minimumFractionDigits: 2,
     maximumFractionDigits: 2,
   });
-  return `${currency} ${formatted}`;
+  return `${activeCurrency} ${formatted}`;
 }
 
-export function formatZeroStickerPrice(currency: CurrencyCode = 'QAR'): string {
-  return `${currency || 'QAR'} 00.00`;
+export function formatZeroStickerPrice(currency?: CurrencyCode): string {
+  const activeCurrency = normalizeCurrencyCode(currency || erpStore.settings?.currency);
+  return `${activeCurrency} 00.00`;
 }
 
 export function stripSpecFromTitle(nameEn: string, spec: string): string {
@@ -405,15 +410,20 @@ export function buildUnifiedStickerItem(
     itemCode?: string;
     productCode?: string;
     sku?: string;
+    itemType?: string;
+    model?: string;
     color?: string;
     warrantyPeriod?: string;
     distributorName?: string;
     currency?: CurrencyCode;
   },
   priceMap: Record<string, string> = erpStore.settings.priceCodeMapping || DEFAULT_PRICE_CODE_MAPPING,
-  currency: CurrencyCode = erpStore.settings.currency || 'QAR'
+  currency: CurrencyCode = normalizeCurrencyCode(erpStore.settings?.currency)
 ): UnifiedStickerItem {
-  const nameEn = (raw.nameEn || raw.productName || raw.description || 'Product').trim();
+  const nameEn = ensureNetworkTagInName(
+    (raw.nameEn || raw.productName || raw.description || 'Product').trim(),
+    raw.model
+  );
   const arabicName = resolveTranslatedName(
     nameEn,
     'ar',
@@ -680,9 +690,12 @@ export function buildUnifiedStickerItem(
     distributorName: resolvedDistributorName,
     barcode: canonicalBarcode,
     itemCode,
-    color: raw.color,
+    color:
+      raw.itemType === 'mobile' && erpStore.settings.mobileColorEnabled === false
+        ? undefined
+        : cleanDisplayColor(raw.color) || undefined,
     warrantyPeriod: raw.warrantyPeriod,
-    currency: currency || raw.currency,
+    currency: normalizeCurrencyCode(currency || erpStore.settings?.currency),
   };
 }
 
@@ -711,8 +724,8 @@ export function toZebraRenderableItem(
     ram: item.ram,
     storage: item.storage,
     priceCode: canViewPricePoints ? item.priceCode : undefined,
-    sellingPriceText: effectivePrice > 0 ? formatStrictStickerPrice(effectivePrice, erpStore.settings.currency || item.currency || 'QAR') : '',
-    currency: erpStore.settings.currency || item.currency || 'QAR',
+    sellingPriceText: effectivePrice > 0 ? formatStrictStickerPrice(effectivePrice, normalizeCurrencyCode(erpStore.settings?.currency)) : '',
+    currency: normalizeCurrencyCode(erpStore.settings?.currency),
     distributorName: item.distributorName?.trim() || undefined,
     barcode: item.barcode,
     itemCode: safeFallbackItemCode || undefined,
@@ -1228,7 +1241,7 @@ export const BarcodeSizeControlsBar: React.FC<BarcodeSizeControlsBarProps> = ({
 
       {/* Real Zebra GC420t Print Clarity & Calibration Controls (affects BOTH live preview & real printer output) */}
       <details className="rounded-xl border border-pink-100 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-900/60 p-2.5">
-        <summary className="cursor-pointer text-[11px] font-bold text-[#0F766E] dark:text-[#F8B4CB] flex items-center gap-1.5 select-none">
+        <summary className="cursor-pointer text-[11px] font-bold text-[#7D1747] dark:text-[#F8B4CB] flex items-center gap-1.5 select-none">
           <Sliders className="w-3.5 h-3.5" />
           {t('Print Clarity & Calibration (English / Arabic Fonts, Darkness, Density, Margins, Scale)')}
         </summary>
@@ -1551,7 +1564,7 @@ export const ZebraMediaSettingsPanel: React.FC<ZebraMediaSettingsPanelProps> = (
                 transport: hwRes.transport === 'windows_raw_usb' ? 'Windows EXE Raw USB' : hwRes.transport,
                 summary,
               })
-            : t('Saved setting ({summary}), but Web Browser cannot switch Zebra USB hardware directly. Open Billing App Windows EXE app for 1-click Direct Thermal / Thermal Transfer switching (or download .ZPL).', {
+            : t('Saved setting ({summary}), but Web Browser cannot switch Zebra USB hardware directly. Open MY ERP SHOP Windows EXE app for 1-click Direct Thermal / Thermal Transfer switching (or download .ZPL).', {
                 summary,
               }),
         });
@@ -1714,7 +1727,7 @@ export const ZebraMediaSettingsPanel: React.FC<ZebraMediaSettingsPanelProps> = (
         <div className="px-2.5 py-1.5 rounded-lg bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800/60 text-[10.5px] font-semibold text-amber-900 dark:text-amber-200 flex items-start gap-1.5">
           <AlertTriangle className="w-3.5 h-3.5 shrink-0 mt-0.5 text-amber-600 dark:text-amber-400" />
           <span>
-            {t('Web Browser Note: Chrome/Edge cannot directly switch Zebra USB hardware between Direct Thermal & Thermal Transfer. Use the Billing App Windows EXE app for real 1-click USB hardware switching (or use Download .ZPL).')}
+            {t('Web Browser Note: Chrome/Edge cannot directly switch Zebra USB hardware between Direct Thermal & Thermal Transfer. Use the MY ERP SHOP Windows EXE app for real 1-click USB hardware switching (or use Download .ZPL).')}
           </span>
         </div>
       )}
@@ -1877,10 +1890,11 @@ export const UnifiedBarcodeStickerCard: React.FC<UnifiedBarcodeStickerCardProps>
       : item.sellingPrice && item.sellingPrice > 0
       ? item.sellingPrice
       : 0;
+  const activeStickerCurrency = normalizeCurrencyCode(erpStore.settings?.currency);
   const priceText = cfg.showSellingPrice
     ? effectivePrice > 0
-      ? formatStrictStickerPrice(effectivePrice, erpStore.settings.currency || item.currency || 'QAR')
-      : formatZeroStickerPrice(erpStore.settings.currency || item.currency || 'QAR')
+      ? formatStrictStickerPrice(effectivePrice, activeStickerCurrency)
+      : formatZeroStickerPrice(activeStickerCurrency)
     : '';
   const showCodeValue = cfg.showPriceCode && canViewPricePoints && Boolean(item.priceCode);
   const canonicalBarcode = (item.barcode || item.itemCode || '000001').trim();

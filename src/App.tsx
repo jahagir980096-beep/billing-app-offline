@@ -78,6 +78,7 @@ import {
   saveAuthSession,
   updateAuthSessionBranch,
   clearAuthSession,
+  clearRememberedLoginHint,
   DEFAULT_USER_PREFERENCES,
 } from './services/security';
 import { getQatarNowIso, getQatarTodayYmd } from './utils/qatarDate';
@@ -153,7 +154,7 @@ import { StockAdjustmentsView } from './components/StockAdjustmentsView';
 import { BarcodeScannerModal } from './components/BarcodeScannerModal';
 import { OfflineIndicator } from './components/OfflineIndicator';
 import { PWAInstallButton } from './components/PWAInstallButton';
-import { OFFLINE_ONLY_MODE, SINGLE_BRANCH_MODE, MAX_ACTIVE_BRANCHES } from './config/offlineAppConfig';
+import { NotificationBell } from './components/NotificationBell';
 import { ToastContainer } from './components/ToastContainer';
 import { SaveStatusBar } from './components/SaveStatusBar';
 import { DesktopUpdateBanner } from './components/DesktopUpdateBanner';
@@ -250,11 +251,6 @@ export default function App() {
   const [isGlobalScannerOpen, setIsGlobalScannerOpen] = useState(false);
   const [isShortcutsHelpOpen, setIsShortcutsHelpOpen] = useState(false);
   const [isGlobalSearchOpen, setIsGlobalSearchOpen] = useState(false);
-  const [superAdminSwitchOpen, setSuperAdminSwitchOpen] = useState(false);
-  const [switchAdminUser, setSwitchAdminUser] = useState('');
-  const [switchAdminPass, setSwitchAdminPass] = useState('');
-  const [switchAdminShowPass, setSwitchAdminShowPass] = useState(false);
-  const [switchAdminError, setSwitchAdminError] = useState<string | null>(null);
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [desktopSidebarVisible, setDesktopSidebarVisible] = useState<boolean>(() => {
     try {
@@ -345,7 +341,7 @@ export default function App() {
     root.style.colorScheme = isDark ? 'dark' : 'light';
     const metaTheme = document.querySelector('meta[name="theme-color"]');
     if (metaTheme) {
-      metaTheme.setAttribute('content', isDark ? '#18202c' : '#EDF5F5');
+      metaTheme.setAttribute('content', isDark ? '#18202c' : '#F7F0EB');
     }
   };
 
@@ -681,8 +677,8 @@ export default function App() {
       } catch {}
       if (currentUser || hasPendingSync()) {
         const msg = hasPendingSync()
-          ? 'Billing App is still syncing. Are you sure you want to close this window?'
-          : 'Are you sure you want to close Billing App? Use Exit & Backup to save a backup before closing.';
+          ? 'MY ERP SHOP is still syncing. Are you sure you want to close this window?'
+          : 'Are you sure you want to close MY ERP SHOP? Use Exit & Backup to save a backup before closing.';
         e.preventDefault();
         e.returnValue = msg;
         return msg;
@@ -716,7 +712,7 @@ export default function App() {
       ? desktopBridge.onCloseBlockedWhileLoggedIn(() => {
           if (currentUser && !logoutInProgressRef.current) {
             setLogoutNotice(
-              t('Please logout first before closing Billing App. Direct X close is locked while logged in.')
+              t('Please logout first before closing MY ERP SHOP. Direct X close is locked while logged in.')
             );
             setLogoutModalOpen(true);
           }
@@ -768,7 +764,7 @@ export default function App() {
       if (cancelled || inFlight) return;
       if (!canPersistSafeSnapshot()) return;
       const now = Date.now();
-      if (now - lastContinuousSaveAt < 2_000) return;
+      if (now - lastContinuousSaveAt < 3_500) return;
 
       inFlight = true;
       lastContinuousSaveAt = now;
@@ -790,7 +786,7 @@ export default function App() {
       changeDebounceTimer = window.setTimeout(() => {
         changeDebounceTimer = null;
         void runContinuousSilentBackup();
-      }, 2_000);
+      }, 4_000);
     };
 
     const maybeRunDailyBackup = async (fromActivity: boolean) => {
@@ -1402,54 +1398,6 @@ export default function App() {
     setActiveModule('dashboard');
   };
 
-  const openSuperAdminSwitchModal = () => {
-    setSwitchAdminError(null);
-    setSwitchAdminUser('');
-    setSwitchAdminPass('');
-    setSwitchAdminShowPass(false);
-    setSuperAdminSwitchOpen(true);
-  };
-
-  const closeSuperAdminSwitchModal = () => {
-    setSuperAdminSwitchOpen(false);
-    setSwitchAdminError(null);
-    setSwitchAdminPass('');
-    setSwitchAdminShowPass(false);
-  };
-
-  const handleSuperAdminSwitchSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    setSwitchAdminError(null);
-    const identifier = switchAdminUser.trim();
-    if (!identifier || !switchAdminPass) {
-      setSwitchAdminError(t('Please enter Super Admin username and password.'));
-      return;
-    }
-    try {
-      const adminUser = erpStore.authenticateAdmin(identifier, switchAdminPass);
-      if (!isSuperAdmin(adminUser.role)) {
-        setSwitchAdminError(t('Only Super Admin credentials can unlock full access.'));
-        return;
-      }
-      if (currentUser) {
-        erpStore.addAuditLog(
-          'SWITCH_TO_SUPER_ADMIN',
-          'security',
-          adminUser.id,
-          `Switched directly from ${currentUser.name} (${currentUser.role}) to Super Admin ${adminUser.name}`,
-          adminUser.name,
-          adminUser.role,
-          erpStore.activeBranchId
-        );
-      }
-      closeSuperAdminSwitchModal();
-      setSwitchAdminUser('');
-      handleAuthenticated(adminUser, 'admin', erpStore.getDefaultBranchId(), true);
-    } catch (err: any) {
-      setSwitchAdminError(err?.message || t('Invalid Super Admin username or password.'));
-    }
-  };
-
   const executeLogoutDirect = () => {
     if (currentUser) {
       erpStore.addAuditLog(
@@ -1466,10 +1414,21 @@ export default function App() {
     getDesktopExcelBackupBridge()?.setLogoutCloseGuard?.(false);
     sessionBranchRestoredForUserRef.current = null;
     clearAuthSession();
+    clearRememberedLoginHint();
     clearAllViewStates();
     lastClickedSidebarModuleRef.current = null;
     void erpStore.clearActiveFirestoreSession();
     erpStore.openedBranchId = null;
+    if (typeof window !== 'undefined') {
+      try {
+        const cleanUrl = window.location.pathname || '/';
+        if (window.location.search || window.location.hash) {
+          window.history.replaceState(null, '', cleanUrl);
+        }
+      } catch {
+        // Ignore history restrictions in Electron/Capacitor file:// origins
+      }
+    }
     setAdminPortalTarget(null);
     setPortalExitConfirm(null);
     setPendingSession(null);
@@ -1543,7 +1502,7 @@ export default function App() {
     setLogoutFallbackReady(false);
     setLocalBackupState('saving');
     setCloudBackupState('idle');
-    setLogoutStageMessage('Saving Local ZIP & IndexedDB Backup...');
+    setLogoutStageMessage('1/2 Saving Local JSON & IndexedDB Backup...');
     let savingToastId: string | undefined;
     let terminalEmitted = false;
     let localDone = false;
@@ -1551,7 +1510,7 @@ export default function App() {
     let localFileName = '';
     let localFolderName = '';
     try {
-      savingToastId = emitSaveStatus('saving', 'Saving Local Backup Before Exit… Please Wait');
+      savingToastId = emitSaveStatus('saving', 'Saving Local & Firestore Backup Before Exit… Please Wait');
 
       // Step 1: Flush audit logs & full IndexedDB snapshot (bounded timeout)
       await withBoundedTimeout(erpStore.flushAuditLogBatch(), 3000, undefined);
@@ -1559,7 +1518,7 @@ export default function App() {
 
       // Step 1B: Guaranteed Local Full ZIP Backup (database.json + verified Excel .xlsx inside one .zip)
       const jsonSnapshot = erpStore.exportFullDatabase();
-      const backupFileName = buildZipBackupFileName('BILLING_APP_ExitBackup');
+      const backupFileName = buildZipBackupFileName('MY_ERP_SHOP_ExitBackup');
       const localRes = await withBoundedTimeout(
         writeZipBackupToLocalFolder(jsonSnapshot, {
           allowDownloadFallback: true,
@@ -1595,27 +1554,85 @@ export default function App() {
       }
       setLocalBackupState(localDone ? 'done' : 'error');
 
-      // Final IndexedDB snapshot flush so local backup metadata is safely persisted
+      // Step 2: Online Firestore Cloud Backup (flush pending offline queue + save Firestore backup doc)
+      setCloudBackupState('saving');
+      setLogoutStageMessage('2/2 Syncing & Saving Online Firestore Cloud Backup...');
+      let firestoreSynced = false;
+      let queuedOffline = false;
+      const canCreateBackupRecord = !isReadOnlySupervisor(currentUser.role) && currentUser.role !== 'driver';
+
+      if (erpStore.isOnline) {
+        await withBoundedTimeout(erpStore.flushOfflineQueue(), 12000, undefined);
+        if (canCreateBackupRecord) {
+          const cloudRec = await withBoundedTimeout(
+            erpStore.createCloudBackup('manual', currentUser.name, currentUser.role),
+            25000,
+            null
+          );
+          if (cloudRec) {
+            firestoreSynced = true;
+            setCloudBackupState('done');
+          } else {
+            // Firestore failed while online — safely queue offline copy in IndexedDB, but DO NOT auto-exit silently
+            await withBoundedTimeout(
+              erpStore.queueOfflineCloudBackup('manual', currentUser.name, currentUser.role),
+              3000,
+              null
+            );
+            queuedOffline = true;
+            setCloudBackupState('error');
+          }
+        } else {
+          firestoreSynced = erpStore.getPendingSyncCount() === 0;
+          setCloudBackupState(firestoreSynced ? 'done' : 'error');
+        }
+      } else {
+        // Device is genuinely offline — queue cloud backup into IndexedDB so it auto-syncs when reconnected
+        if (canCreateBackupRecord) {
+          await withBoundedTimeout(
+            erpStore.queueOfflineCloudBackup('manual', currentUser.name, currentUser.role),
+            3000,
+            null
+          );
+        }
+        queuedOffline = true;
+        setCloudBackupState('queued');
+      }
+
+      // Final IndexedDB snapshot flush so backup metadata / offline queue is safely persisted
       await withBoundedTimeout(erpStore.flushOfflineSnapshotNow(), 3000, false);
 
+      // STRICT BLOCKING CHECK:
+      // Online exit requires BOTH Local JSON AND Online Firestore Cloud Backup to succeed.
+      // Offline exit requires BOTH Local JSON AND IndexedDB Offline Queue to succeed.
       if (!localDone) {
         terminalEmitted = true;
-        emitSaveStatus('failed', 'Local backup failed — please retry before exiting.');
-        setLogoutNotice('Local ZIP backup failed to write. Please click "Retry Local Backup & Exit" or select a writable backup folder.');
-        setLogoutFallbackReady(true);
+        emitSaveStatus('failed', 'Local JSON backup failed — please retry before exiting.');
+        setLogoutNotice('Local JSON backup failed to write. Please click "Retry Dual Backup" or select a writable backup folder.');
+        return;
+      }
+
+      if (erpStore.isOnline && !firestoreSynced) {
+        const failureDetail = erpStore.lastBackupError ? ` (${erpStore.lastBackupError})` : '';
+        terminalEmitted = true;
+        emitSaveStatus('failed', `Online Firestore backup did not finish${failureDetail}`);
+        setLogoutNotice(
+          `Local JSON backup is saved and a copy was queued in IndexedDB, but Online Firestore Cloud Backup did not finish${failureDetail}. Click "Retry Dual Backup" to complete cloud sync before exiting.`
+        );
+        setLogoutFallbackReady(queuedOffline || !canCreateBackupRecord);
         return;
       }
 
       terminalEmitted = true;
-      emitSaveStatus('saved', 'Local backup saved safely.');
       executeLogoutDirect();
     } catch {
       await withBoundedTimeout(erpStore.flushOfflineSnapshotNow(), 2500, false);
       setLocalBackupState(localDone ? 'done' : 'error');
+      setCloudBackupState('error');
       terminalEmitted = true;
-      emitSaveStatus('failed', 'Local backup interrupted — click Retry Local Backup before exiting');
-      setLogoutNotice('Local backup was interrupted. Click "Retry Local Backup & Exit" to complete local backup.');
-      setLogoutFallbackReady(true);
+      emitSaveStatus('failed', 'Backup interrupted — click Retry Dual Backup before exiting');
+      setLogoutNotice('Dual backup was interrupted. Click "Retry Dual Backup" to complete Local JSON & Firestore backup.');
+      setLogoutFallbackReady(localDone);
     } finally {
       if (!terminalEmitted && savingToastId) {
         clearSaveStatus(savingToastId);
@@ -1626,13 +1643,13 @@ export default function App() {
     }
   };
 
-  // Shared Safe Exit & Local Backup Confirmation Modal (Offline Edition)
+  // Shared Safe Exit & Dual Backup Confirmation Modal (identical across Branch, Admin, Supervisor & Driver portals)
   const renderExitBackupModal = () =>
     logoutModalOpen ? (
       <div className="fixed inset-0 z-[90] flex items-center justify-center bg-slate-900/65 liquid-glass-backdrop p-4 no-print">
         <div className="liquid-glass-modal border border-slate-300/80 dark:border-slate-700/70 rounded-2xl max-w-md w-full p-6 space-y-4 text-xs">
           <div className="flex items-start gap-3">
-            <div className="w-10 h-10 rounded-xl bg-teal-100 dark:bg-teal-950 text-teal-700 dark:text-teal-300 flex items-center justify-center shrink-0">
+            <div className="w-10 h-10 rounded-xl bg-cyan-100 dark:bg-cyan-950 text-cyan-700 dark:text-cyan-300 flex items-center justify-center shrink-0">
               <BackupIcon className="w-5 h-5" />
             </div>
             <div className="space-y-1">
@@ -1640,7 +1657,7 @@ export default function App() {
                 {t('Exit & Backup Confirmation')}
               </h3>
               <p className="text-slate-600 dark:text-slate-300 leading-relaxed">
-                {t('Are you sure you want to exit Billing App? Back up your latest business data to your local PC folder before closing.')}
+                {t('Are you sure you want to exit MY ERP SHOP? Back up your latest business data to your local PC folder and Firebase Cloud before closing.')}
               </p>
             </div>
           </div>
@@ -1671,12 +1688,12 @@ export default function App() {
 
           <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 space-y-2">
             <div className="text-[10px] uppercase font-black tracking-wider text-slate-500 dark:text-slate-400">
-              {t('Local Auto-Backup Before Exit')}
+              {t('Strict Dual Auto-Backup Before Exit')}
             </div>
             <div className="flex items-center justify-between gap-2">
               <span className="font-bold text-slate-800 dark:text-slate-200 flex items-center gap-1.5">
                 {localBackupState === 'saving' ? (
-                  <Loader2 className="w-3.5 h-3.5 animate-spin text-teal-600 dark:text-teal-400" />
+                  <Loader2 className="w-3.5 h-3.5 animate-spin text-cyan-600 dark:text-cyan-400" />
                 ) : localBackupState === 'done' ? (
                   <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
                 ) : localBackupState === 'error' ? (
@@ -1684,7 +1701,7 @@ export default function App() {
                 ) : (
                   <Folder className="w-3.5 h-3.5 text-slate-400" />
                 )}
-                {t('Local ZIP & IndexedDB Backup')}
+                {t('1. Local JSON & IndexedDB Backup')}
               </span>
               <span
                 className={`text-[10px] font-black uppercase ${
@@ -1693,7 +1710,7 @@ export default function App() {
                     : localBackupState === 'error'
                     ? 'text-rose-600 dark:text-rose-400'
                     : localBackupState === 'saving'
-                    ? 'text-teal-600 dark:text-teal-400'
+                    ? 'text-cyan-600 dark:text-cyan-400'
                     : 'text-slate-400'
                 }`}
               >
@@ -1703,19 +1720,60 @@ export default function App() {
                   ? t('Saving...')
                   : localBackupState === 'error'
                   ? t('Retry Needed')
-                  : t('Ready')}
+                  : t('Required')}
+              </span>
+            </div>
+            <div className="flex items-center justify-between gap-2">
+              <span className="font-bold text-slate-800 dark:text-slate-200 flex items-center gap-1.5">
+                {cloudBackupState === 'saving' ? (
+                  <Loader2 className="w-3.5 h-3.5 animate-spin text-cyan-600 dark:text-cyan-400" />
+                ) : cloudBackupState === 'done' ? (
+                  <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
+                ) : cloudBackupState === 'queued' ? (
+                  <CloudOff className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400" />
+                ) : cloudBackupState === 'error' ? (
+                  <AlertTriangle className="w-3.5 h-3.5 text-rose-600 dark:text-rose-400" />
+                ) : (
+                  <Cloud className="w-3.5 h-3.5 text-slate-400" />
+                )}
+                {t('2. Online Firestore Cloud Backup')}
+              </span>
+              <span
+                className={`text-[10px] font-black uppercase ${
+                  cloudBackupState === 'done'
+                    ? 'text-emerald-600 dark:text-emerald-400'
+                    : cloudBackupState === 'queued'
+                    ? 'text-amber-600 dark:text-amber-400'
+                    : cloudBackupState === 'error'
+                    ? 'text-rose-600 dark:text-rose-400'
+                    : cloudBackupState === 'saving'
+                    ? 'text-cyan-600 dark:text-cyan-400'
+                    : 'text-slate-400'
+                }`}
+              >
+                {cloudBackupState === 'done'
+                  ? t('Completed')
+                  : cloudBackupState === 'queued'
+                  ? t('Queued Offline')
+                  : cloudBackupState === 'saving'
+                  ? t('Syncing...')
+                  : cloudBackupState === 'error'
+                  ? t('Retry Needed')
+                  : erpStore.isOnline
+                  ? t('Required')
+                  : t('Offline Queue')}
               </span>
             </div>
           </div>
 
           {logoutBusy && (
-            <div className="p-3.5 rounded-xl bg-teal-50 dark:bg-teal-950/70 border border-teal-300 dark:border-teal-700 text-teal-900 dark:text-teal-100 space-y-1.5">
+            <div className="p-3.5 rounded-xl bg-cyan-50 dark:bg-cyan-950/70 border border-cyan-300 dark:border-cyan-700 text-cyan-900 dark:text-cyan-100 space-y-1.5">
               <div className="flex items-center gap-2 font-black text-xs">
-                <Loader2 className="w-4 h-4 animate-spin text-teal-600 dark:text-teal-400 shrink-0" />
-                <span>{t('Saving Local Backup Before Exit… Please Wait')}</span>
+                <Loader2 className="w-4 h-4 animate-spin text-cyan-600 dark:text-cyan-400 shrink-0" />
+                <span>{t('Saving Local & Firestore Backup Before Exit… Please Wait')}</span>
               </div>
               {logoutStageMessage && (
-                <div className="text-[11px] font-semibold text-teal-700 dark:text-teal-300 ps-6">
+                <div className="text-[11px] font-semibold text-cyan-700 dark:text-cyan-300 ps-6">
                   {t(logoutStageMessage)}
                 </div>
               )}
@@ -1738,10 +1796,10 @@ export default function App() {
               {logoutBusy ? <Loader2 className="w-4 h-4 animate-spin shrink-0" /> : <BackupIcon className="w-4 h-4 shrink-0" />}
               <span>
                 {logoutBusy
-                  ? t('Saving Local Backup Before Exit… Please Wait')
-                  : localBackupState === 'error'
-                  ? t('Retry Local Backup & Exit')
-                  : t('YES – Save Local Backup & Exit')}
+                  ? t('Saving Local & Firestore Backup Before Exit… Please Wait')
+                  : cloudBackupState === 'error' || localBackupState === 'error'
+                  ? t('Retry Dual Backup & Exit')
+                  : t('YES – Run Dual Backup & Exit')}
               </span>
             </button>
             {logoutFallbackReady && !logoutBusy && (
@@ -1750,7 +1808,7 @@ export default function App() {
                 onClick={executeLogoutDirect}
                 className="w-full py-2 px-4 rounded-xl bg-amber-600 hover:bg-amber-500 text-white font-bold transition"
               >
-                {t('Exit Now')}
+                {t('Exit Now (Local JSON Saved & Cloud Queued Offline)')}
               </button>
             )}
             <button
@@ -1764,7 +1822,7 @@ export default function App() {
               }}
               className="w-full py-2 px-4 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 disabled:opacity-40 text-slate-800 dark:text-slate-200 font-bold transition"
             >
-              {t('CANCEL – Stay in Billing App')}
+              {t('CANCEL – Stay in MY ERP SHOP')}
             </button>
           </div>
         </div>
@@ -1861,34 +1919,37 @@ export default function App() {
     const userIsAdmin = isAdminRole(user.role);
     if (userIsSuper) return true;
     const key = resolvePermissionKey(moduleId);
+    if (
+      user.role === 'salesman' &&
+      (moduleId === 'warranty_collection' || moduleId === 'warranty_diary' || moduleId === 'mobile_service')
+    ) {
+      return true;
+    }
     if (moduleId === 'profit_reports' && !erpStore.canViewProfit(user.role, user)) return false;
-
-    // Helper: strictly verify Super Admin explicitly granted this module (via Custom Role or allowedModules)
-    const hasExplicitGrant = (): boolean => {
-      if (user.customRoleId) {
-        return (
-          erpStore.getEffectiveModuleAccess(user, moduleId, 'view') ||
-          erpStore.getEffectiveModuleAccess(user, key, 'view')
-        );
-      }
-      const granted = Array.isArray(user.allowedModules) ? user.allowedModules : [];
-      return granted.includes(moduleId) || (key !== moduleId && granted.includes(key));
-    };
-
+    if ((moduleId === 'settings' || moduleId === 'software_updates') && canUseLocalUpdateCenter(user)) {
+      return true;
+    }
     if (['branch_management', 'role_management', 'employees', 'audit_logs'].includes(key) && !userIsAdmin) {
-      if (user.customRoleId) {
-        return erpStore.getEffectiveModuleAccess(user, key, 'view');
+      if (user.customRoleId && erpStore.getEffectiveModuleAccess(user, key, 'view')) {
+        return true;
       }
-      const granted = Array.isArray(user.allowedModules) ? user.allowedModules : [];
-      return granted.includes(key);
+      const explicitGranted = Array.isArray(user.allowedModules) ? user.allowedModules : [];
+      return explicitGranted.includes(moduleId) || explicitGranted.includes(key);
     }
     if (moduleId === 'shop_money_access') {
-      return hasExplicitGrant() && erpStore.getShopMoneyAccessPermissionsForUser(user).view;
+      return erpStore.getShopMoneyAccessPermissionsForUser(user).view;
     }
     if (moduleId === 'warranty_diary') {
-      return hasExplicitGrant() && erpStore.getWarrantyDiaryPermissionsForUser(user).view;
+      return erpStore.getWarrantyDiaryPermissionsForUser(user).view;
     }
-    return hasExplicitGrant();
+    if (user.customRoleId) {
+      return erpStore.getEffectiveModuleAccess(user, moduleId, 'view') || erpStore.getEffectiveModuleAccess(user, key, 'view');
+    }
+    // Strict Super Admin enforcement: only modules explicitly granted in allowedModules are shown
+    const granted = Array.isArray(user.allowedModules) ? user.allowedModules : [];
+    if (granted.includes(moduleId)) return true;
+    if (key !== moduleId && granted.includes(key)) return true;
+    return false;
   };
 
   const currentUserAllowedModulesKey =
@@ -1995,12 +2056,9 @@ export default function App() {
       : 'ALL'
     : lockedUserBranchId || erpStore.getDefaultBranchId();
   const isAllBranchesSelected = isAdmin && effectiveHeaderBranchId === 'ALL';
-  const headerSelectableBranchesRaw = isAdmin
+  const headerSelectableBranches = isAdmin
     ? erpStore.branches.filter((b) => !b.isDeleted)
     : erpStore.getAuthorizedBranches(currentUser);
-  const headerSelectableBranches = SINGLE_BRANCH_MODE
-    ? headerSelectableBranchesRaw.slice(0, MAX_ACTIVE_BRANCHES)
-    : headerSelectableBranchesRaw;
   const isDarkActive =
     activePrefs.themeMode === 'dark' ||
     (activePrefs.themeMode === 'system' &&
@@ -2088,7 +2146,7 @@ export default function App() {
           }}
         />
         {isAdmin && (
-          <div className="no-print shrink-0 bg-[#FDF2F6] dark:bg-slate-900 text-[#6B1D42] dark:text-rose-200 px-3 sm:px-4 py-1.5 text-xs flex flex-wrap items-center justify-between gap-2 shadow-2xs border-b border-[#99F6E4] dark:border-slate-800">
+          <div className="no-print shrink-0 bg-[#FDF2F6] dark:bg-slate-900 text-[#6B1D42] dark:text-rose-200 px-3 sm:px-4 py-1.5 text-xs flex flex-wrap items-center justify-between gap-2 shadow-2xs border-b border-[#E9B7C8] dark:border-slate-800">
             <div className="flex items-center gap-2 font-black min-w-0">
               <Truck className="w-4 h-4 text-[#8E335C] dark:text-rose-300 shrink-0" />
               <span className="truncate">
@@ -2099,7 +2157,7 @@ export default function App() {
               <button
                 type="button"
                 onClick={() => setPortalExitConfirm('driver')}
-                className="flex items-center gap-1.5 px-3 py-1 rounded-lg bg-white hover:bg-[#FCE7EF] text-[#0F766E] border border-[#E2AFC3] dark:bg-slate-800 dark:hover:bg-slate-700 dark:text-rose-200 dark:border-slate-700 font-black text-[11px] shadow-2xs liquid-glass-btn-press whitespace-nowrap"
+                className="flex items-center gap-1.5 px-3 py-1 rounded-lg bg-white hover:bg-[#FCE7EF] text-[#7D1747] border border-[#E2AFC3] dark:bg-slate-800 dark:hover:bg-slate-700 dark:text-rose-200 dark:border-slate-700 font-black text-[11px] shadow-2xs liquid-glass-btn-press whitespace-nowrap"
               >
                 <ArrowLeft className={`w-3.5 h-3.5 ${isRtl ? 'rotate-180' : ''}`} />
                 {t('Back to Admin Dashboard')}
@@ -2164,7 +2222,7 @@ export default function App() {
           }}
         />
         {isAdmin && (
-          <div className="no-print shrink-0 bg-[#FDF2F6] dark:bg-slate-900 text-[#6B1D42] dark:text-rose-200 px-3 sm:px-4 py-1.5 text-xs flex flex-wrap items-center justify-between gap-2 shadow-2xs border-b border-[#99F6E4] dark:border-slate-800">
+          <div className="no-print shrink-0 bg-[#FDF2F6] dark:bg-slate-900 text-[#6B1D42] dark:text-rose-200 px-3 sm:px-4 py-1.5 text-xs flex flex-wrap items-center justify-between gap-2 shadow-2xs border-b border-[#E9B7C8] dark:border-slate-800">
             <div className="flex items-center gap-2 font-black min-w-0">
               <ShieldCheck className="w-4 h-4 text-[#8E335C] dark:text-rose-300 shrink-0" />
               <span className="truncate">
@@ -2175,7 +2233,7 @@ export default function App() {
               <button
                 type="button"
                 onClick={() => setPortalExitConfirm('supervisor')}
-                className="flex items-center gap-1.5 px-3 py-1 rounded-lg bg-white hover:bg-[#FCE7EF] text-[#0F766E] border border-[#E2AFC3] dark:bg-slate-800 dark:hover:bg-slate-700 dark:text-rose-200 dark:border-slate-700 font-black text-[11px] shadow-2xs liquid-glass-btn-press whitespace-nowrap"
+                className="flex items-center gap-1.5 px-3 py-1 rounded-lg bg-white hover:bg-[#FCE7EF] text-[#7D1747] border border-[#E2AFC3] dark:bg-slate-800 dark:hover:bg-slate-700 dark:text-rose-200 dark:border-slate-700 font-black text-[11px] shadow-2xs liquid-glass-btn-press whitespace-nowrap"
               >
                 <ArrowLeft className={`w-3.5 h-3.5 ${isRtl ? 'rotate-180' : ''}`} />
                 {t('Back to Admin Dashboard')}
@@ -2261,7 +2319,7 @@ export default function App() {
     { id: 'settings', label: tr.nav.settings, icon: Settings },
     { id: 'audit_logs', label: tr.nav.audit_logs, icon: FileSearch, adminOnly: true },
     { id: 'backup_restore', label: tr.nav.backup_restore, icon: DatabaseBackup },
-    { id: 'software_updates', label: t('Offline Updates (ZIP)'), icon: RefreshCw, adminOnly: true },
+    { id: 'software_updates', label: t('Software Updates'), icon: RefreshCw },
     { id: 'about_me', label: tr.nav.about_me, icon: User },
   ];
 
@@ -2295,9 +2353,12 @@ export default function App() {
   ];
 
   const isAdminOverviewMode = isAdmin && !erpStore.openedBranchId;
+  const isAdminInBranchWorkspace = isAdmin && Boolean(erpStore.openedBranchId);
   const displayedMenuItems = isAdminOverviewMode
     ? menuItems.filter((item) => ADMIN_OVERVIEW_ALLOWED.includes(item.id))
-    : menuItems.filter((item) => !SUPER_ADMIN_OVERVIEW_ONLY.includes(item.id));
+    : isAdminInBranchWorkspace
+    ? menuItems.filter((item) => !SUPER_ADMIN_OVERVIEW_ONLY.includes(item.id))
+    : menuItems;
 
   const isFullScreenWorkspace = FULLSCREEN_MODULES.includes(activeModule);
   const isPosScreenModule = [
@@ -2881,117 +2942,6 @@ export default function App() {
     isAdmin ? erpStore.openedBranchId : null
   );
 
-  const superAdminSwitchModalNode = superAdminSwitchOpen ? (
-    <div
-      className="fixed inset-0 z-[70] flex items-center justify-center bg-slate-900/65 dark:bg-black/75 liquid-glass-backdrop p-4 no-print"
-      onClick={closeSuperAdminSwitchModal}
-    >
-      <div
-        className="liquid-glass-modal border border-teal-300/80 dark:border-teal-700/70 rounded-2xl max-w-md w-full p-6 space-y-4 text-xs shadow-2xl"
-        onClick={(e) => e.stopPropagation()}
-      >
-        <div className="flex items-start justify-between gap-3">
-          <div className="flex items-start gap-3">
-            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-[#0F766E] to-[#134E4A] text-white flex items-center justify-center shrink-0 shadow">
-              <ShieldCheck className="w-5 h-5" />
-            </div>
-            <div className="space-y-0.5">
-              <h3 className="text-base font-black text-slate-900 dark:text-white">
-                {t('Switch to Super Admin')}
-              </h3>
-              <p className="text-[11px] text-slate-600 dark:text-slate-300 leading-relaxed">
-                {t('Enter Super Admin username and password to unlock full access.')}
-              </p>
-            </div>
-          </div>
-          <button
-            type="button"
-            onClick={closeSuperAdminSwitchModal}
-            aria-label={t('Close')}
-            className="w-8 h-8 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 flex items-center justify-center text-slate-600 dark:text-slate-300 shrink-0"
-          >
-            <X className="w-4 h-4" />
-          </button>
-        </div>
-
-        <form onSubmit={handleSuperAdminSwitchSubmit} className="space-y-3">
-          <div className="space-y-1">
-            <label className="block text-[11px] font-bold text-slate-700 dark:text-slate-200">
-              {t('Super Admin Username')}
-            </label>
-            <div className="relative">
-              <User className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
-              <input
-                type="text"
-                autoFocus
-                autoComplete="username"
-                value={switchAdminUser}
-                onChange={(e) => {
-                  setSwitchAdminUser(e.target.value);
-                  if (switchAdminError) setSwitchAdminError(null);
-                }}
-                placeholder={t('Enter Super Admin username')}
-                className="w-full pl-9 pr-3 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white font-semibold focus:outline-none focus:ring-2 focus:ring-teal-500"
-              />
-            </div>
-          </div>
-
-          <div className="space-y-1">
-            <label className="block text-[11px] font-bold text-slate-700 dark:text-slate-200">
-              {t('Password')}
-            </label>
-            <div className="relative">
-              <Lock className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
-              <input
-                type={switchAdminShowPass ? 'text' : 'password'}
-                autoComplete="current-password"
-                value={switchAdminPass}
-                onChange={(e) => {
-                  setSwitchAdminPass(e.target.value);
-                  if (switchAdminError) setSwitchAdminError(null);
-                }}
-                placeholder={t('Enter Super Admin password')}
-                className="w-full pl-9 pr-10 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white font-semibold focus:outline-none focus:ring-2 focus:ring-teal-500"
-              />
-              <button
-                type="button"
-                onClick={() => setSwitchAdminShowPass((v) => !v)}
-                aria-label={switchAdminShowPass ? t('Hide password') : t('Show password')}
-                className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200"
-              >
-                {switchAdminShowPass ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-              </button>
-            </div>
-          </div>
-
-          {switchAdminError && (
-            <div className="p-2.5 rounded-xl bg-rose-50 dark:bg-rose-950/60 border border-rose-300 dark:border-rose-700 text-rose-700 dark:text-rose-300 font-semibold flex items-start gap-2">
-              <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
-              <span>{switchAdminError}</span>
-            </div>
-          )}
-
-          <div className="flex justify-end gap-2 pt-2 border-t border-slate-200 dark:border-slate-800">
-            <button
-              type="button"
-              onClick={closeSuperAdminSwitchModal}
-              className="px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 font-bold"
-            >
-              {t('Cancel')}
-            </button>
-            <button
-              type="submit"
-              className="px-4 py-2 rounded-xl bg-gradient-to-r from-[#0F766E] to-[#0D9488] hover:from-[#115E59] hover:to-[#0F766E] text-white font-black shadow flex items-center gap-1.5"
-            >
-              <ShieldCheck className="w-4 h-4" />
-              {t('Login as Super Admin')}
-            </button>
-          </div>
-        </form>
-      </div>
-    </div>
-  ) : null;
-
   if (isMobileViewport) {
     return (
       <CostVisibilityProvider currentUser={currentUser} defaultRevealed>
@@ -3019,7 +2969,6 @@ export default function App() {
             onOpenDriverPortal={handleOpenDriverPortal}
             onExitBranch={handleExitBranchWorkspace}
             onRequestLogout={handleRequestLogout}
-            onOpenSuperAdminSwitch={!isSuper ? openSuperAdminSwitchModal : undefined}
             renderFallbackModule={() => {
               if (activeModule === 'purchase_returns') {
                 return <ReturnsView currentUser={currentUser} initialMode="purchase" onDirtyChange={setIsWorkspaceDirty} />;
@@ -3157,7 +3106,6 @@ export default function App() {
             onNavigate={(mod, recId) => handleNavigate(mod, recId)}
           />
           <ToastContainer currentUser={currentUser} onNavigate={handleNavigate} />
-          {superAdminSwitchModalNode}
 
           {/* Mobile Safe Exit & Logout Bottom Sheet */}
           {logoutModalOpen && (
@@ -3296,7 +3244,7 @@ export default function App() {
                       type="button"
                       data-erp-mobile-confirm-exit-branch="true"
                       onClick={confirmBranchExit}
-                      className="min-h-[44px] px-4 rounded-2xl bg-[#0F766E] text-white font-black shadow-sm erp-m-tap"
+                      className="min-h-[44px] px-4 rounded-2xl bg-[#7D1747] text-white font-black shadow-sm erp-m-tap"
                     >
                       {t('Yes, Go Back')}
                     </button>
@@ -3356,7 +3304,7 @@ export default function App() {
           : tr.back;
         const canGoForwardNow = navHistoryTick >= 0 && forwardStackRef.current.length > 0;
         return (
-          <div className="no-print shrink-0 z-40 bg-gradient-to-r from-[#134E4A] via-[#115E59] to-[#134E4A] text-white px-2.5 sm:px-3 py-1.5 flex items-center justify-between gap-2 border-b border-[#99F6E4]/25 shadow-sm text-xs">
+          <div className="no-print shrink-0 z-40 bg-gradient-to-r from-[#4A102D] via-[#5E1438] to-[#4A102D] text-white px-2.5 sm:px-3 py-1.5 flex items-center justify-between gap-2 border-b border-[#E9B7C8]/25 shadow-sm text-xs">
             <div className="flex items-center gap-1.5 sm:gap-2 min-w-0">
               <button
                 type="button"
@@ -3364,7 +3312,7 @@ export default function App() {
                 onClick={toggleGlobalSidebar}
                 aria-label={t('Toggle Side Menu')}
                 title={t('Show / Hide Side Menu')}
-                className="shrink-0 px-2 py-1 rounded-lg bg-white/14 hover:bg-white/24 border border-[#99F6E4]/35 text-white font-bold flex items-center gap-1 liquid-glass-btn-press"
+                className="shrink-0 px-2 py-1 rounded-lg bg-white/14 hover:bg-white/24 border border-[#E9B7C8]/35 text-white font-bold flex items-center gap-1 liquid-glass-btn-press"
               >
                 <PanelLeft className="w-3.5 h-3.5" />
                 <span className="hidden xl:inline">{t('Menu')}</span>
@@ -3378,7 +3326,7 @@ export default function App() {
                 className={`shrink-0 px-2 py-1 rounded-lg border font-bold flex items-center gap-1 whitespace-nowrap transition ${
                   isEntrySessionLocked
                     ? ERP_BACK_LOCKED_DARK_CLASS
-                    : 'bg-white/14 hover:bg-white/24 border-[#99F6E4]/35 text-white liquid-glass-btn-press'
+                    : 'bg-white/14 hover:bg-white/24 border-[#E9B7C8]/35 text-white liquid-glass-btn-press'
                 }`}
               >
                 <LayoutDashboard className="w-3.5 h-3.5" />
@@ -3393,7 +3341,7 @@ export default function App() {
                 className={`shrink-0 px-2 py-1 rounded-lg border font-bold flex items-center gap-1 whitespace-nowrap transition ${
                   isEntrySessionLocked
                     ? ERP_BACK_LOCKED_DARK_CLASS
-                    : 'bg-white/14 hover:bg-white/24 border-[#99F6E4]/35 text-white liquid-glass-btn-press'
+                    : 'bg-white/14 hover:bg-white/24 border-[#E9B7C8]/35 text-white liquid-glass-btn-press'
                 }`}
               >
                 {isEntrySessionLocked ? (
@@ -3409,12 +3357,12 @@ export default function App() {
                 onClick={handleStepForward}
                 disabled={!canGoForwardNow || isEntrySessionLocked}
                 title={isEntrySessionLocked ? t(ERP_ENTRY_LOCK_NOTICE) : t('Forward')}
-                className="shrink-0 px-2 py-1 rounded-lg bg-white/14 hover:bg-white/24 disabled:opacity-40 disabled:cursor-not-allowed border border-[#99F6E4]/35 text-white font-bold flex items-center gap-1 liquid-glass-btn-press whitespace-nowrap"
+                className="shrink-0 px-2 py-1 rounded-lg bg-white/14 hover:bg-white/24 disabled:opacity-40 disabled:cursor-not-allowed border border-[#E9B7C8]/35 text-white font-bold flex items-center gap-1 liquid-glass-btn-press whitespace-nowrap"
               >
                 <ArrowRight className={`w-3.5 h-3.5 ${isRtl ? 'rotate-180' : ''}`} />
                 <span className="hidden xl:inline">{t('Forward')}</span>
               </button>
-              <div className="flex items-center gap-1.5 px-2 sm:px-2.5 py-1 rounded-lg bg-white/10 border border-[#99F6E4]/30 text-[#E6F4F1] font-bold min-w-0">
+              <div className="flex items-center gap-1.5 px-2 sm:px-2.5 py-1 rounded-lg bg-white/10 border border-[#E9B7C8]/30 text-[#F8E9EF] font-bold min-w-0">
                 {activeProfile?.logoUrl ? (
                   <img
                     src={activeProfile.logoUrl}
@@ -3422,7 +3370,7 @@ export default function App() {
                     className="w-4 h-4 rounded object-contain bg-white p-[1px] shrink-0"
                   />
                 ) : (
-                  <GitBranch className="w-3.5 h-3.5 text-[#99F6E4] shrink-0" />
+                  <GitBranch className="w-3.5 h-3.5 text-[#E9B7C8] shrink-0" />
                 )}
                 <span className="truncate">
                   <span className="hidden md:inline">{t('Currently Working In')}: </span>
@@ -3446,7 +3394,7 @@ export default function App() {
                 onClick={() => setIsGlobalSearchOpen(true)}
                 title={`${t('Global ERP Search')} (Ctrl+Shift+F)`}
                 aria-label={t('Global ERP Search')}
-                className="hidden md:inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-white/12 hover:bg-white/22 border border-[#99F6E4]/25 text-[#E6F4F1] font-semibold liquid-glass-btn-press"
+                className="hidden md:inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-white/12 hover:bg-white/22 border border-[#E9B7C8]/25 text-[#F8E9EF] font-semibold liquid-glass-btn-press"
               >
                 <Search className="w-3.5 h-3.5" />
               </button>
@@ -3461,7 +3409,7 @@ export default function App() {
                   className={`px-2.5 py-1 rounded-lg font-black flex items-center gap-1 shadow-sm whitespace-nowrap transition ${
                     isEntrySessionLocked
                       ? ERP_BACK_LOCKED_DARK_CLASS
-                      : 'bg-[#E6F4F1] hover:bg-white text-[#134E4A] liquid-glass-btn-press'
+                      : 'bg-[#F8E9EF] hover:bg-white text-[#4A102D] liquid-glass-btn-press'
                   }`}
                 >
                   <ArrowLeft className={`w-3.5 h-3.5 ${isRtl ? 'rotate-180' : ''}`} />
@@ -3490,12 +3438,12 @@ export default function App() {
         const headerBrandTitle = isAllBranchesSelected
           ? erpStore.settings.shopNameEn && erpStore.settings.shopNameEn !== 'MY ERP'
             ? erpStore.settings.shopNameEn
-            : 'Billing App'
+            : 'MY ERP SHOP'
           : activeBranchProfile
           ? activeBranchProfile.shopName
           : erpStore.settings.shopNameEn && erpStore.settings.shopNameEn !== 'MY ERP'
           ? erpStore.settings.shopNameEn
-          : 'Billing App';
+          : 'MY ERP SHOP';
         const activeBranchLabel = isAllBranchesSelected
           ? tr.allBranches
           : activeBranchProfile
@@ -3518,7 +3466,7 @@ export default function App() {
                 onClick={toggleGlobalSidebar}
                 aria-label={t('Toggle Side Menu')}
                 title={t('Show / Hide Side Menu')}
-                className="shrink-0 flex items-center justify-center w-9 h-9 rounded-xl liquid-glass-control border text-[#134E4A] dark:text-slate-200 liquid-glass-btn-press"
+                className="shrink-0 flex items-center justify-center w-9 h-9 rounded-xl liquid-glass-control border text-[#4A102D] dark:text-slate-200 liquid-glass-btn-press"
               >
                 <PanelLeft className="w-4 h-4" />
               </button>
@@ -3531,7 +3479,7 @@ export default function App() {
                 className={`shrink-0 h-9 px-2 rounded-xl border text-xs font-bold flex items-center gap-1 transition ${
                   isEntrySessionLocked
                     ? ERP_BACK_LOCKED_LIGHT_CLASS
-                    : 'liquid-glass-control text-[#134E4A] dark:text-slate-200 liquid-glass-btn-press'
+                    : 'liquid-glass-control text-[#4A102D] dark:text-slate-200 liquid-glass-btn-press'
                 }`}
                 title={isEntrySessionLocked ? t(ERP_ENTRY_LOCK_NOTICE) : t('Go to Dashboard')}
               >
@@ -3566,7 +3514,7 @@ export default function App() {
                 data-erp-global-forward-btn="true"
                 onClick={handleStepForward}
                 disabled={!canGoForwardHeader || isEntrySessionLocked}
-                className="shrink-0 h-9 px-2 rounded-xl liquid-glass-control border text-[#134E4A] dark:text-slate-200 disabled:opacity-40 disabled:cursor-not-allowed text-xs font-bold flex items-center gap-1 liquid-glass-btn-press"
+                className="shrink-0 h-9 px-2 rounded-xl liquid-glass-control border text-[#4A102D] dark:text-slate-200 disabled:opacity-40 disabled:cursor-not-allowed text-xs font-bold flex items-center gap-1 liquid-glass-btn-press"
                 title={isEntrySessionLocked ? t(ERP_ENTRY_LOCK_NOTICE) : t('Forward')}
               >
                 <ArrowRight className={`w-3.5 h-3.5 ${isRtl ? 'rotate-180' : ''}`} />
@@ -3578,25 +3526,25 @@ export default function App() {
               >
                 <SoftwareBrandLogo
                   size="sm"
-                  alt="Billing App"
-                  className="shadow-md shadow-[#0F766E]/20 ring-1 ring-[#99F6E4]/70"
+                  alt="MY ERP SHOP"
+                  className="shadow-md shadow-[#7D1747]/20 ring-1 ring-[#E9B7C8]/70"
                 />
                 {activeBranchProfile?.logoUrl && (
                   <img
                     src={activeBranchProfile.logoUrl}
                     alt={activeBranchProfile.shopName}
                     title={activeBranchProfile.shopName}
-                    className="w-7 h-7 lg:w-8 lg:h-8 rounded-lg object-contain bg-white border border-[#99F6E4]/70 dark:border-slate-700 p-0.5 shrink-0"
+                    className="w-7 h-7 lg:w-8 lg:h-8 rounded-lg object-contain bg-white border border-[#E9B7C8]/70 dark:border-slate-700 p-0.5 shrink-0"
                   />
                 )}
                 <div className="min-w-0 overflow-hidden">
-                  <span className="font-black text-[#0F1F24] dark:text-white text-sm lg:text-base tracking-tight leading-none block truncate">
+                  <span className="font-black text-[#251923] dark:text-white text-sm lg:text-base tracking-tight leading-none block truncate">
                     {headerBrandTitle}
                   </span>
-                  <span className="text-[10px] text-[#0F766E] dark:text-[#99F6E4] font-semibold block leading-tight truncate lg:hidden">
+                  <span className="text-[10px] text-[#7D1747] dark:text-[#E9B7C8] font-semibold block leading-tight truncate lg:hidden">
                     {activeBranchLabel}
                   </span>
-                  <span className="hidden lg:block text-[10px] text-[#4E676E] dark:text-[#99F6E4]/90 font-medium leading-tight truncate">
+                  <span className="hidden lg:block text-[10px] text-[#81717B] dark:text-[#E9B7C8]/90 font-medium leading-tight truncate">
                     {isAllBranchesSelected
                       ? `${tr.allBranches} · ${t('Admin Control Center')}`
                       : `${activeBranchLabel}${activeBranchProfile?.phone ? ` · ${activeBranchProfile.phone}` : ''}`}
@@ -3614,68 +3562,56 @@ export default function App() {
                 onClick={() => setIsGlobalSearchOpen(true)}
                 title={`${t('Global ERP Search')} (Ctrl+Shift+F)`}
                 aria-label={t('Global ERP Search')}
-                className="hidden md:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl liquid-glass-control border text-[#4E676E] dark:text-slate-300 hover:text-[#134E4A] dark:hover:text-white text-xs font-semibold liquid-glass-btn-press shrink-0"
+                className="hidden md:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl liquid-glass-control border text-[#81717B] dark:text-slate-300 hover:text-[#4A102D] dark:hover:text-white text-xs font-semibold liquid-glass-btn-press shrink-0"
               >
-                <Search className="w-3.5 h-3.5 text-[#0F766E] dark:text-[#99F6E4]" />
+                <Search className="w-3.5 h-3.5 text-[#7D1747] dark:text-[#E9B7C8]" />
                 <span className="hidden 2xl:inline">{t('Search ERP')}</span>
                 <kbd className="erp-kbd hidden xl:inline-flex ltr-keep">Ctrl+Shift+F</kbd>
               </button>
 
-              {/* Single-Branch Badge / Multi-Branch Switcher */}
-              <div className="hidden lg:flex items-center gap-1.5 liquid-glass-control border rounded-xl px-2.5 py-1 text-xs shrink-0">
-                <GitBranch className="w-3.5 h-3.5 text-[#0F766E] dark:text-[#99F6E4] shrink-0" />
-                {SINGLE_BRANCH_MODE ? (
-                  <span className="text-[#0F1F24] dark:text-white font-bold max-w-[165px] 2xl:max-w-[220px] truncate">
-                    {(() => {
-                      const b = headerSelectableBranches[0];
-                      if (!b) return erpStore.settings.shopNameEn || 'Main Branch';
-                      return b.shopName?.trim() && b.shopName.trim().toLowerCase() !== b.name.trim().toLowerCase()
-                        ? `${b.shopName.trim()} — ${b.name}`
-                        : b.name;
-                    })()}
-                  </span>
-                ) : (
-                  <select
-                    value={effectiveHeaderBranchId}
-                    disabled={!isAdmin || Boolean(erpStore.openedBranchId)}
-                    onChange={(e) => handleQuickBranchSelect(e.target.value)}
-                    title={
-                      erpStore.openedBranchId
-                        ? t('Locked to opened branch. Click "Back to Admin Dashboard" to switch branch.')
-                        : t('Select Branch')
-                    }
-                    aria-label={t('Select Branch')}
-                    className="bg-transparent text-[#0F1F24] dark:text-white font-bold focus:outline-none disabled:opacity-90 disabled:cursor-default max-w-[118px] xl:max-w-[165px] 2xl:max-w-[205px] truncate"
-                  >
-                    {isAdmin ? (
-                      <>
-                        <optgroup label={t('Branches')} className="bg-white dark:bg-slate-900">
-                          <option value="ALL" className="bg-white dark:bg-slate-900">{tr.allBranches}</option>
-                          {headerSelectableBranches.map((b) => (
-                            <option key={b.id} value={b.id} className="bg-white dark:bg-slate-900">
-                              {b.shopName?.trim() && b.shopName.trim().toLowerCase() !== b.name.trim().toLowerCase()
-                                ? `${b.shopName.trim()} — ${b.name}`
-                                : b.name} ({b.branchCode})
-                            </option>
-                          ))}
-                        </optgroup>
-                      </>
-                    ) : (
-                      headerSelectableBranches.map((b) => (
-                        <option key={b.id} value={b.id} className="bg-white dark:bg-slate-900">
-                          {b.shopName?.trim() && b.shopName.trim().toLowerCase() !== b.name.trim().toLowerCase()
-                            ? `${b.shopName.trim()} — ${b.name}`
-                            : b.name} ({b.branchCode})
-                        </option>
-                      ))
-                    )}
-                  </select>
-                )}
+              {/* Multi-Branch Switcher (Locked strictly to opened branch; Super Admin switches from Admin Dashboard) */}
+              <div className="hidden lg:flex items-center gap-1 liquid-glass-control border rounded-xl px-2 py-1 text-xs shrink-0">
+                <GitBranch className="w-3.5 h-3.5 text-[#7D1747] dark:text-[#E9B7C8] shrink-0" />
+                <select
+                  value={effectiveHeaderBranchId}
+                  disabled={!isAdmin || Boolean(erpStore.openedBranchId)}
+                  onChange={(e) => handleQuickBranchSelect(e.target.value)}
+                  title={
+                    erpStore.openedBranchId
+                      ? t('Locked to opened branch. Click "Back to Admin Dashboard" to switch branch.')
+                      : t('Select Branch')
+                  }
+                  aria-label={t('Select Branch')}
+                  className="bg-transparent text-[#251923] dark:text-white font-bold focus:outline-none disabled:opacity-90 disabled:cursor-default max-w-[118px] xl:max-w-[165px] 2xl:max-w-[205px] truncate"
+                >
+                  {isAdmin ? (
+                    <>
+                      <optgroup label={t('Branches')} className="bg-white dark:bg-slate-900">
+                        <option value="ALL" className="bg-white dark:bg-slate-900">{tr.allBranches}</option>
+                        {headerSelectableBranches.map((b) => (
+                          <option key={b.id} value={b.id} className="bg-white dark:bg-slate-900">
+                            {b.shopName?.trim() && b.shopName.trim().toLowerCase() !== b.name.trim().toLowerCase()
+                              ? `${b.shopName.trim()} — ${b.name}`
+                              : b.name} ({b.branchCode})
+                          </option>
+                        ))}
+                      </optgroup>
+                    </>
+                  ) : (
+                    headerSelectableBranches.map((b) => (
+                      <option key={b.id} value={b.id} className="bg-white dark:bg-slate-900">
+                        {b.shopName?.trim() && b.shopName.trim().toLowerCase() !== b.name.trim().toLowerCase()
+                          ? `${b.shopName.trim()} — ${b.name}`
+                          : b.name} ({b.branchCode})
+                      </option>
+                    ))
+                  )}
+                </select>
               </div>
 
               {/* Per-User Quick Language Selector (Desktop lg+ in Header; Mobile in Sidebar Drawer) */}
               <div className="hidden lg:flex items-center gap-1 liquid-glass-control border rounded-xl px-2 py-1 text-xs shrink-0">
-                <Languages className="w-3.5 h-3.5 text-[#0F766E] dark:text-[#99F6E4] shrink-0" />
+                <Languages className="w-3.5 h-3.5 text-[#7D1747] dark:text-[#E9B7C8] shrink-0" />
                 <select
                   value={activeUiLang}
                   onChange={(e) => {
@@ -3685,7 +3621,7 @@ export default function App() {
                     if (updated) setCurrentUser({ ...updated });
                   }}
                   aria-label={t('Interface Language')}
-                  className="bg-transparent text-[#0F1F24] dark:text-white font-bold focus:outline-none text-[11px]"
+                  className="bg-transparent text-[#251923] dark:text-white font-bold focus:outline-none text-[11px]"
                 >
                   {UI_LANGUAGES_ORDERED.map((lang) => (
                     <option key={lang.id} value={lang.id} className="bg-white dark:bg-slate-900">
@@ -3701,15 +3637,18 @@ export default function App() {
                 <TotalSaleProfitToggleButton compact />
               </div>
 
+              {/* Universal Real-Time Notification Bell (All Viewports) */}
+              <NotificationBell currentUser={currentUser} onNavigate={handleNavigate} />
+
               {/* Per-User Light / Dark Mode Switch (All Viewports, compact fixed size on mobile) */}
               <button
                 type="button"
                 onClick={handleQuickThemeToggle}
                 title={isDarkActive ? t('Switch to Light Mode') : t('Switch to Dark Mode')}
                 aria-label={isDarkActive ? t('Switch to Light Mode') : t('Switch to Dark Mode')}
-                className="flex items-center justify-center w-9 h-9 lg:w-auto lg:h-auto lg:p-2 rounded-xl liquid-glass-control border text-[#134E4A] dark:text-slate-200 liquid-glass-btn-press shrink-0"
+                className="flex items-center justify-center w-9 h-9 lg:w-auto lg:h-auto lg:p-2 rounded-xl liquid-glass-control border text-[#4A102D] dark:text-slate-200 liquid-glass-btn-press shrink-0"
               >
-                {isDarkActive ? <Sun className="w-4 h-4 text-amber-400" /> : <Moon className="w-4 h-4 text-[#0F766E]" />}
+                {isDarkActive ? <Sun className="w-4 h-4 text-amber-400" /> : <Moon className="w-4 h-4 text-[#7D1747]" />}
               </button>
 
               <div className="hidden lg:flex items-center gap-2">
@@ -3717,8 +3656,8 @@ export default function App() {
                 <PWAInstallButton />
               </div>
 
-              {/* Admin One-Time Google Cloud Connection (Hidden in Offline-Only Mode) */}
-              {!OFFLINE_ONLY_MODE && isSuper && !isSupervisor && (() => {
+              {/* Admin One-Time Google Cloud Connection (Super Admin Only — Hidden for Branch Accounts) */}
+              {isSuper && !isSupervisor && (() => {
                 const cloudActive = erpStore.isAdminCloudActive() || Boolean(erpStore.firebaseUser?.email);
                 return (
                   <button
@@ -3769,34 +3708,21 @@ export default function App() {
                 );
               })()}
 
-              {/* Signed-in Operator Badge (Desktop lg+) — Clicking Salesman/Staff name opens quick Super Admin login */}
+              {/* Signed-in Operator Badge (Desktop lg+) */}
               <div
-                onClick={() => {
-                  if (!isSuper) {
-                    openSuperAdminSwitchModal();
-                  } else {
-                    handleNavigate('about_me');
-                  }
-                }}
-                title={
-                  !isSuper
-                    ? `${currentUser.name} (${translateRole(currentUser.role)}) — ${t('Click to switch to Super Admin')}`
-                    : `${currentUser.name} (${translateRole(currentUser.role)})`
-                }
-                className="hidden lg:flex items-center gap-1.5 px-2 py-1 rounded-xl bg-[#E6F4F1]/85 dark:bg-[#0F766E]/30 hover:bg-[#CCFBF1]/90 dark:hover:bg-[#0F766E]/50 border border-[#99F6E4]/85 dark:border-[#99F6E4]/30 text-xs text-[#0F1F24] dark:text-white cursor-pointer shrink-0 liquid-glass-btn-press"
+                onClick={() => handleNavigate('about_me')}
+                title={`${currentUser.name} (${translateRole(currentUser.role)})`}
+                className="hidden lg:flex items-center gap-1.5 px-2 py-1 rounded-xl bg-[#F8E9EF]/85 dark:bg-[#7D1747]/30 border border-[#E9B7C8]/85 dark:border-[#E9B7C8]/30 text-xs text-[#251923] dark:text-white cursor-pointer shrink-0 liquid-glass-btn-press"
               >
-                <div className="w-5 h-5 rounded-md bg-gradient-to-br from-[#0F766E] to-[#134E4A] flex items-center justify-center text-[10px] font-black text-white">
+                <div className="w-5 h-5 rounded-md bg-gradient-to-br from-[#7D1747] to-[#4A102D] flex items-center justify-center text-[10px] font-black text-white">
                   {currentUser.name.charAt(0)}
                 </div>
                 <div className={isRtl ? 'text-right' : 'text-left'}>
-                  <span className="font-bold text-[#0F1F24] dark:text-white block leading-none">{currentUser.name.split(' ')[0]}</span>
-                  <span className="text-[9px] text-[#0F766E] dark:text-[#99F6E4] uppercase font-semibold block leading-tight">
+                  <span className="font-bold text-[#251923] dark:text-white block leading-none">{currentUser.name.split(' ')[0]}</span>
+                  <span className="text-[9px] text-[#7D1747] dark:text-[#E9B7C8] uppercase font-semibold block leading-tight">
                     {translateRole(currentUser.role)}
                   </span>
                 </div>
-                {!isSuper && (
-                  <ShieldCheck className="w-3.5 h-3.5 text-[#0F766E] dark:text-[#99F6E4] shrink-0" />
-                )}
               </div>
 
               {/* Single Explicit Exit & Backup Button (Desktop + Mobile — no duplicate in sidebar) */}
@@ -3816,13 +3742,13 @@ export default function App() {
         );
       })()}
 
-      {/* Opened Branch Workspace Top Banner (Hidden in Full-Screen Workspaces) */}
+      {/* Opened Branch Workspace Top Banner (Hidden when full-screen bar already displays it) */}
       {!isFullScreenWorkspace && isAdmin && erpStore.openedBranchId && (() => {
         const wsBranch = erpStore.branches.find((b) => b.id === erpStore.openedBranchId);
         return (
-          <div className="no-print bg-gradient-to-r from-[#0F766E] via-[#0D9488] to-[#134E4A] text-white px-4 py-2 text-xs flex flex-wrap items-center justify-between gap-2 shadow-sm border-b border-[#99F6E4]/25">
+          <div className="no-print bg-gradient-to-r from-[#7D1747] via-[#5E1438] to-[#4A102D] text-white px-4 py-2 text-xs flex flex-wrap items-center justify-between gap-2 shadow-sm border-b border-[#E9B7C8]/25">
             <div className="flex items-center gap-2 font-black">
-              <GitBranch className="w-4 h-4 text-[#99F6E4] shrink-0" />
+              <GitBranch className="w-4 h-4 text-[#E9B7C8] shrink-0" />
               <span>
                 {t('Currently Working In')}: {wsBranch ? `${wsBranch.name} (${wsBranch.branchCode})` : erpStore.getBranchName(erpStore.openedBranchId)}
               </span>
@@ -3836,7 +3762,7 @@ export default function App() {
                 className={`flex items-center gap-1.5 px-3 py-1 rounded-lg font-black text-[11px] shadow transition ${
                   isEntrySessionLocked
                     ? ERP_BACK_LOCKED_DARK_CLASS
-                    : 'bg-[#E6F4F1] text-[#134E4A] hover:bg-white liquid-glass-btn-press'
+                    : 'bg-[#F8E9EF] text-[#4A102D] hover:bg-white liquid-glass-btn-press'
                 }`}
               >
                 <ArrowLeft className={`w-3.5 h-3.5 ${isRtl ? 'rotate-180' : ''}`} />
@@ -3908,6 +3834,15 @@ export default function App() {
         }}
       />
 
+      {/* Electron Desktop & Cloud Auto-Update Notification Banner (Renders only when update active) */}
+      <DesktopUpdateBanner
+        currentUser={currentUser}
+        onOpenUpdates={() => {
+          setSettingsInitialSection('desktop_updates');
+          handleNavigate('settings', undefined, { settingsSection: 'desktop_updates' });
+        }}
+      />
+
       {/* MAIN BODY (Locked inside 100dvh flex container so Sidebar & Header/Logout NEVER overflow or get cut off) */}
       <div className="flex-1 flex w-full max-w-full min-w-0 min-h-0 overflow-hidden">
         {/* MOBILE SIDEBAR BACKDROP (Above sticky z-30 header, below z-50 drawer) */}
@@ -3948,7 +3883,7 @@ export default function App() {
             <div className="flex items-center gap-2 min-w-0">
               <SoftwareBrandLogo
                 size="sm"
-                alt="Billing App"
+                alt="MY ERP SHOP"
                 className="w-7 h-7 lg:w-7 lg:h-7 ring-1 ring-cyan-500/30"
               />
               {!isAllBranchesSelected && erpStore.getBranchOwnLogoUrl(effectiveHeaderBranchId) && (
@@ -3963,7 +3898,7 @@ export default function App() {
                   {(!isAllBranchesSelected && erpStore.getBranchProfile(effectiveHeaderBranchId)?.shopName) ||
                     (erpStore.settings.shopNameEn && erpStore.settings.shopNameEn !== 'MY ERP'
                       ? erpStore.settings.shopNameEn
-                      : 'Billing App')}
+                      : 'MY ERP SHOP')}
                 </span>
                 <span className="text-[10px] text-cyan-600 dark:text-cyan-400 font-normal block truncate mt-0.5">
                   {currentUser.name} ({translateRole(currentUser.role)})
@@ -3980,7 +3915,7 @@ export default function App() {
             </button>
           </div>
 
-          {/* Mobile Active Branch Workspace & Quick Controls (Placed right below Billing App Menu header and above 1. Dashboard) */}
+          {/* Mobile Active Branch Workspace & Quick Controls (Placed right below MY ERP Menu header and above 1. Dashboard) */}
           <div className="lg:hidden shrink-0 px-3 py-2.5 border-b border-slate-200 dark:border-slate-800 bg-cyan-50/50 dark:bg-slate-950/60 space-y-2 text-xs">
             <div className="space-y-1">
               <label className="text-[10px] font-black uppercase tracking-wider text-cyan-700 dark:text-cyan-400 flex items-center gap-1.5">
@@ -3994,7 +3929,7 @@ export default function App() {
                 aria-label={t('Active Branch Workspace')}
                 className="w-full bg-white dark:bg-slate-900 border border-cyan-300 dark:border-cyan-700 rounded-xl px-2.5 py-1.5 text-xs font-bold text-slate-900 dark:text-white disabled:opacity-90 disabled:cursor-default"
               >
-                {isAdmin && !SINGLE_BRANCH_MODE ? (
+                {isAdmin ? (
                   <>
                     <optgroup label={t('Branches')}>
                       <option value="ALL">{tr.allBranches}</option>
@@ -4047,7 +3982,7 @@ export default function App() {
               <TotalSaleProfitToggleButton className="w-full py-2 rounded-xl" />
             </div>
 
-            {!OFFLINE_ONLY_MODE && isAdmin && !isSupervisor && isSuper && (
+            {isAdmin && !isSupervisor && isSuper && (
               <div className="grid grid-cols-1 gap-2">
                 {(() => {
                   const cloudActive = erpStore.isAdminCloudActive() || Boolean(erpStore.firebaseUser?.email);
@@ -4141,16 +4076,16 @@ export default function App() {
                     }
                     handleNavigate(item.id, undefined, { fromSidebar: true });
                   }}
-                  className={`w-full flex items-center justify-between gap-1.5 px-2.5 py-2 rounded-xl text-[11.5px] xl:text-xs font-semibold liquid-glass-nav-item focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E] ${
+                  className={`w-full flex items-center justify-between gap-1.5 px-2.5 py-2 rounded-xl text-[11.5px] xl:text-xs font-semibold liquid-glass-nav-item focus:outline-none focus-visible:ring-2 focus-visible:ring-[#7D1747] ${
                     isActive
                       ? 'liquid-glass-nav-active text-white'
                       : item.highlight
-                      ? 'bg-[#E6F4F1]/85 dark:bg-[#0F766E]/30 hover:bg-[#99F6E4]/45 dark:hover:bg-[#0F766E]/45 text-[#0F766E] dark:text-[#E6F4F1] border border-[#99F6E4]/90 dark:border-[#99F6E4]/35 font-bold'
-                      : 'text-[#0F1F24] dark:text-slate-300 hover:bg-white/75 dark:hover:bg-slate-800/70 hover:text-[#0F766E] dark:hover:text-white'
+                      ? 'bg-[#F8E9EF]/85 dark:bg-[#7D1747]/30 hover:bg-[#E9B7C8]/45 dark:hover:bg-[#7D1747]/45 text-[#7D1747] dark:text-[#F8E9EF] border border-[#E9B7C8]/90 dark:border-[#E9B7C8]/35 font-bold'
+                      : 'text-[#251923] dark:text-slate-300 hover:bg-white/75 dark:hover:bg-slate-800/70 hover:text-[#7D1747] dark:hover:text-white'
                   }`}
                 >
                   <div className="flex items-center gap-2 min-w-0 flex-1 text-start">
-                    <Icon className={`w-4 h-4 shrink-0 ${isActive ? 'text-white' : item.highlight ? 'text-[#0F766E] dark:text-[#99F6E4]' : 'text-[#4E676E] dark:text-slate-400'}`} />
+                    <Icon className={`w-4 h-4 shrink-0 ${isActive ? 'text-white' : item.highlight ? 'text-[#7D1747] dark:text-[#E9B7C8]' : 'text-[#81717B] dark:text-slate-400'}`} />
                     <span className="whitespace-normal break-words leading-snug">{`${idx + 1}. ${item.label}`}</span>
                   </div>
                   {item.alwaysOn && (
@@ -4167,23 +4102,19 @@ export default function App() {
             })}
           </div>
 
-          <div className="shrink-0 p-2.5 border-t border-[#99F6E4]/55 dark:border-slate-700/60 bg-white/45 dark:bg-slate-950/40 text-[10.5px] text-[#4E676E] dark:text-slate-400 space-y-1.5">
-            <div className="flex items-center justify-between text-[#0F1F24] dark:text-slate-200">
+          <div className="shrink-0 p-2.5 border-t border-[#E9B7C8]/55 dark:border-slate-700/60 bg-white/45 dark:bg-slate-950/40 text-[10.5px] text-[#81717B] dark:text-slate-400 space-y-1.5">
+            <div className="flex items-center justify-between text-[#251923] dark:text-slate-200">
               <span>{t('By Jahagir')}</span>
-              {erpStore.settings.phone && (
-                <span className="text-[#0F766E] dark:text-[#99F6E4] font-mono text-[10px] font-semibold ltr-keep">
-                  {erpStore.settings.phone}
-                </span>
-              )}
+              <span className="text-emerald-700 dark:text-emerald-300 font-mono text-[10px] font-bold ltr-keep">100% OFFLINE</span>
             </div>
-            <div className="flex items-center justify-between text-[10px] text-[#4E676E]">
+            <div className="flex items-center justify-between text-[10px] text-[#81717B]">
               <button
                 type="button"
                 onClick={() => handleNavigate('about_me')}
                 title={t('About Software')}
-                className="inline-flex items-center gap-1.5 font-semibold text-[#0F1F24] dark:text-slate-300 hover:text-[#0F766E] dark:hover:text-[#99F6E4] transition ltr-keep"
+                className="inline-flex items-center gap-1.5 font-semibold text-[#251923] dark:text-slate-300 hover:text-[#7D1747] dark:hover:text-[#E9B7C8] transition ltr-keep"
               >
-                <SoftwareBrandLogo size="xs" alt="Billing App" />
+                <SoftwareBrandLogo size="xs" alt="MY ERP SHOP" />
                 <span>{OFFICIAL_SOFTWARE_NAME}</span>
               </button>
               <span className="text-emerald-600 dark:text-emerald-400 font-semibold">
@@ -4690,7 +4621,6 @@ export default function App() {
           }
         }}
       />
-      {superAdminSwitchModalNode}
     </div>
     </CancelGuardProvider>
     </CostVisibilityProvider>

@@ -54,6 +54,8 @@ import {
 import { ProductStockDetailsModal } from './ProductStockDetailsModal';
 import { EmployeeEditPasswordModal } from './EmployeeEditPasswordModal';
 import {
+  cleanDisplayColor,
+  ensureNetworkTagInName,
   formatProductDisplayName,
   formatRamStorage,
   parseRamStorage,
@@ -361,7 +363,7 @@ export const BarcodeManagerView: React.FC<BarcodeManagerViewProps> = ({ currentU
         const ram = parsedSpec.ram;
         const storage = parsedSpec.storage;
         const variantStr = formatRamStorage(ram, storage);
-        const title = (m.nameEn || `${m.brand} ${m.model}`).trim();
+        const title = ensureNetworkTagInName((m.nameEn || `${m.brand} ${m.model}`).trim(), m.model);
         const safeMobileBarcode =
           m.barcode && !erpStore.isLikelyImei(m.barcode, m.imei1, m.imei2, true) ? m.barcode.trim() : '';
         const itemCode = (m.productCode || safeMobileBarcode || m.id.slice(-6).toUpperCase()).trim();
@@ -434,7 +436,7 @@ export const BarcodeManagerView: React.FC<BarcodeManagerViewProps> = ({ currentU
           priceCode: normalizeDisplayedPriceCode(m.priceCode || m.costCode, m.purchasePrice, priceMap),
           brand: m.brand || '',
           model: m.model || '',
-          color: erpStore.settings.mobileColorEnabled !== false ? m.color || '' : '',
+          color: erpStore.settings.mobileColorEnabled !== false ? cleanDisplayColor(m.color) : '',
           warrantyPeriod: m.warrantyPeriod || '1 Year',
         });
       });
@@ -488,7 +490,7 @@ export const BarcodeManagerView: React.FC<BarcodeManagerViewProps> = ({ currentU
           priceCode: normalizeDisplayedPriceCode(w.priceCode || w.costCode, w.purchasePrice, priceMap),
           brand: w.brand || '',
           model: w.model || '',
-          color: w.color || '',
+          color: cleanDisplayColor(w.color),
           warrantyPeriod: w.warrantyPeriod || '1 Year',
         });
       });
@@ -542,7 +544,7 @@ export const BarcodeManagerView: React.FC<BarcodeManagerViewProps> = ({ currentU
           priceCode: normalizeDisplayedPriceCode(a.priceCode || a.costCode, a.purchasePrice, priceMap),
           brand: a.brand || '',
           model: a.nameEn || '',
-          color: a.color || '',
+          color: cleanDisplayColor(a.color),
           warrantyPeriod: a.warrantyPeriod || '3 Months',
         });
       });

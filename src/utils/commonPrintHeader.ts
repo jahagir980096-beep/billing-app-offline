@@ -1,6 +1,7 @@
 import { erpStore } from '../services/erpStore';
 import { resolveTranslatedName } from '../services/autoTranslate';
 import { getPrintFontStack } from '../services/unifiedPrintStyleService';
+import { getCountryRulesForCurrency } from './countryRules';
 
 export interface CommonPrintHeaderData {
   branchId: string;
@@ -13,6 +14,9 @@ export interface CommonPrintHeaderData {
   addressAr: string;
   phone: string;
   crNumber: string;
+  vatNumber?: string;
+  printRegLabel?: string;
+  printTaxLabel?: string;
   logoUrl: string;
 }
 
@@ -24,6 +28,7 @@ export interface CommonPrintHeaderOverrides {
   addressAr?: string;
   phone?: string;
   crNumber?: string;
+  vatNumber?: string;
 }
 
 function escapeHtml(raw: string): string {
@@ -78,7 +83,7 @@ export function resolveCommonPrintHeaderData(
     liveBranchShopName ||
     liveBranchName ||
     nonGenericGlobalShopName ||
-    (isAll ? 'Billing App' : erpStore.getBranchName(resolvedBranchId));
+    (isAll ? 'MY ERP SHOP' : erpStore.getBranchName(resolvedBranchId));
 
   const branchTitle =
     (overrides?.branchTitle || '').trim() ||
@@ -106,9 +111,16 @@ export function resolveCommonPrintHeaderData(
     (branch?.phone || '').trim() ||
     (settings.phone || '').trim();
 
-  const crNumber =
+  const countryRules = getCountryRulesForCurrency(settings.currency);
+
+  const rawCrNumber =
     (overrides?.crNumber || '').trim() ||
     (branch ? (branch.taxGstNumber || '').trim() : (settings.crNumber || '').trim());
+  const crNumber = /^(10984523\/qar|10984523)$/i.test(rawCrNumber) ? '' : rawCrNumber;
+
+  const vatNumber =
+    (overrides?.vatNumber || '').trim() ||
+    (settings.vatNumber || '').trim();
 
   const shopNameMatchesLiveBranch =
     Boolean(liveBranchShopName) &&
@@ -137,6 +149,9 @@ export function resolveCommonPrintHeaderData(
     addressAr,
     phone,
     crNumber,
+    vatNumber,
+    printRegLabel: countryRules.printRegLabel,
+    printTaxLabel: countryRules.printTaxLabel,
     logoUrl,
   };
 }
@@ -207,7 +222,12 @@ export function renderCommonPrintHeaderHtml(
         }
         ${
           data.crNumber
-            ? `<div style="font-size: ${Math.max(8.5, metaFont - 0.5)}px; font-family: ${unifiedFont}; font-variant-numeric: tabular-nums; color: #111827; direction: ltr; margin-top: 1px;">CR: ${escapeHtml(data.crNumber)}</div>`
+            ? `<div style="font-size: ${Math.max(8.5, metaFont - 0.5)}px; font-family: ${unifiedFont}; font-variant-numeric: tabular-nums; color: #111827; direction: ltr; margin-top: 1px;">${escapeHtml(data.printRegLabel || 'CR')}: ${escapeHtml(data.crNumber)}</div>`
+            : ''
+        }
+        ${
+          data.printTaxLabel && data.vatNumber
+            ? `<div style="font-size: ${Math.max(8.5, metaFont - 0.5)}px; font-family: ${unifiedFont}; font-variant-numeric: tabular-nums; color: #111827; direction: ltr; margin-top: 1px;">${escapeHtml(data.printTaxLabel)}: ${escapeHtml(data.vatNumber)}</div>`
             : ''
         }
         ${
@@ -230,7 +250,8 @@ export function renderCommonPrintHeaderHtml(
     data.showBranchSubtitle ? `${data.branchTitle}${data.branchCode ? ` (${data.branchCode})` : ''}` : '',
     data.address,
     data.phone ? `Tel: ${data.phone}` : '',
-    data.crNumber ? `CR: ${data.crNumber}` : '',
+    data.crNumber ? `${data.printRegLabel || 'CR'}: ${data.crNumber}` : '',
+    data.printTaxLabel && data.vatNumber ? `${data.printTaxLabel}: ${data.vatNumber}` : '',
   ].filter(Boolean);
 
   const logoSize = isA5 ? 44 : 54;
@@ -290,7 +311,7 @@ export interface CommonPrintFooterHtmlOptions {
 }
 
 /**
- * Renders the unified Billing App Common Print Footer (Signatures + Branch Name + Timestamp)
+ * Renders the unified MY ERP SHOP Common Print Footer (Signatures + Branch Name + Timestamp)
  * for all HTML-based print builders so every document shares the exact same bottom design.
  */
 export function renderCommonPrintFooterHtml(

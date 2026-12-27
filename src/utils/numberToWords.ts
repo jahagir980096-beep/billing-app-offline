@@ -78,56 +78,56 @@ function integerToWords(n: number): string {
 }
 
 export function amountToQarWords(amount: number, currency: string = 'QAR'): string {
-  const cur = String(currency || 'QAR').toUpperCase();
   const safe = Number.isFinite(amount) ? Math.max(0, amount) : 0;
   const rounded = Math.round(safe * 100) / 100;
   const whole = Math.floor(rounded);
-  const sub = Math.round((rounded - whole) * 100);
+  const subUnits = Math.round((rounded - whole) * 100);
+  const code = String(currency || 'QAR').trim().toUpperCase();
 
-  let mainSingular = 'Qatari Riyal';
-  let mainPlural = 'Qatari Riyals';
-  let subSingular = 'Dirham';
-  let subPlural = 'Dirhams';
+  let majorSingular = 'Qatari Riyal';
+  let majorPlural = 'Qatari Riyals';
+  let minorSingular = 'Dirham';
+  let minorPlural = 'Dirhams';
 
-  if (cur === 'INR') {
-    mainSingular = 'Indian Rupee';
-    mainPlural = 'Indian Rupees';
-    subSingular = 'Paisa';
-    subPlural = 'Paise';
-  } else if (cur === 'NPR') {
-    mainSingular = 'Nepali Rupee';
-    mainPlural = 'Nepali Rupees';
-    subSingular = 'Paisa';
-    subPlural = 'Paise';
-  } else if (cur === 'USD') {
-    mainSingular = 'US Dollar';
-    mainPlural = 'US Dollars';
-    subSingular = 'Cent';
-    subPlural = 'Cents';
-  } else if (cur === 'AED') {
-    mainSingular = 'UAE Dirham';
-    mainPlural = 'UAE Dirhams';
-    subSingular = 'Fils';
-    subPlural = 'Fils';
-  } else if (cur === 'SAR') {
-    mainSingular = 'Saudi Riyal';
-    mainPlural = 'Saudi Riyals';
-    subSingular = 'Halala';
-    subPlural = 'Halalas';
+  if (code === 'NPR') {
+    majorSingular = 'Nepali Rupee';
+    majorPlural = 'Nepali Rupees';
+    minorSingular = 'Paisa';
+    minorPlural = 'Paisa';
+  } else if (code === 'INR') {
+    majorSingular = 'Indian Rupee';
+    majorPlural = 'Indian Rupees';
+    minorSingular = 'Paisa';
+    minorPlural = 'Paisa';
+  } else if (code === 'USD') {
+    majorSingular = 'US Dollar';
+    majorPlural = 'US Dollars';
+    minorSingular = 'Cent';
+    minorPlural = 'Cents';
+  } else if (code === 'AED') {
+    majorSingular = 'UAE Dirham';
+    majorPlural = 'UAE Dirhams';
+    minorSingular = 'Fils';
+    minorPlural = 'Fils';
+  } else if (code === 'SAR') {
+    majorSingular = 'Saudi Riyal';
+    majorPlural = 'Saudi Riyals';
+    minorSingular = 'Halala';
+    minorPlural = 'Halalas';
   }
 
-  if (whole === 0 && sub === 0) {
-    return `Zero ${mainPlural} Only`;
+  if (whole === 0 && subUnits === 0) {
+    return `Zero ${majorPlural} Only`;
   }
 
-  const mainWord = whole === 1 ? mainSingular : mainPlural;
-  const subWord = sub === 1 ? subSingular : subPlural;
+  const majorWord = whole === 1 ? majorSingular : majorPlural;
+  const minorWord = subUnits === 1 ? minorSingular : minorPlural;
 
-  if (whole > 0 && sub > 0) {
-    return `${integerToWords(whole)} ${mainWord} and ${integerToWords(sub)} ${subWord} Only`;
+  if (whole > 0 && subUnits > 0) {
+    return `${integerToWords(whole)} ${majorWord} and ${integerToWords(subUnits)} ${minorWord} Only`;
   }
   if (whole > 0) {
-    return `${integerToWords(whole)} ${mainWord} Only`;
+    return `${integerToWords(whole)} ${majorWord} Only`;
   }
-  return `${integerToWords(sub)} ${subWord} Only`;
+  return `${integerToWords(subUnits)} ${minorWord} Only`;
 }
