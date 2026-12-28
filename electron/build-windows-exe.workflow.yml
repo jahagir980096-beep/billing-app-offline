@@ -63,12 +63,19 @@ jobs:
           if-no-files-found: error
           retention-days: 30
 
+      - name: Read app version from package.json
+        id: meta
+        shell: pwsh
+        run: |
+          $pkg = Get-Content package.json -Raw | ConvertFrom-Json
+          echo "version=$($pkg.version)" >> $env:GITHUB_OUTPUT
+
       - name: Publish GitHub Release (if enabled)
         if: ${{ inputs.create_release == true }}
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v${{ github.run_number }}
-          name: Billing App Offline Windows EXE (Run #${{ github.run_number }})
+          tag_name: v${{ steps.meta.outputs.version }}
+          name: Billing App Offline v${{ steps.meta.outputs.version }}
           draft: false
           prerelease: false
           files: |

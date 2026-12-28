@@ -49,6 +49,7 @@ import {
 import { useLanguage } from '../i18n/LanguageContext';
 import { APP_VERSION } from '../config/appVersion';
 import { OFFLINE_ONLY_MODE } from '../config/offlineAppConfig';
+import { LanSyncQuickButton } from './LanSyncSettingsPanel';
 import {
   checkForAppUpdates,
   performOneClickDirectUpdate,
@@ -389,9 +390,8 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
     };
   }, [updatePopoverOpen]);
 
-  // Lightweight silent update check on Login Screen (never interrupts offline usage)
+  // Lightweight silent update check on Login Screen (checks GitHub Releases only when online; business data stays 100% offline)
   useEffect(() => {
-    if (OFFLINE_ONLY_MODE) return;
     if (typeof navigator !== 'undefined' && navigator.onLine === false) return;
     const timer = setTimeout(() => {
       void checkForAppUpdates({ silent: true });
@@ -864,9 +864,8 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
           </div>
         </div>
 
-        {/* Right Controls: Direct Update (Online only), Language, Dark Mode, Fullscreen, Settings */}
+        {/* Right Controls: Online Software Update (Business Data Stays 100% Offline), Language, LAN Sync, Dark Mode, Fullscreen, Settings */}
         <div className="flex items-center justify-end gap-1.5 sm:gap-2 shrink-0 w-full sm:w-auto">
-          {!OFFLINE_ONLY_MODE && (
           <div ref={updateRef} className="sm:relative">
             {(() => {
               const hasNew = loginUpdateSummary.hasNewerVersion || updater.restartRequired || updater.phase === 'downloaded';
@@ -1022,7 +1021,6 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
               </div>
             )}
           </div>
-          )}
 
           <div className="flex items-center gap-1.5 shrink-0">
             <label className="login-glass-chip inline-flex items-center gap-1.5 px-2.5 sm:px-3 min-h-[44px] sm:min-h-[40px] rounded-full text-xs font-semibold text-slate-800 dark:text-white cursor-pointer">
@@ -1040,6 +1038,8 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
                 ))}
               </select>
             </label>
+
+            <LanSyncQuickButton variant="login" label="LAN Sync" />
 
             <button
               type="button"

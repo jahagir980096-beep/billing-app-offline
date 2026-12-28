@@ -107,6 +107,7 @@ import {
   getErpKeyBtnClass,
 } from '../utils/erpToolbarTheme';
 import { DailyExcelBackupPanel } from './DailyExcelBackupPanel';
+import { LanSyncQuickButton, LanSyncSettingsPanel } from './LanSyncSettingsPanel';
 import { DesktopUpdatesPanel } from './DesktopUpdatesPanel';
 import { AboutMeView } from './AboutMeView';
 
@@ -2169,6 +2170,8 @@ export const SupervisorStorePortalView: React.FC<SupervisorStorePortalViewProps>
               </span>
             )}
           </button>
+
+          <LanSyncQuickButton currentUser={currentUser} variant="supervisor" />
 
           <select
             value={activeLang}
@@ -6562,6 +6565,7 @@ export const SupervisorStorePortalView: React.FC<SupervisorStorePortalViewProps>
                 </div>
               </div>
 
+              <LanSyncSettingsPanel currentUser={currentUser} />
               <DailyExcelBackupPanel currentUser={currentUser} defaultTab="backup" />
             </div>
           )}

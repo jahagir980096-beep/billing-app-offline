@@ -16,7 +16,7 @@ const crypto = require('node:crypto');
 const fs = require('node:fs');
 const path = require('node:path');
 
-const DEFAULT_UPDATE_FEED_URL = 'https://github.com/jahagir980096-beep/MY-ERP/releases/latest/download';
+const DEFAULT_UPDATE_FEED_URL = 'https://github.com/jahagir980096-beep/billing-app-offline/releases/latest/download';
 const INITIAL_CHECK_DELAY_MS = 15_000;
 const PERIODIC_CHECK_INTERVAL_MS = 4 * 60 * 60 * 1000; // 4 hours
 const MAX_LOG_BYTES = 512 * 1024; // 512 KB cap per log file
@@ -667,6 +667,25 @@ function createDesktopUpdater({
       const reportedVersion = String(info?.version || '').trim().replace(/^v/i, '');
       const primaryFile = Array.isArray(info?.files) && info.files.length > 0 ? info.files[0] : null;
       const reportedSha512 = String(primaryFile?.sha512 || info?.sha512 || '').trim();
+      const reportedFileName = String(primaryFile?.url || info?.path || '').trim();
+
+      // Strict product identity guard: NEVER download MY-ERP-SHOP or any third-party app over Billing App Offline
+      if (
+        reportedFileName &&
+        (/my[-_ ]?erp/i.test(reportedFileName) || !/billing[-_ ]?app/i.test(reportedFileName))
+      ) {
+        logger.error(
+          `Blocked foreign installer package from update feed: file="${reportedFileName}", feed="${activeFeedUrl}"`
+        );
+        updateStatus({
+          state: 'error',
+          availableVersion: '',
+          lastDiagnosticCode: 'WRONG_APP_PACKAGE',
+          lastDiagnosticMessage: `Blocked foreign installer "${reportedFileName}" (expected Billing-App package).`,
+          errorMessage: `Security check blocked wrong application installer ("${reportedFileName}"). Only official Billing App Offline updates are allowed.`,
+        });
+        return;
+      }
 
       // Strict semver guard: always compare against live effective version (never downgrade)
       const effectiveCurrentVersion = resolveCurrentVersion();
@@ -937,7 +956,9 @@ function createDesktopUpdater({
       const lowerRaw = options.feedUrl.trim().toLowerCase();
       const effectiveCandidate =
         lowerRaw.includes('intricate-hull-0kpm1.web.app') ||
-        lowerRaw.includes('my-erp-shop-updates.web.app')
+        lowerRaw.includes('my-erp-shop-updates.web.app') ||
+        lowerRaw.includes('/jahagir980096-beep/my-erp') ||
+        lowerRaw.includes('/jahagir980096-beep/billing-app/releases')
           ? DEFAULT_UPDATE_FEED_URL
           : options.feedUrl.trim();
       const validation = validateUpdateFeedUrl(effectiveCandidate);
@@ -1109,6 +1130,21 @@ function createDesktopUpdater({
         lastDiagnosticCode: 'INVALID_URL',
         lastDiagnosticMessage: urlCheck.error,
         errorMessage: `Blocked insecure ZIP update URL: ${urlCheck.error}`,
+      });
+      return { ok: false, error: status.errorMessage, status: { ...status } };
+    }
+
+    const lowerZipUrl = urlCheck.url.toLowerCase();
+    if (
+      lowerZipUrl.includes('/jahagir980096-beep/my-erp') ||
+      /my[-_ ]?erp/i.test(path.basename(new URL(urlCheck.url).pathname))
+    ) {
+      logger.error(`Blocked foreign Online ZIP update URL: ${urlCheck.url}`);
+      updateStatus({
+        state: 'error',
+        lastDiagnosticCode: 'WRONG_APP_PACKAGE',
+        lastDiagnosticMessage: `Blocked foreign update ZIP URL "${urlCheck.url}" (expected Billing App Offline).`,
+        errorMessage: 'Security check blocked wrong application update ZIP. Only official Billing App Offline updates are allowed.',
       });
       return { ok: false, error: status.errorMessage, status: { ...status } };
     }

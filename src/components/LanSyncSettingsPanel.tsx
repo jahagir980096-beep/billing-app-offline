@@ -1,4 +1,5 @@
-import React, { useEffect, useState, useCallback } from 'react';
+import React, { useEffect, useState, useCallback, useMemo } from 'react';
+import { createPortal } from 'react-dom';
 import {
   Wifi,
   WifiOff,
@@ -18,16 +19,51 @@ import {
   Trash2,
   UserPlus,
   Lock,
+  QrCode,
+  X,
 } from 'lucide-react';
 import { EmployeeUser } from '../types/erp';
 import { isAdminRole } from '../services/security';
 import { lanSyncClient, LanSyncClientState } from '../services/lanSyncClient';
+import { generateQrMatrix } from '../utils/qrCode';
+import { BarcodeScannerModal } from './BarcodeScannerModal';
 import type { DesktopLanSyncBackupItem, DesktopLanSyncDevice, DesktopLanSyncStatus } from '../../electron/types';
 
 interface LanSyncSettingsPanelProps {
-  currentUser: EmployeeUser;
+  currentUser?: EmployeeUser | null;
   compact?: boolean;
 }
+
+const LanAddressQrSvg: React.FC<{ value: string; size?: number }> = ({ value, size = 124 }) => {
+  const matrix = useMemo(() => generateQrMatrix(value), [value]);
+  const cell = size / Math.max(1, matrix.size);
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox={`0 0 ${size} ${size}`}
+      role="img"
+      aria-label={`QR Code for ${value}`}
+      className="rounded-lg bg-white p-1.5 border border-slate-200 shadow-xs shrink-0"
+    >
+      <rect width={size} height={size} fill="#ffffff" />
+      {matrix.modules.map((row, y) =>
+        row.map((dark, x) =>
+          dark ? (
+            <rect
+              key={`${x}-${y}`}
+              x={x * cell}
+              y={y * cell}
+              width={cell + 0.2}
+              height={cell + 0.2}
+              fill="#0f172a"
+            />
+          ) : null
+        )
+      )}
+    </svg>
+  );
+};
 
 function formatBytes(bytes?: number): string {
   const n = Number(bytes || 0);
@@ -44,10 +80,10 @@ function formatTime(iso?: string): string {
 }
 
 export const LanSyncSettingsPanel: React.FC<LanSyncSettingsPanelProps> = ({
-  currentUser,
+  currentUser = null,
   compact = false,
 }) => {
-  const isAdmin = isAdminRole(currentUser?.role);
+  const isAdmin = Boolean(currentUser && isAdminRole(currentUser.role));
   const isDesktopHost = typeof window !== 'undefined' && Boolean(window.myErpDesktop?.lanSync);
 
   const [clientState, setClientState] = useState<LanSyncClientState>(() => lanSyncClient.getState());
@@ -69,6 +105,8 @@ export const LanSyncSettingsPanel: React.FC<LanSyncSettingsPanelProps> = ({
   const [busy, setBusy] = useState('');
   const [notice, setNotice] = useState<{ kind: 'ok' | 'err'; text: string } | null>(null);
   const [copiedUrl, setCopiedUrl] = useState('');
+  const [selectedQrUrl, setSelectedQrUrl] = useState('');
+  const [qrScannerOpen, setQrScannerOpen] = useState(false);
   const [confirmRestoreFile, setConfirmRestoreFile] = useState('');
   const [confirmReset, setConfirmReset] = useState(false);
 
@@ -81,18 +119,20 @@ export const LanSyncSettingsPanel: React.FC<LanSyncSettingsPanelProps> = ({
           setDevices(status.devices);
         }
       }
-      const bkpRes = await lanSyncClient.listBackups();
-      if (bkpRes?.ok && Array.isArray(bkpRes.backups)) {
-        setBackups(bkpRes.backups);
-      }
-      const devRes = await lanSyncClient.listDevices();
-      if (devRes?.ok && Array.isArray(devRes.devices)) {
-        setDevices(devRes.devices);
+      if (isAdmin) {
+        const bkpRes = await lanSyncClient.listBackups();
+        if (bkpRes?.ok && Array.isArray(bkpRes.backups)) {
+          setBackups(bkpRes.backups);
+        }
+        const devRes = await lanSyncClient.listDevices();
+        if (devRes?.ok && Array.isArray(devRes.devices)) {
+          setDevices(devRes.devices);
+        }
       }
     } catch {
       // Ignore transient refresh failure when offline
     }
-  }, []);
+  }, [isAdmin]);
 
   useEffect(() => {
     lanSyncClient.init();
@@ -108,6 +148,57 @@ export const LanSyncSettingsPanel: React.FC<LanSyncSettingsPanelProps> = ({
     }
   }, [isDesktopHost, clientState.authenticated, isAdmin, refreshHostDetails]);
 
+  // Auto-discover local PC LAN IP addresses when opened in a browser served by the local server
+  useEffect(() => {
+    if (isDesktopHost) return;
+    if (typeof window === 'undefined' || !window.location?.origin) return;
+    if (clientState.discoverInfo?.lanAddresses && clientState.discoverInfo.lanAddresses.length > 0) return;
+    const origin = window.location.origin;
+    if (!origin.startsWith('http://') && !origin.startsWith('https://')) return;
+    void lanSyncClient.discoverServer(origin).catch(() => {});
+  }, [isDesktopHost, clientState.discoverInfo?.lanAddresses]);
+
+  const qrAddresses = useMemo(() => {
+    const out: Array<{ label: string; url: string }> = [];
+    const seen = new Set<string>();
+    const pushUrl = (url: string, label?: string) => {
+      const clean = String(url || '').trim().replace(/\/+$/, '');
+      if (!clean || seen.has(clean)) return;
+      seen.add(clean);
+      out.push({ label: label || clean, url: clean });
+    };
+
+    if (Array.isArray(serverStatus?.lanAddresses)) {
+      for (const a of serverStatus.lanAddresses) {
+        if (a?.url) pushUrl(a.url, a.address ? `${a.name || 'Wi-Fi'} (${a.address})` : a.url);
+      }
+    }
+    if (Array.isArray(clientState.discoverInfo?.lanAddresses)) {
+      for (const a of clientState.discoverInfo.lanAddresses) {
+        if (a?.url) pushUrl(a.url, a.address ? `${a.name || 'Wi-Fi'} (${a.address})` : a.url);
+      }
+    }
+    if (out.length === 0 && clientState.serverUrl) {
+      pushUrl(clientState.serverUrl, 'Connected PC Server');
+    }
+    if (out.length === 0 && serverUrlInput.trim()) {
+      const raw = serverUrlInput.trim();
+      const normalized = /^https?:\/\//i.test(raw) ? raw : `http://${raw}`;
+      pushUrl(normalized, 'PC Server Address');
+    }
+    if (out.length === 0 && typeof window !== 'undefined' && window.location?.origin) {
+      pushUrl(window.location.origin, 'Current App Address');
+    }
+    return out;
+  }, [serverStatus?.lanAddresses, clientState.discoverInfo?.lanAddresses, clientState.serverUrl, serverUrlInput]);
+
+  const activeQrUrl = useMemo(() => {
+    if (selectedQrUrl && qrAddresses.some((a) => a.url === selectedQrUrl)) {
+      return selectedQrUrl;
+    }
+    return qrAddresses[0]?.url || '';
+  }, [selectedQrUrl, qrAddresses]);
+
   const showOk = (text: string) => setNotice({ kind: 'ok', text });
   const showErr = (text: string) => setNotice({ kind: 'err', text });
 
@@ -121,19 +212,40 @@ export const LanSyncSettingsPanel: React.FC<LanSyncSettingsPanelProps> = ({
     }
   };
 
-  const handleDiscover = async () => {
+  const handleDiscover = async (overrideUrl?: string) => {
+    const target = typeof overrideUrl === 'string' ? overrideUrl : serverUrlInput;
     setBusy('discover');
     setNotice(null);
-    const res = await lanSyncClient.discoverServer(serverUrlInput);
+    const res = await lanSyncClient.discoverServer(target);
     setBusy('');
     if (res.ok && res.info) {
       showOk(`PC Server found: ${res.info.serverName} (v${res.info.version})`);
-      if (res.info.port && serverUrlInput) {
-        setServerUrlInput(lanSyncClient.getState().serverUrl);
+      const normalized = lanSyncClient.getState().serverUrl;
+      if (normalized) {
+        setServerUrlInput(normalized);
       }
     } else {
       showErr(res.error || 'PC Server not found on this Wi-Fi / LAN address.');
     }
+  };
+
+  const handleQrScanned = async (rawCode: string) => {
+    const trimmed = String(rawCode || '').trim();
+    if (!trimmed) return;
+    let extractedUrl = trimmed;
+    if (trimmed.startsWith('{')) {
+      try {
+        const parsed = JSON.parse(trimmed);
+        if (parsed && typeof parsed.url === 'string' && parsed.url.trim()) {
+          extractedUrl = parsed.url.trim();
+        }
+      } catch {
+        // Keep raw scanned text
+      }
+    }
+    setQrScannerOpen(false);
+    setServerUrlInput(extractedUrl);
+    await handleDiscover(extractedUrl);
   };
 
   const handleSetupAdmin = async (e: React.FormEvent) => {
@@ -347,6 +459,58 @@ export const LanSyncSettingsPanel: React.FC<LanSyncSettingsPanelProps> = ({
         </div>
       )}
 
+      {/* Universal Scannable QR Code Card (Always Visible on PC, Browser & Mobile for Another Device to Scan) */}
+      {activeQrUrl && (
+        <div
+          data-erp-lan-qr-card="true"
+          className="rounded-xl bg-gradient-to-br from-cyan-50/80 via-white to-indigo-50/70 dark:from-slate-900 dark:via-slate-900 dark:to-cyan-950/40 border border-cyan-300/80 dark:border-cyan-700/70 p-3.5 flex flex-col sm:flex-row items-center gap-4 shadow-xs"
+        >
+          <div className="flex flex-col items-center gap-1.5 shrink-0">
+            <div className="p-2 rounded-2xl bg-white border-2 border-cyan-500/30 shadow-sm">
+              <LanAddressQrSvg value={activeQrUrl} size={152} />
+            </div>
+            <span className="text-[10.5px] font-black text-cyan-800 dark:text-cyan-300 inline-flex items-center gap-1">
+              <QrCode className="w-3.5 h-3.5" /> Scan with Another Mobile
+            </span>
+          </div>
+          <div className="flex-1 min-w-0 space-y-2 w-full text-center sm:text-left">
+            <div className="text-xs font-black text-slate-900 dark:text-white">
+              QR Code — Mobile &amp; PC Wi-Fi Connect (Admin &amp; Salesman)
+            </div>
+            <div className="text-[11px] text-slate-600 dark:text-slate-300 leading-relaxed">
+              दूसरे मोबाइल में <strong>LAN Sync → Scan PC QR</strong> खोलकर इस QR कोड को स्कैन करें, या नीचे दिया IP एड्रेस डालकर Username और Password से लॉगिन करें।
+            </div>
+            <div className="flex flex-wrap justify-center sm:justify-start gap-1.5 pt-0.5">
+              {qrAddresses.map((addr) => {
+                const isSelected = addr.url === activeQrUrl;
+                return (
+                  <button
+                    key={addr.url}
+                    type="button"
+                    onClick={() => {
+                      setSelectedQrUrl(addr.url);
+                      void handleCopy(addr.url);
+                    }}
+                    className={`px-2.5 py-1.5 rounded-lg border font-mono text-[11px] font-bold inline-flex items-center gap-1.5 transition max-w-full ${
+                      isSelected
+                        ? 'bg-cyan-600 border-cyan-600 text-white shadow-xs'
+                        : 'bg-white dark:bg-slate-950 border-cyan-300 dark:border-cyan-800 text-cyan-800 dark:text-cyan-300 hover:bg-cyan-50 dark:hover:bg-cyan-950/40'
+                    }`}
+                  >
+                    <span className="truncate max-w-[230px]">{addr.url}</span>
+                    {copiedUrl === addr.url ? (
+                      <Check className={`w-3.5 h-3.5 shrink-0 ${isSelected ? 'text-white' : 'text-emerald-500'}`} />
+                    ) : (
+                      <Copy className="w-3.5 h-3.5 shrink-0" />
+                    )}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        </div>
+      )}
+
       {/* PC Host Status Card (Desktop Electron Host or Authenticated Admin) */}
       {(isDesktopHost || (clientState.authenticated && isAdmin && serverStatus)) && serverStatus && (
         <div className="rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950/60 p-3 space-y-3">
@@ -355,35 +519,37 @@ export const LanSyncSettingsPanel: React.FC<LanSyncSettingsPanelProps> = ({
               <HardDrive className="w-3.5 h-3.5 text-cyan-600 dark:text-cyan-400" />
               <span>PC SQLite Server — shop-data/shop.sqlite</span>
             </div>
-            <div className="flex flex-wrap items-center gap-1.5">
-              {isDesktopHost && (
+            {isAdmin && (
+              <div className="flex flex-wrap items-center gap-1.5">
+                {isDesktopHost && (
+                  <button
+                    type="button"
+                    onClick={handleOpenFolder}
+                    className="px-2.5 py-1 rounded-lg text-[10.5px] font-bold bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-300 dark:hover:bg-slate-700 inline-flex items-center gap-1"
+                  >
+                    <FolderOpen className="w-3 h-3" /> Open Folder
+                  </button>
+                )}
                 <button
                   type="button"
-                  onClick={handleOpenFolder}
-                  className="px-2.5 py-1 rounded-lg text-[10.5px] font-bold bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-300 dark:hover:bg-slate-700 inline-flex items-center gap-1"
+                  disabled={busy !== ''}
+                  onClick={handleSeedFromPc}
+                  className="px-2.5 py-1 rounded-lg text-[10.5px] font-bold bg-cyan-600 hover:bg-cyan-500 disabled:opacity-50 text-white inline-flex items-center gap-1"
                 >
-                  <FolderOpen className="w-3 h-3" /> Open Folder
+                  <Database className="w-3 h-3" />
+                  {busy === 'seed' ? 'Syncing...' : 'Sync PC Data to SQLite'}
                 </button>
-              )}
-              <button
-                type="button"
-                disabled={busy !== ''}
-                onClick={handleSeedFromPc}
-                className="px-2.5 py-1 rounded-lg text-[10.5px] font-bold bg-cyan-600 hover:bg-cyan-500 disabled:opacity-50 text-white inline-flex items-center gap-1"
-              >
-                <Database className="w-3 h-3" />
-                {busy === 'seed' ? 'Syncing...' : 'Sync PC Data to SQLite'}
-              </button>
-              <button
-                type="button"
-                disabled={busy !== ''}
-                onClick={handleCreateBackup}
-                className="px-2.5 py-1 rounded-lg text-[10.5px] font-bold bg-emerald-600 hover:bg-emerald-500 disabled:opacity-50 text-white inline-flex items-center gap-1"
-              >
-                <ShieldCheck className="w-3 h-3" />
-                {busy === 'backup' ? 'Backing up...' : 'Backup SQLite Now'}
-              </button>
-            </div>
+                <button
+                  type="button"
+                  disabled={busy !== ''}
+                  onClick={handleCreateBackup}
+                  className="px-2.5 py-1 rounded-lg text-[10.5px] font-bold bg-emerald-600 hover:bg-emerald-500 disabled:opacity-50 text-white inline-flex items-center gap-1"
+                >
+                  <ShieldCheck className="w-3 h-3" />
+                  {busy === 'backup' ? 'Backing up...' : 'Backup SQLite Now'}
+                </button>
+              </div>
+            )}
           </div>
 
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-[11px]">
@@ -413,33 +579,8 @@ export const LanSyncSettingsPanel: React.FC<LanSyncSettingsPanelProps> = ({
             </div>
           </div>
 
-          {Array.isArray(serverStatus.lanAddresses) && serverStatus.lanAddresses.length > 0 && (
-            <div className="space-y-1">
-              <div className="text-[10px] font-bold text-slate-600 dark:text-slate-400">
-                Connect Mobile Phones (same Shop Wi-Fi / LAN):
-              </div>
-              <div className="flex flex-wrap gap-1.5">
-                {serverStatus.lanAddresses.map((addr) => (
-                  <button
-                    key={addr.url}
-                    type="button"
-                    onClick={() => handleCopy(addr.url)}
-                    className="px-2.5 py-1 rounded-lg bg-white dark:bg-slate-900 border border-cyan-300 dark:border-cyan-700 font-mono text-[11px] font-bold text-cyan-700 dark:text-cyan-300 inline-flex items-center gap-1.5 hover:bg-cyan-50 dark:hover:bg-cyan-950/40"
-                  >
-                    <span>{addr.url}</span>
-                    {copiedUrl === addr.url ? (
-                      <Check className="w-3 h-3 text-emerald-500" />
-                    ) : (
-                      <Copy className="w-3 h-3" />
-                    )}
-                  </button>
-                ))}
-              </div>
-            </div>
-          )}
-
-          {/* SQLite Backups List */}
-          {backups.length > 0 && (
+          {/* SQLite Backups List (Admin Only) */}
+          {isAdmin && backups.length > 0 && (
             <div className="space-y-1.5">
               <div className="text-[10.5px] font-bold text-slate-700 dark:text-slate-300">
                 Recent Verified SQLite Backups (shop-data/backups/):
@@ -685,14 +826,25 @@ export const LanSyncSettingsPanel: React.FC<LanSyncSettingsPanelProps> = ({
               placeholder="PC IP e.g. 192.168.1.50 or http://192.168.1.50:32147"
               className="flex-1 px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-mono text-slate-900 dark:text-white"
             />
-            <button
-              type="button"
-              disabled={busy !== ''}
-              onClick={handleDiscover}
-              className="px-3 py-1.5 rounded-lg bg-slate-200 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 text-[11px] font-bold text-slate-800 dark:text-slate-100 shrink-0"
-            >
-              {busy === 'discover' ? 'Checking...' : 'Find Server'}
-            </button>
+            <div className="flex items-center gap-1.5 shrink-0">
+              <button
+                type="button"
+                disabled={busy !== ''}
+                onClick={() => setQrScannerOpen(true)}
+                className="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 disabled:opacity-50 text-white text-[11px] font-extrabold inline-flex items-center gap-1.5 shrink-0"
+              >
+                <QrCode className="w-3.5 h-3.5" />
+                Scan PC QR
+              </button>
+              <button
+                type="button"
+                disabled={busy !== ''}
+                onClick={() => void handleDiscover()}
+                className="px-3 py-1.5 rounded-lg bg-slate-200 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 text-[11px] font-bold text-slate-800 dark:text-slate-100 shrink-0"
+              >
+                {busy === 'discover' ? 'Checking...' : 'Find Server'}
+              </button>
+            </div>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
@@ -767,6 +919,155 @@ export const LanSyncSettingsPanel: React.FC<LanSyncSettingsPanelProps> = ({
           )}
         </form>
       )}
+
+      {qrScannerOpen && (
+        <BarcodeScannerModal
+          isOpen={qrScannerOpen}
+          onClose={() => setQrScannerOpen(false)}
+          onItemDetected={() => {}}
+          onRawCodeDetected={(code) => {
+            void handleQrScanned(code);
+          }}
+          scanTitle="Scan PC LAN Sync QR Code"
+          autoStartCamera
+        />
+      )}
     </div>
+  );
+};
+
+interface LanSyncQuickButtonProps {
+  currentUser?: EmployeeUser | null;
+  variant?: 'desktop' | 'mobile' | 'login' | 'supervisor';
+  label?: string;
+}
+
+export const LanSyncQuickButton: React.FC<LanSyncQuickButtonProps> = ({
+  currentUser = null,
+  variant = 'desktop',
+  label,
+}) => {
+  const [open, setOpen] = useState(false);
+  const [clientState, setClientState] = useState<LanSyncClientState>(() => lanSyncClient.getState());
+  const isDesktopHost = typeof window !== 'undefined' && Boolean(window.myErpDesktop?.lanSync);
+
+  useEffect(() => {
+    lanSyncClient.init();
+    return lanSyncClient.subscribe((next) => setClientState(next));
+  }, []);
+
+  useEffect(() => {
+    if (!open) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        e.stopPropagation();
+        setOpen(false);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown, true);
+    return () => window.removeEventListener('keydown', onKeyDown, true);
+  }, [open]);
+
+  const isLive = clientState.status === 'connected' || isDesktopHost;
+  const dotClass =
+    clientState.status === 'connected'
+      ? 'bg-emerald-500'
+      : clientState.status === 'syncing' || clientState.status === 'connecting'
+      ? 'bg-sky-500 animate-pulse'
+      : clientState.status === 'offline' || clientState.status === 'error'
+      ? 'bg-amber-500'
+      : isDesktopHost
+      ? 'bg-cyan-500'
+      : 'bg-slate-400';
+
+  const buttonClass =
+    variant === 'mobile'
+      ? 'relative w-8 h-8 rounded-xl bg-cyan-50 dark:bg-cyan-950/70 border border-cyan-300/80 dark:border-cyan-700/70 text-cyan-700 dark:text-cyan-300 flex items-center justify-center shrink-0 erp-m-tap'
+      : variant === 'login'
+      ? 'login-glass-chip relative inline-flex items-center justify-center gap-1.5 h-9 sm:h-10 px-2.5 sm:px-3 rounded-full text-slate-800 dark:text-sky-100 text-xs font-extrabold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400'
+      : variant === 'supervisor'
+      ? 'relative h-8 inline-flex items-center gap-1.5 px-2 sm:px-2.5 rounded-lg bg-cyan-50 hover:bg-cyan-100 text-cyan-800 border border-cyan-300/90 dark:bg-cyan-950/70 dark:hover:bg-cyan-900/70 dark:text-cyan-200 dark:border-cyan-700 text-xs font-bold touch-manipulation shrink-0'
+      : 'relative flex items-center justify-center gap-1.5 w-9 h-9 lg:w-auto lg:h-auto lg:px-2.5 lg:py-1.5 rounded-xl bg-cyan-50/90 dark:bg-cyan-950/70 hover:bg-cyan-100 dark:hover:bg-cyan-900/70 border border-cyan-300/80 dark:border-cyan-700/70 text-cyan-800 dark:text-cyan-200 text-xs font-extrabold shrink-0 whitespace-nowrap liquid-glass-btn-press';
+
+  const titleText =
+    clientState.status === 'connected'
+      ? `Mobile / PC LAN Sync Connected (${clientState.serverUrl})`
+      : isDesktopHost
+      ? 'PC ↔ Mobile Wi-Fi / LAN Sync & QR Code'
+      : 'Connect Mobile to Shop PC (QR / IP)';
+
+  return (
+    <>
+      <button
+        type="button"
+        data-erp-lan-sync-btn="true"
+        onClick={() => setOpen(true)}
+        title={titleText}
+        aria-label={titleText}
+        className={buttonClass}
+      >
+        <QrCode className="w-3.5 h-3.5 shrink-0" />
+        {variant !== 'mobile' && (
+          <span className={variant === 'desktop' ? 'hidden xl:inline' : 'hidden sm:inline'}>
+            {label || (isDesktopHost ? 'Mobile Sync' : 'PC Sync')}
+          </span>
+        )}
+        <span
+          className={`absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full ring-2 ring-white dark:ring-slate-900 ${dotClass}`}
+          aria-hidden="true"
+        />
+      </button>
+
+      {open &&
+        typeof document !== 'undefined' &&
+        createPortal(
+          <div
+            className="fixed inset-0 z-[120] flex items-center justify-center bg-slate-950/70 p-3 sm:p-4 overflow-y-auto"
+            onClick={() => setOpen(false)}
+          >
+            <div
+              role="dialog"
+              aria-modal="true"
+              aria-label="PC & Mobile Wi-Fi LAN Sync"
+              className="relative w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-2xl bg-white dark:bg-slate-900 border border-cyan-300/80 dark:border-cyan-700/70 shadow-2xl"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <div className="sticky top-0 z-10 flex items-center justify-between gap-2 px-4 py-3 bg-white/95 dark:bg-slate-900/95 border-b border-slate-200 dark:border-slate-800">
+                <div className="flex items-center gap-2 min-w-0">
+                  <div
+                    className={`w-7 h-7 rounded-lg flex items-center justify-center shrink-0 ${
+                      isLive
+                        ? 'bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300'
+                        : 'bg-cyan-100 dark:bg-cyan-950 text-cyan-700 dark:text-cyan-300'
+                    }`}
+                  >
+                    <Wifi className="w-4 h-4" />
+                  </div>
+                  <div className="min-w-0">
+                    <div className="text-xs font-black text-slate-900 dark:text-white truncate">
+                      PC ↔ Mobile Wi-Fi / LAN Sync (QR &amp; IP)
+                    </div>
+                    <div className="text-[10.5px] text-slate-500 dark:text-slate-400 truncate">
+                      Admin &amp; Salesman — Direct Local Network Sync
+                    </div>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setOpen(false)}
+                  aria-label="Close LAN Sync"
+                  className="w-8 h-8 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 flex items-center justify-center shrink-0"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+              <div className="p-3 sm:p-4">
+                <LanSyncSettingsPanel currentUser={currentUser} compact={variant === 'mobile'} />
+              </div>
+            </div>
+          </div>,
+          document.body
+        )}
+    </>
   );
 };

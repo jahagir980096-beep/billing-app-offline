@@ -711,12 +711,16 @@ export async function fetchHostedUpdateManifest(
               digest?: string;
             }>;
           };
-          const ghVersion = normalizeSemver(String(ghData?.tag_name || ghData?.name || ''));
+          const assets = Array.isArray(ghData.assets) ? ghData.assets : [];
+          const exeAsset = assets.find((a) => /\.exe$/i.test(String(a?.name || '')) && !/\.blockmap$/i.test(String(a?.name || '')));
+          const zipAsset = assets.find((a) => /\.zip$/i.test(String(a?.name || '')));
+          const apkAsset = assets.find((a) => /\.apk$/i.test(String(a?.name || '')));
+          const assetVerMatch = String(exeAsset?.name || zipAsset?.name || apkAsset?.name || '').match(/(\d+\.\d+\.\d+)/);
+          const ghVersion =
+            (isValidSemver(normalizeSemver(String(ghData?.tag_name || ''))) && normalizeSemver(String(ghData?.tag_name || ''))) ||
+            (isValidSemver(normalizeSemver(String(ghData?.name || ''))) && normalizeSemver(String(ghData?.name || ''))) ||
+            (assetVerMatch ? normalizeSemver(assetVerMatch[1]) : '');
           if (isValidSemver(ghVersion)) {
-            const assets = Array.isArray(ghData.assets) ? ghData.assets : [];
-            const exeAsset = assets.find((a) => /\.exe$/i.test(String(a?.name || '')) && !/\.blockmap$/i.test(String(a?.name || '')));
-            const zipAsset = assets.find((a) => /\.zip$/i.test(String(a?.name || '')));
-            const apkAsset = assets.find((a) => /\.apk$/i.test(String(a?.name || '')));
             const extractSha256 = (digest?: string) => {
               const raw = String(digest || '').replace(/^sha256:/i, '').trim().toLowerCase();
               return /^[a-f0-9]{64}$/.test(raw) ? raw : '';
@@ -1044,7 +1048,9 @@ export async function checkForAppUpdates(options?: {
     const raw = String(url || '').trim().toLowerCase();
     return (
       raw.includes('intricate-hull-0kpm1.web.app') ||
-      raw.includes('my-erp-shop-updates.web.app')
+      raw.includes('my-erp-shop-updates.web.app') ||
+      raw.includes('/jahagir980096-beep/my-erp') ||
+      raw.includes('/jahagir980096-beep/billing-app/releases')
     );
   };
 

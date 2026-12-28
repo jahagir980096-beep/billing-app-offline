@@ -67,5 +67,5 @@ nsis:
 
 publish:
   - provider: generic
-    url: https://github.com/jahagir980096-beep/billing-app/releases/latest/download
+    url: https://github.com/jahagir980096-beep/billing-app-offline/releases/latest/download
     channel: latest

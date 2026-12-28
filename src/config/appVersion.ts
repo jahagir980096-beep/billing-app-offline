@@ -24,7 +24,7 @@ export const DEFAULT_UPDATE_CHANNEL: string = String(versionMeta.channel || 'sta
 /**
  * Default GitHub Releases update feed for Billing App.
  */
-export const DEFAULT_UPDATE_FEED_URL = 'https://github.com/jahagir980096-beep/billing-app/releases/latest/download';
+export const DEFAULT_UPDATE_FEED_URL = 'https://github.com/jahagir980096-beep/billing-app-offline/releases/latest/download';
 
 export const SEMVER_REGEX = /^\d+\.\d+\.\d+(?:\.\d+)?$/;
 

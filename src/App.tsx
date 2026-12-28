@@ -156,6 +156,7 @@ import { AboutMeView } from './components/AboutMeView';
 import { StockAdjustmentsView } from './components/StockAdjustmentsView';
 import { BarcodeScannerModal } from './components/BarcodeScannerModal';
 import { OfflineIndicator } from './components/OfflineIndicator';
+import { LanSyncQuickButton } from './components/LanSyncSettingsPanel';
 import { PWAInstallButton } from './components/PWAInstallButton';
 import { NotificationBell } from './components/NotificationBell';
 import { ToastContainer } from './components/ToastContainer';
@@ -3570,6 +3571,7 @@ export default function App() {
                   <span className="sm:hidden">{t('Admin')}</span>
                 </button>
               )}
+              <LanSyncQuickButton currentUser={currentUser} variant="supervisor" />
               <button
                 type="button"
                 onClick={handleRequestLogout}
@@ -3803,6 +3805,9 @@ export default function App() {
               >
                 {isDarkActive ? <Sun className="w-4 h-4 text-amber-400" /> : <Moon className="w-4 h-4 text-[#1D4ED8]" />}
               </button>
+
+              {/* Direct PC ↔ Mobile Wi-Fi / LAN Sync & QR Button (Visible for Admin, Supervisor & Salesman) */}
+              <LanSyncQuickButton currentUser={currentUser} variant="desktop" />
 
               <div className="hidden lg:flex items-center gap-2">
                 <OfflineIndicator />

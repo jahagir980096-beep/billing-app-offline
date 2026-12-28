@@ -477,16 +477,14 @@ export const MobileSettingsView: React.FC<MobileSettingsViewProps> = ({
           </span>
         </button>
 
-        {!OFFLINE_ONLY_MODE && (
-          <button
-            type="button"
-            onClick={() => setShowMobileUpdates(true)}
-            className="w-full py-2.5 px-3 rounded-xl bg-[#1D4ED8] text-white text-xs font-extrabold flex items-center justify-center gap-2 erp-m-tap"
-          >
-            <RefreshCw className="w-4 h-4" />
-            <span>{t('Software Updates')} (v{APP_VERSION})</span>
-          </button>
-        )}
+        <button
+          type="button"
+          onClick={() => setShowMobileUpdates(true)}
+          className="w-full py-2.5 px-3 rounded-xl bg-[#1D4ED8] text-white text-xs font-extrabold flex items-center justify-center gap-2 erp-m-tap"
+        >
+          <RefreshCw className="w-4 h-4" />
+          <span>{t('Software Updates')} (v{APP_VERSION})</span>
+        </button>
 
         {isAdmin && (
           <button

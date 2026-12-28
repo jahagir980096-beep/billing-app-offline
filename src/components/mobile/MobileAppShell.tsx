@@ -31,6 +31,7 @@ import { EmployeeUser, ModuleId, SettingsSectionId } from '../../types/erp';
 import { useLanguage } from '../../i18n/LanguageContext';
 import { useCostVisibility } from '../../contexts/CostVisibilityContext';
 import { NotificationBell } from '../NotificationBell';
+import { LanSyncQuickButton } from '../LanSyncSettingsPanel';
 import { SoftwareBrandLogo } from '../SoftwareBrandLogo';
 import { DesktopUpdateBanner } from '../DesktopUpdateBanner';
 import { APP_VERSION } from '../../config/appVersion';
@@ -107,6 +108,7 @@ const MOBILE_ADMIN_VIEW_ONLY_MORE = new Set<ModuleId>([
   'stock_history',
   'role_management',
   'settings',
+  'software_updates',
   'audit_logs',
   'backup_restore',
   'about_me',
@@ -310,6 +312,7 @@ export const MobileAppShell: React.FC<MobileAppShellProps> = ({
     { id: 'audit_logs', label: t('Audit Logs'), icon: BarChart3, color: 'bg-slate-700' },
     { id: 'backup_restore', label: t('Backup & Restore'), icon: Settings, color: 'bg-slate-600' },
     { id: 'settings', label: t('Settings'), icon: Settings, color: 'bg-slate-700' },
+    { id: 'software_updates', label: t('Software Updates'), icon: RefreshCw, color: 'bg-cyan-600' },
     { id: 'about_me', label: t('About Me'), icon: UserCircle2, color: 'bg-pink-700' },
   ];
   const isAdminInBranchWorkspace = isAdmin && Boolean(openedBranchId);
@@ -441,6 +444,7 @@ export const MobileAppShell: React.FC<MobileAppShellProps> = ({
           >
             <Search className="w-4 h-4" />
           </button>
+          <LanSyncQuickButton currentUser={currentUser} variant="mobile" />
           <NotificationBell currentUser={currentUser} onNavigate={onNavigate} />
           <button
             type="button"
