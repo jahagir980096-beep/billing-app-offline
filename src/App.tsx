@@ -58,6 +58,7 @@ import {
   Barcode,
 } from 'lucide-react';
 import { erpStore } from './services/erpStore';
+import { lanSyncClient } from './services/lanSyncClient';
 import { OFFLINE_ONLY_MODE } from './config/offlineAppConfig';
 import { CurrencyCode, EmployeeUser, Language, ModuleId, SettingsSectionId, ThemeMode } from './types/erp';
 import { UI_LANGUAGES_ORDERED } from './i18n/translations';
@@ -373,6 +374,12 @@ export default function App() {
     };
     window.addEventListener('resize', onResize);
     return () => window.removeEventListener('resize', onResize);
+  }, []);
+
+  // Auto-start Direct Local Disk (SQLite) & Shop Wi-Fi / LAN Sync on boot so saved
+  // mobile sessions reconnect automatically without requiring users to open Settings.
+  useEffect(() => {
+    lanSyncClient.init();
   }, []);
 
   // Auto-close mobile drawer when transitioning to desktop viewport

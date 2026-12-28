@@ -99,6 +99,7 @@ import { isSoundAlertsEnabled, setSoundAlertsEnabled } from '../services/notifyS
 import { printElementInHiddenIframe } from '../utils/directPrint';
 import { compressShopLogoFile } from '../utils/shopLogoUpload';
 import { PrinterProfileIndicatorBar, PrinterProfilesSettingsCard } from './PrinterProfileWidgets';
+import { LanSyncSettingsPanel } from './LanSyncSettingsPanel';
 import { CountryCodeSelect, PhoneNumberInput } from './PhoneNumberInput';
 import { DEFAULT_PHONE_COUNTRY_CODE } from '../utils/phoneCountryCode';
 import {
@@ -4973,6 +4974,10 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                       {t('Open Backup & Data Recovery')} <ArrowRight className={`w-4 h-4 ${isRtl ? 'rotate-180' : ''}`} />
                     </button>
                   )}
+                </div>
+
+                <div className="pt-2">
+                  <LanSyncSettingsPanel currentUser={currentUser} />
                 </div>
 
                 {pendingRestore && (

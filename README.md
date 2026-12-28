@@ -1,6 +1,11 @@
 # Billing App — 100% Offline Single-Branch POS & Billing
 
-**Billing App** is a standalone, **100% Offline** single-branch POS & retail billing application with the exact same UI and workflow design, built to operate completely without internet or Firebase/cloud dependencies.
+**Billing App** (`v1.2.0.0`, Build `20261228.1200`) is a standalone, **100% Offline** single-branch POS & retail billing application with the exact same UI and workflow design, built to operate completely without internet or Firebase/cloud dependencies.
+
+## Latest Release — v1.2.0.0 (2026-12-28)
+- **Direct Local Disk (SQLite WAL) & Shop Wi-Fi / LAN Sync**: Connect mobile phones directly to the Windows PC (`shop-data/shop.sqlite`) over local Shop Wi-Fi with zero cloud or Firebase required.
+- **Persistent Saved Sessions**: Mobile login stays saved with automatic reconnect across reloads, phone lock/unlock, and Wi-Fi drops until explicit **Logout** or **Reset**.
+- **2-Way Live Sync & Safety**: Real-time SSE updates, duplicate-bill protection, optimistic conflict checks, branch isolation, and verified SQLite backup/restore (`shop-data/backups/`).
 
 ## Key Features
 - **100% Offline Local Storage**: All invoices, inventory, purchases, repairs, parties, cashbook, daily cash, vouchers, staff, and reports are saved locally in an isolated IndexedDB database (`billing_app_offline_v1`) with rolling recovery snapshots.

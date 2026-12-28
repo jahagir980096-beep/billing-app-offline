@@ -28,6 +28,7 @@ import { OFFLINE_ONLY_MODE } from '../../config/offlineAppConfig';
 import { saveSilentLocalAutoBackup } from '../../services/localFolderBackup';
 import { SettingsView } from '../SettingsView';
 import { DesktopUpdatesPanel } from '../DesktopUpdatesPanel';
+import { LanSyncSettingsPanel } from '../LanSyncSettingsPanel';
 import {
   buildCurrencyCountrySettingsPatch,
   formatCountryRulesSummary,
@@ -444,6 +445,9 @@ export const MobileSettingsView: React.FC<MobileSettingsViewProps> = ({
           <span className="font-mono ltr-keep">{formatCountryRulesSummary(settings.currency)}</span>
         </div>
       </div>
+
+      {/* 5b. Direct Shop Wi-Fi / LAN SQLite Sync (No Cloud / No Firebase) */}
+      <LanSyncSettingsPanel currentUser={currentUser} compact />
 
       {/* 6. Offline Auto-Save / Cloud Sync & Advanced Settings */}
       <div className="erp-m-card p-3.5 space-y-2.5">

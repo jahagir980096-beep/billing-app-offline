@@ -24,6 +24,7 @@ import {
   Mail,
 } from 'lucide-react';
 import { DailyExcelBackupPanel } from './DailyExcelBackupPanel';
+import { LanSyncSettingsPanel } from './LanSyncSettingsPanel';
 import {
   CloudBackupRecord,
   EmployeeUser,
@@ -996,6 +997,7 @@ export const AuditLogsView: React.FC<AuditLogsViewProps> = ({
       {tab === 'backup' && (
         <div className="space-y-5 text-xs">
           <DailyExcelBackupPanel currentUser={currentUser} />
+          <LanSyncSettingsPanel currentUser={currentUser} />
           {/* Cloud Auth Guard Notice (Hidden in Offline-Only Mode) */}
           {!OFFLINE_ONLY_MODE && (!erpStore.cloudConnected && (!erpStore.firebaseUser || (!erpStore.firebaseUser.email && !erpStore.isAdminCloudActive()))) && (
             <div className="p-4 rounded-2xl bg-amber-50 dark:bg-amber-950/60 border border-amber-300 dark:border-amber-700 space-y-3">

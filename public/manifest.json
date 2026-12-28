@@ -2,7 +2,7 @@
   "id": "/",
   "name": "Billing App – Offline POS & Billing System",
   "short_name": "Billing App",
-  "version": "1.1.0.0",
+  "version": "1.2.0.0",
   "description": "Billing App — 100% Offline Single-Branch Billing, Inventory, Barcode, Repair Service & Local Backup. Created & Developed by Jahagir (9800961009).",
   "start_url": "/",
   "scope": "/",

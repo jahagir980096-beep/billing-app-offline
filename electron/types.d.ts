@@ -217,6 +217,132 @@ export interface DesktopPrinterApi {
   }) => Promise<DesktopSilentPrintResult>;
 }
 
+export interface DesktopLanSyncAddress {
+  name: string;
+  address: string;
+  url: string;
+}
+
+export interface DesktopLanSyncBackupItem {
+  backupId: string;
+  fileName: string;
+  sizeBytes: number;
+  recordCount: number;
+  sha256: string;
+  trigger: string;
+  createdAt: string;
+  exists?: boolean;
+}
+
+export interface DesktopLanSyncDevice {
+  deviceId: string;
+  deviceName: string;
+  userId: string;
+  username: string;
+  role: string;
+  branchId: string;
+  ipAddress: string;
+  firstSeenAt: string;
+  lastSeenAt: string;
+  revoked: boolean;
+}
+
+export interface DesktopLanSyncStatus {
+  ok: boolean;
+  error?: string;
+  serverId?: string;
+  serverName?: string;
+  version?: string;
+  storageEngine?: string;
+  shopDataDir?: string;
+  dbPath?: string;
+  dbSizeBytes?: number;
+  port?: number;
+  lanAddresses?: DesktopLanSyncAddress[];
+  latestSeq?: number;
+  totalRecords?: number;
+  moduleCounts?: Record<string, number>;
+  connectedClients?: number;
+  backupCount?: number;
+  lastBackup?: DesktopLanSyncBackupItem | null;
+  requiresSetup?: boolean;
+  startedAt?: string;
+  devices?: DesktopLanSyncDevice[];
+}
+
+export interface DesktopLanSyncApi {
+  getInfo: () => Promise<DesktopLanSyncStatus>;
+  seedFromPc: (snapshot: string | Record<string, unknown>) => Promise<{
+    ok: boolean;
+    appliedCount?: number;
+    conflictCount?: number;
+    latestSeq?: number;
+    safetyBackup?: string | null;
+    error?: string;
+  }>;
+  createBackup: (trigger?: string) => Promise<{
+    ok: boolean;
+    backup?: DesktopLanSyncBackupItem;
+    error?: string;
+  }>;
+  listBackups: () => Promise<{
+    ok: boolean;
+    backups: DesktopLanSyncBackupItem[];
+    error?: string;
+  }>;
+  restoreBackup: (fileName: string) => Promise<{
+    ok: boolean;
+    restoredFrom?: string;
+    recordCount?: number;
+    safetyBackup?: string;
+    latestSeq?: number;
+    error?: string;
+  }>;
+  listDevices: () => Promise<{
+    ok: boolean;
+    devices: DesktopLanSyncDevice[];
+    error?: string;
+  }>;
+  revokeDevice: (deviceId: string) => Promise<{
+    ok: boolean;
+    error?: string;
+  }>;
+  openDataFolder: () => Promise<{
+    ok: boolean;
+    folderPath?: string;
+    error?: string;
+  }>;
+  pushLocalOps?: (ops: Array<{
+    opId: string;
+    collection: string;
+    docId: string;
+    op: 'upsert' | 'delete';
+    data?: any;
+    baseVersion?: number;
+    updatedAt?: string;
+  }>) => Promise<{
+    ok: boolean;
+    latestSeq?: number;
+    appliedCount?: number;
+    duplicateCount?: number;
+    conflictCount?: number;
+    rejectedCount?: number;
+    applied?: any[];
+    duplicates?: any[];
+    conflicts?: any[];
+    rejected?: any[];
+    error?: string;
+  }>;
+  pullLocalDeltas?: (sinceSeq: number, limit?: number) => Promise<{
+    ok: boolean;
+    nextSeq?: number;
+    latestSeq?: number;
+    hasMore?: boolean;
+    changes?: any[];
+    error?: string;
+  }>;
+}
+
 export interface MyErpDesktopBridge {
   readonly isDesktop: true;
   readonly phase: 'month1-phase1' | 'production-autoupdate';
@@ -232,6 +358,7 @@ export interface MyErpDesktopBridge {
   openExternalUrl: (targetUrl: string) => Promise<{ ok: boolean; error?: string }>;
   readonly updater?: DesktopUpdaterApi;
   readonly printer?: DesktopPrinterApi;
+  readonly lanSync?: DesktopLanSyncApi;
 }
 
 declare global {

@@ -1,10 +1,16 @@
 {
-  "displayVersion": "1.1.0.0",
-  "buildNumber": "20261225.1100",
-  "releaseDate": "2026-12-25",
-  "releaseNotes": "Initial release of Billing App v1.1.0.0 — 100% Offline Single-Branch POS & Billing System with Super Admin and Local Backup/Restore.",
+  "displayVersion": "1.2.0.0",
+  "buildNumber": "20261228.1200",
+  "releaseDate": "2026-12-28",
+  "releaseNotes": "Billing App v1.2.0.0 — Added Direct Local Disk (SQLite WAL) & Shop Wi-Fi / LAN Database Sync (no cloud/Firebase), persistent saved mobile sessions with auto-reconnect until explicit Logout/Reset, live 2-way PC↔Mobile sync, duplicate-bill & conflict protection, branch isolation, and verified SQLite backup/restore.",
   "channel": "stable",
   "history": [
+    {
+      "version": "1.2.0.0",
+      "buildNumber": "20261228.1200",
+      "releaseDate": "2026-12-28",
+      "notes": "Added Direct Local Disk (SQLite WAL) & Shop Wi-Fi / LAN Database Sync (no cloud/Firebase), persistent saved mobile sessions with auto-reconnect until explicit Logout/Reset, live 2-way PC↔Mobile sync, duplicate-bill & conflict protection, branch isolation, and verified SQLite backup/restore."
+    },
     {
       "version": "1.1.0.0",
       "buildNumber": "20261225.1100",

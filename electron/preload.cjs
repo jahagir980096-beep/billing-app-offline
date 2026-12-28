@@ -271,6 +271,30 @@ const desktopBridge = Object.freeze({
       return () => ipcRenderer.removeListener('erp:lifecycle:close-blocked-logged-in', handler);
     },
   }),
+
+  /**
+   * Allowlisted Direct Local Disk (SQLite) & Private LAN Sync bridge.
+   */
+  lanSync: Object.freeze({
+    getInfo: () => ipcRenderer.invoke('erp:lan-sync:get-info'),
+    seedFromPc: (snapshot) => ipcRenderer.invoke('erp:lan-sync:seed-from-pc', { snapshot }),
+    createBackup: (trigger) =>
+      ipcRenderer.invoke('erp:lan-sync:create-backup', typeof trigger === 'string' ? trigger : 'manual'),
+    listBackups: () => ipcRenderer.invoke('erp:lan-sync:list-backups'),
+    restoreBackup: (fileName) =>
+      ipcRenderer.invoke('erp:lan-sync:restore-backup', typeof fileName === 'string' ? fileName : ''),
+    listDevices: () => ipcRenderer.invoke('erp:lan-sync:list-devices'),
+    revokeDevice: (deviceId) =>
+      ipcRenderer.invoke('erp:lan-sync:revoke-device', typeof deviceId === 'string' ? deviceId : ''),
+    openDataFolder: () => ipcRenderer.invoke('erp:lan-sync:open-data-folder'),
+    pushLocalOps: (ops) =>
+      ipcRenderer.invoke('erp:lan-sync:push-local-ops', { ops: Array.isArray(ops) ? ops : [] }),
+    pullLocalDeltas: (sinceSeq, limit) =>
+      ipcRenderer.invoke('erp:lan-sync:pull-local-deltas', {
+        sinceSeq: Number(sinceSeq || 0),
+        limit: Number(limit || 300),
+      }),
+  }),
 });
 
 contextBridge.exposeInMainWorld('myErpDesktop', desktopBridge);

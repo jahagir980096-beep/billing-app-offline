@@ -41,6 +41,10 @@ const {
   verifyDailyExcelFileOnDisk,
   scanAndListDailyExcelHistory,
 } = require('./dailyExcelBackupDisk.cjs');
+const {
+  createLanSyncEngine,
+  DEFAULT_LAN_PORT,
+} = require('./lanSyncServer.cjs');
 
 const APP_ID = 'com.billingapp.offline';
 const APP_DISPLAY_NAME = 'Billing App';
@@ -97,6 +101,9 @@ let allowedAppOrigin = '';
 /** @type {ReturnType<typeof createDesktopUpdater> | null} */
 let desktopUpdater = null;
 
+/** @type {ReturnType<typeof createLanSyncEngine> | null} */
+let lanSyncEngine = null;
+
 /** Tracks whether user manually zoomed via View menu so auto display-fit respects explicit zoom */
 let manualZoomOverride = false;
 
@@ -149,6 +156,14 @@ async function closeLocalServerSafely() {
     const handle = localServerHandle;
     localServerHandle = null;
     await handle.close().catch(() => {});
+  }
+}
+
+async function closeLanSyncServerSafely() {
+  if (lanSyncEngine) {
+    const engine = lanSyncEngine;
+    lanSyncEngine = null;
+    await engine.close().catch(() => {});
   }
 }
 
@@ -1170,6 +1185,185 @@ function registerIpcHandlers() {
     if (!isAuthorizedMainWindowSender(event)) return;
     isUserLoggedInCloseGuardActive = Boolean(active);
   });
+
+  // --- Direct Local Disk (SQLite) & Private LAN Sync IPC Handlers ---
+  ipcMain.handle('erp:lan-sync:get-info', (event) => {
+    if (!isAuthorizedMainWindowSender(event)) {
+      return { ok: false, error: 'Unauthorized IPC caller.' };
+    }
+    if (!lanSyncEngine) {
+      return { ok: false, error: 'LAN Sync server is not running yet.' };
+    }
+    try {
+      return lanSyncEngine.getServerStatus();
+    } catch (err) {
+      return { ok: false, error: err instanceof Error ? err.message : 'Unable to read LAN sync status.' };
+    }
+  });
+
+  ipcMain.handle('erp:lan-sync:seed-from-pc', (event, options) => {
+    if (!isAuthorizedMainWindowSender(event)) {
+      return { ok: false, error: 'Unauthorized IPC caller.' };
+    }
+    if (!lanSyncEngine) {
+      return { ok: false, error: 'LAN Sync server is not running yet.' };
+    }
+    try {
+      const safeOpts = options && typeof options === 'object' ? options : {};
+      const snapshot = safeOpts.snapshot;
+      if (!snapshot || (typeof snapshot !== 'string' && typeof snapshot !== 'object')) {
+        return { ok: false, error: 'Invalid snapshot payload.' };
+      }
+      if (typeof snapshot === 'string' && snapshot.length > 64 * 1024 * 1024) {
+        return { ok: false, error: 'Snapshot payload exceeds 64MB limit.' };
+      }
+      return lanSyncEngine.importFullSnapshotIntoSqlite(snapshot, {
+        updatedBy: 'pc-host',
+        deviceId: 'pc-host',
+        allowAdminOverride: false,
+      });
+    } catch (err) {
+      return { ok: false, error: err instanceof Error ? err.message : 'Failed to sync PC data to SQLite.' };
+    }
+  });
+
+  ipcMain.handle('erp:lan-sync:create-backup', (event, trigger) => {
+    if (!isAuthorizedMainWindowSender(event)) {
+      return { ok: false, error: 'Unauthorized IPC caller.' };
+    }
+    if (!lanSyncEngine) {
+      return { ok: false, error: 'LAN Sync server is not running yet.' };
+    }
+    try {
+      const safeTrigger = typeof trigger === 'string' ? trigger.slice(0, 24) : 'manual';
+      const backup = lanSyncEngine.createVerifiedBackup(safeTrigger);
+      return { ok: true, backup };
+    } catch (err) {
+      return { ok: false, error: err instanceof Error ? err.message : 'SQLite backup failed.' };
+    }
+  });
+
+  ipcMain.handle('erp:lan-sync:list-backups', (event) => {
+    if (!isAuthorizedMainWindowSender(event)) {
+      return { ok: false, backups: [], error: 'Unauthorized IPC caller.' };
+    }
+    if (!lanSyncEngine) {
+      return { ok: false, backups: [], error: 'LAN Sync server is not running yet.' };
+    }
+    try {
+      return { ok: true, backups: lanSyncEngine.listBackups() };
+    } catch (err) {
+      return { ok: false, backups: [], error: err instanceof Error ? err.message : 'Unable to list SQLite backups.' };
+    }
+  });
+
+  ipcMain.handle('erp:lan-sync:restore-backup', (event, fileName) => {
+    if (!isAuthorizedMainWindowSender(event)) {
+      return { ok: false, error: 'Unauthorized IPC caller.' };
+    }
+    if (!lanSyncEngine) {
+      return { ok: false, error: 'LAN Sync server is not running yet.' };
+    }
+    try {
+      return lanSyncEngine.restoreFromBackupFile(typeof fileName === 'string' ? fileName : '');
+    } catch (err) {
+      return { ok: false, error: err instanceof Error ? err.message : 'SQLite restore failed.' };
+    }
+  });
+
+  ipcMain.handle('erp:lan-sync:list-devices', (event) => {
+    if (!isAuthorizedMainWindowSender(event)) {
+      return { ok: false, devices: [], error: 'Unauthorized IPC caller.' };
+    }
+    if (!lanSyncEngine) {
+      return { ok: false, devices: [], error: 'LAN Sync server is not running yet.' };
+    }
+    try {
+      return { ok: true, devices: lanSyncEngine.listDevices() };
+    } catch (err) {
+      return { ok: false, devices: [], error: err instanceof Error ? err.message : 'Unable to list connected devices.' };
+    }
+  });
+
+  ipcMain.handle('erp:lan-sync:revoke-device', (event, deviceId) => {
+    if (!isAuthorizedMainWindowSender(event)) {
+      return { ok: false, error: 'Unauthorized IPC caller.' };
+    }
+    if (!lanSyncEngine) {
+      return { ok: false, error: 'LAN Sync server is not running yet.' };
+    }
+    try {
+      return lanSyncEngine.revokeDevice(typeof deviceId === 'string' ? deviceId : '');
+    } catch (err) {
+      return { ok: false, error: err instanceof Error ? err.message : 'Unable to revoke device.' };
+    }
+  });
+
+  ipcMain.handle('erp:lan-sync:open-data-folder', async (event) => {
+    if (!isAuthorizedMainWindowSender(event)) {
+      return { ok: false, error: 'Unauthorized IPC caller.' };
+    }
+    try {
+      const targetDir = lanSyncEngine
+        ? lanSyncEngine.shopDataDir
+        : path.join(app.getPath('userData'), 'shop-data');
+      fs.mkdirSync(targetDir, { recursive: true });
+      await shell.openPath(targetDir);
+      return { ok: true, folderPath: targetDir };
+    } catch (err) {
+      return { ok: false, error: err instanceof Error ? err.message : 'Unable to open shop-data folder.' };
+    }
+  });
+
+  ipcMain.handle('erp:lan-sync:push-local-ops', (event, options) => {
+    if (!isAuthorizedMainWindowSender(event)) {
+      return { ok: false, error: 'Unauthorized IPC caller.' };
+    }
+    if (!lanSyncEngine) {
+      return { ok: false, error: 'LAN Sync server is not running yet.' };
+    }
+    try {
+      const safeOpts = options && typeof options === 'object' ? options : {};
+      const ops = Array.isArray(safeOpts.ops) ? safeOpts.ops : [];
+      if (ops.length === 0) {
+        return { ok: true, appliedCount: 0, duplicateCount: 0, conflictCount: 0, rejectedCount: 0, applied: [], duplicates: [], conflicts: [], rejected: [], latestSeq: lanSyncEngine.getLatestSeq() };
+      }
+      const hostAuth = {
+        role: 'super_admin',
+        user_id: 'pc-host',
+        branch_id: 'ALL',
+        assignedBranchIds: ['ALL'],
+        device_id: 'pc-host',
+      };
+      return lanSyncEngine.pushOps(hostAuth, 'pc-host', ops);
+    } catch (err) {
+      return { ok: false, error: err instanceof Error ? err.message : 'Failed to push PC changes to SQLite.' };
+    }
+  });
+
+  ipcMain.handle('erp:lan-sync:pull-local-deltas', (event, options) => {
+    if (!isAuthorizedMainWindowSender(event)) {
+      return { ok: false, changes: [], error: 'Unauthorized IPC caller.' };
+    }
+    if (!lanSyncEngine) {
+      return { ok: false, changes: [], error: 'LAN Sync server is not running yet.' };
+    }
+    try {
+      const safeOpts = options && typeof options === 'object' ? options : {};
+      const sinceSeq = Number(safeOpts.sinceSeq || 0);
+      const limit = Number(safeOpts.limit || 300);
+      const hostAuth = {
+        role: 'super_admin',
+        user_id: 'pc-host',
+        branch_id: 'ALL',
+        assignedBranchIds: ['ALL'],
+        device_id: 'pc-host',
+      };
+      return lanSyncEngine.pullChanges(hostAuth, sinceSeq, limit);
+    } catch (err) {
+      return { ok: false, changes: [], error: err instanceof Error ? err.message : 'Failed to pull mobile changes from SQLite.' };
+    }
+  });
 }
 
 async function resolveStartUrl() {
@@ -1521,6 +1715,25 @@ app.whenReady().then(async () => {
     // Ignore on platforms where powerMonitor.shutdown is unsupported
   }
 
+  // Start Direct Local Disk SQLite & Private LAN Sync Server automatically on app boot
+  try {
+    const userDataDir = app.getPath('userData');
+    lanSyncEngine = createLanSyncEngine({
+      baseDir: userDataDir,
+      shopDataDir: path.join(userDataDir, 'shop-data'),
+      appVersion: app.getVersion(),
+      serverName: `${APP_DISPLAY_NAME} PC Server`,
+      lanPort: DEFAULT_LAN_PORT,
+    });
+    const lanInfo = await lanSyncEngine.startStandaloneHttpServer({
+      port: DEFAULT_LAN_PORT,
+      allowFallbackPort: true,
+    });
+    console.log(`[Billing App LAN Sync] Ready on port ${lanInfo.port} (${lanSyncEngine.dbPath})`);
+  } catch (err) {
+    console.warn('[Billing App LAN Sync] Startup warning (desktop billing still works offline):', err);
+  }
+
   try {
     await createMainWindow();
     desktopUpdater.startBackgroundSchedule();
@@ -1546,5 +1759,6 @@ app.on('before-quit', async () => {
   if (desktopUpdater) {
     desktopUpdater.stopBackgroundSchedule();
   }
+  await closeLanSyncServerSafely();
   await closeLocalServerSafely();
 });

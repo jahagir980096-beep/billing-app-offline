@@ -8422,6 +8422,159 @@ class ErpDataStore {
     this.buildFastSearchIndex();
   }
 
+  private lanSyncRemoteApplying = false;
+  private lanSyncHook:
+    | ((collection: string, docId: string, data: any, op: 'upsert' | 'delete') => void)
+    | null = null;
+
+  registerLanSyncHook(
+    hook: ((collection: string, docId: string, data: any, op: 'upsert' | 'delete') => void) | null
+  ): void {
+    this.lanSyncHook = hook;
+  }
+
+  setLanSyncRemoteApplying(flag: boolean): void {
+    this.lanSyncRemoteApplying = Boolean(flag);
+  }
+
+  /**
+   * Merges incoming delta records from the PC local SQLite LAN server safely without
+   * triggering outgoing LAN re-pushes, preserving branch isolation & existing offline state.
+   */
+  applyLanSyncDeltas(
+    changes: Array<{
+      collection: string;
+      docId: string;
+      branchId?: string;
+      version?: number;
+      seq?: number;
+      updatedAt?: string;
+      isDeleted?: boolean;
+      data?: any;
+    }>
+  ): number {
+    if (!Array.isArray(changes) || changes.length === 0) return 0;
+
+    const lockedBranch = this.getLockedSessionBranchId();
+    const arrayMap: Record<string, () => any[]> = {
+      branches: () => this.branches,
+      users: () => this.employees,
+      mobile_inventory: () => this.mobilePhones,
+      watch_inventory: () => this.watches,
+      accessory_inventory: () => this.accessories,
+      no_stock_services: () => this.noStockServices,
+      purchases: () => this.purchases,
+      sales: () => this.sales,
+      held_invoices: () => this.heldInvoices,
+      service_jobs: () => this.serviceJobs,
+      parties: () => this.parties,
+      party_transactions: () => this.partyTransactions,
+      payment_vouchers: () => this.paymentVouchers,
+      driver_collections: () => this.driverCollections,
+      driver_collection_tasks: () => this.driverCollectionTasks,
+      warranty_collection_tasks: () => this.warrantyCollectionTasks,
+      sales_returns: () => this.salesReturns,
+      purchase_returns: () => this.purchaseReturns,
+      warranty_tickets: () => this.warrantyTickets,
+      cashbook: () => this.cashbook,
+      daily_cash: () => this.dailyCashRecords,
+      stock_adjustments: () => this.stockAdjustments,
+      attendance: () => this.attendanceRecords,
+      advances: () => this.advanceLoans,
+      salaries: () => this.salaryPayments,
+      staff_notifications: () => this.staffNotifications,
+      password_requests: () => this.passwordRequests,
+      custom_roles: () => this.customRoles,
+      stock_check_sessions: () => this.stockCheckSessions,
+      stock_shortage_bills: () => this.stockShortageBills,
+      stock_batches: () => this.stockBatches,
+      shop_money_access: () => this.shopMoneyAccessRecords,
+      warranty_diary_entries: () => this.warrantyDiaryEntries,
+      warranty_diary_contacts: () => this.warrantyDiaryContacts,
+      branch_cash_collections: () => this.branchCashCollections,
+      daily_cash_vouchers: () => this.dailyCashVouchers,
+      store_accounts: () => this.storeAccounts,
+      store_payments: () => this.storePayments,
+      store_purchase_bills: () => this.storePurchaseBills,
+      store_settlements: () => this.storeSettlements,
+      portal_activity_logs: () => this.portalActivityLogs,
+      documents: () => this.documents,
+    };
+
+    let applied = 0;
+    let touchedBranches = false;
+    let touchedUsers = false;
+
+    for (const ch of changes) {
+      if (!ch || !ch.collection || !ch.docId) continue;
+
+      if (ch.collection === 'settings' && ch.data && typeof ch.data === 'object') {
+        this.settings = this.normalizeLoadedSettings({ ...this.settings, ...ch.data });
+        applied += 1;
+        continue;
+      }
+
+      const getter = arrayMap[ch.collection];
+      if (!getter) continue;
+
+      // Enforce strict branch lock if non-admin session is active
+      if (lockedBranch && this.branchScopedCollections.has(ch.collection)) {
+        const incomingBr = ch.branchId || ch.data?.branchId || '';
+        if (incomingBr && incomingBr !== 'ALL' && this.resolveCanonicalBranchId(incomingBr) !== lockedBranch) {
+          continue;
+        }
+      }
+
+      const list = getter();
+      const idx = list.findIndex((item: any) => item && item.id === ch.docId);
+
+      if (ch.isDeleted) {
+        if (idx >= 0) {
+          list.splice(idx, 1);
+          applied += 1;
+          if (ch.collection === 'branches') touchedBranches = true;
+          if (ch.collection === 'users') touchedUsers = true;
+        }
+        continue;
+      }
+
+      if (!ch.data || typeof ch.data !== 'object') continue;
+      const incoming = { ...ch.data, id: ch.docId };
+
+      if (idx >= 0) {
+        const existing = list[idx];
+        const existingTs = existing?.updatedAt ? Date.parse(existing.updatedAt) : 0;
+        const incomingTs = incoming?.updatedAt ? Date.parse(incoming.updatedAt) : 0;
+        if (!incomingTs || !existingTs || incomingTs >= existingTs) {
+          list[idx] = incoming;
+          applied += 1;
+          if (ch.collection === 'branches') touchedBranches = true;
+          if (ch.collection === 'users') touchedUsers = true;
+        }
+      } else {
+        list.push(incoming);
+        applied += 1;
+        if (ch.collection === 'branches') touchedBranches = true;
+        if (ch.collection === 'users') touchedUsers = true;
+      }
+    }
+
+    if (applied > 0) {
+      if (touchedBranches) this.branches = this.migrateBranches(this.branches);
+      if (touchedUsers) this.employees = this.migrateEmployees(this.employees);
+      if (lockedBranch) {
+        this.purgeCrossBranchInMemoryCache(lockedBranch);
+      }
+      this.ensureInitialStockBatches(false);
+      this.buildFastSearchIndex();
+      this.scheduleOfflineSnapshotSave('lan_sync');
+      this.lastSyncTime = new Date().toISOString();
+      this.notifyListenersOnly();
+    }
+
+    return applied;
+  }
+
   private dedupeById<T extends { id: string }>(items: T[]): T[] {
     const map = new Map<string, T>();
     for (const item of items) {
@@ -9462,6 +9615,16 @@ class ErpDataStore {
     // Automatic Local-First Persistence: Always persist immediately to IndexedDB on every save
     if (collectionName !== 'audit_logs') {
       this.scheduleOfflineSnapshotSave(collectionName);
+    }
+
+    // Notify local LAN SQLite sync queue (no-op if remote delta is currently being applied)
+    if (this.lanSyncHook && !this.lanSyncRemoteApplying && collectionName !== 'audit_logs') {
+      try {
+        const opType = cleanData?.isDeleted === true ? 'delete' : 'upsert';
+        this.lanSyncHook(collectionName, docId, cleanData, opType);
+      } catch {
+        // Never block local billing save on LAN sync hook error
+      }
     }
 
     if (OFFLINE_ONLY_MODE) {
