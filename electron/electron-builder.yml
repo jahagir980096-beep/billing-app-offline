@@ -33,6 +33,7 @@ files:
   - "!electron/README.md"
   - "!src/**/*"
   - "!.erp-data/**/*"
+  - "!shop-data/**/*"
   - "!.erp-backups/**/*"
   - "!.backups/**/*"
   - "!release/**/*"
