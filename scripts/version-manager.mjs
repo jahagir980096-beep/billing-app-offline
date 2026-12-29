@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * MY ERP SHOP — Centralized Automatic Version Management & Safe Transactional Release Engine
+ * Billing App — Centralized Automatic Version Management & Safe Transactional Release Engine
  *
  * SINGLE SOURCE OF TRUTH:
  *   `package.json` -> "version" is the ONLY canonical semantic version across the entire app.
@@ -185,7 +185,7 @@ export function syncAllVersionFiles(
   const cleanNotes =
     String(releaseNotes || '').trim() ||
     String(existingMeta.releaseNotes || '').trim() ||
-    `MY ERP SHOP v${cleanVersion} release`;
+    `Billing App v${cleanVersion} release`;
   const cleanChannel = String(channel || existingMeta.channel || 'stable').trim();
   const history = Array.isArray(existingMeta.history) ? [...existingMeta.history] : [];
 
@@ -241,7 +241,7 @@ export function syncAllVersionFiles(
   const swPath = path.join(rootDir, 'public', 'sw.js');
   if (fs.existsSync(swPath)) {
     const origSw = fs.readFileSync(swPath, 'utf8');
-    const expectedCache = `my-erp-shop-v${cleanVersion}`;
+    const expectedCache = `billing-app-v${cleanVersion}`;
     const nextSw = origSw.replace(
       /const\s+CACHE_NAME\s*=\s*'[^']+';/,
       `const CACHE_NAME = '${expectedCache}';`
@@ -301,13 +301,13 @@ export function syncAllVersionFiles(
         const v = String(entry?.version || cleanVersion).trim();
         const b = String(entry?.buildNumber || '').trim();
         const d = String(entry?.releaseDate || '').trim();
-        const n = String(entry?.notes || '').trim() || `MY ERP SHOP v${v} release`;
+        const n = String(entry?.notes || '').trim() || `Billing App v${v} release`;
         return `### v${v}${b ? ` (Build ${b})` : ''}${d ? ` — ${d}` : ''}\n- ${n}\n`;
       })
       .join('\n');
 
     const nextReadme = [
-      '# MY ERP SHOP',
+      '# Billing App',
       '',
       'Offline-First Multi-Branch Retail & Service ERP (React + TypeScript + Vite + Firebase/Firestore + Electron Desktop + Android APK).',
       '',
@@ -534,7 +534,7 @@ export function auditVersionSync(rootDir = ROOT) {
   const swAuditPath = path.join(rootDir, 'public', 'sw.js');
   if (fs.existsSync(swAuditPath) && validPkgSemver) {
     const swSrc = fs.readFileSync(swAuditPath, 'utf8');
-    const expectedCache = `my-erp-shop-v${pkgVersion}`;
+    const expectedCache = `billing-app-v${pkgVersion}`;
     const cacheMatch = swSrc.match(/const\s+CACHE_NAME\s*=\s*'([^']+)';/);
     const actualCache = cacheMatch ? cacheMatch[1].trim() : '';
     const okSw = actualCache === expectedCache;
@@ -710,7 +710,7 @@ export function runTransactionalRelease({
     const nextBuildNumber = computeBuildNumber(nextVersion, releaseDate);
     const nextNotes =
       String(releaseNotes || '').trim() ||
-      `MY ERP SHOP v${nextVersion} — Verified Release`;
+      `Billing App v${nextVersion} — Verified Release`;
 
     if (dryRun) {
       return {
@@ -771,7 +771,7 @@ export function runTransactionalRelease({
       const safeBuildSlug = synced.buildNumber.replace(/[^a-zA-Z0-9._-]/g, '_');
       const outputZipPath = path.join(
         releaseDir,
-        `MY-ERP-SHOP-Update-v${synced.version}-build-${safeBuildSlug}.zip`
+        `Billing-App-Update-v${synced.version}-build-${safeBuildSlug}.zip`
       );
       const created = offlineUpdater.createOfflineZipPackage({
         distDir,
@@ -797,8 +797,8 @@ export function runTransactionalRelease({
 
     currentStep = 'write-release-metadata';
     const releaseMetadata = {
-      appName: 'MY ERP SHOP',
-      appId: 'com.myshoperp.desktop',
+      appName: 'Billing App',
+      appId: 'com.billingapp.offline',
       version: synced.version,
       previousVersion: previousState.version,
       buildNumber: synced.buildNumber,
@@ -806,7 +806,7 @@ export function runTransactionalRelease({
       releaseNotes: synced.releaseNotes,
       channel: 'stable',
       generatedAt: new Date().toISOString(),
-      windowsInstallerExpectedFile: `MY-ERP-SHOP-Setup-${synced.version}-x64.exe`,
+      windowsInstallerExpectedFile: `Billing-App-Setup-${synced.version}-x64.exe`,
       offlineZip: offlineZipInfo,
       verifiedChecks: audit.checks,
     };
@@ -893,7 +893,7 @@ function runCli() {
   if (opts.mode === 'check') {
     const audit = auditVersionSync(ROOT);
     console.log('\n============================================================');
-    console.log('MY ERP SHOP — Centralized Version Sync Audit');
+    console.log('Billing App — Centralized Version Sync Audit');
     console.log('============================================================');
     console.log(`Canonical Version : v${audit.pkgVersion} (package.json)`);
     console.log(`Build Number      : ${audit.buildNumber}`);
@@ -942,8 +942,8 @@ function runCli() {
     console.log('\n============================================================');
     console.log(
       result.dryRun
-        ? 'MY ERP SHOP — Release Dry Run (No Files Modified)'
-        : 'MY ERP SHOP — Transactional Release COMPLETED & VERIFIED'
+        ? 'Billing App — Release Dry Run (No Files Modified)'
+        : 'Billing App — Transactional Release COMPLETED & VERIFIED'
     );
     console.log('============================================================');
     console.log(`Previous Version : v${result.previousVersion}`);

@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * MY ERP SHOP — Automated Desktop Release Builder, Verifier & Firebase Hosting Stager
+ * Billing App — Automated Desktop Release Builder, Verifier & Firebase Hosting Stager
  *
  * Usage (on your Windows build machine):
  *   node scripts/release-desktop.mjs --version 1.0.2
@@ -35,8 +35,8 @@ const SEMVER_RE = /^\d+\.\d+\.\d+$/;
 const PROJECT_ID_RE = /^[a-z0-9][a-z0-9-]{4,62}$/;
 const ALLOWED_COMMANDS = new Set(['npm', 'npx', 'firebase', 'electron-builder', 'node']);
 const UNSAFE_WIN_ARG_RE = /[\r\n\0&|<>%^;`"']/;
-const DEFAULT_FEED_URL = 'https://intricate-hull-0kpm1.web.app/updates';
-const DEFAULT_PROJECT_ID = 'intricate-hull-0kpm1';
+const DEFAULT_FEED_URL = 'https://github.com/jahagir980096-beep/billing-app-offline/releases/latest/download';
+const DEFAULT_PROJECT_ID = '';
 const PRODUCTION_MIN_INSTALLER_BYTES = 5 * 1024 * 1024; // 5 MB sanity floor to catch broken/stub .exe builds
 
 export function parseArgs(argv) {
@@ -713,7 +713,7 @@ export function stageReleaseArtifacts(verified, hostingUpdatesDir, feedUrl = DEF
   if (!resolvedZipPath && options.autoDetectZip !== false) {
     const releaseDir = path.dirname(verified.exePath);
     try {
-      const prefix = `MY-ERP-SHOP-Update-v${verified.meta.version}-build-`;
+      const prefix = `Billing-App-Update-v${verified.meta.version}-build-`;
       const matches = fs
         .readdirSync(releaseDir)
         .filter((f) => f.startsWith(prefix) && f.endsWith('.zip'))
@@ -938,7 +938,7 @@ async function main() {
     const appVerPath = path.join(ROOT, 'src', 'config', 'appVersion.ts');
     let defaultBuild = `${new Date().toISOString().slice(0, 10).replace(/-/g, '')}.${targetVersion.replace(/\./g, '')}`;
     let defaultReleaseDate = new Date().toISOString().slice(0, 10);
-    let defaultNotes = `MY ERP SHOP v${targetVersion} Offline ZIP Update Package`;
+    let defaultNotes = `Billing App v${targetVersion} Offline ZIP Update Package`;
     if (fs.existsSync(versionMetaPath)) {
       try {
         const meta = JSON.parse(fs.readFileSync(versionMetaPath, 'utf8'));
@@ -964,7 +964,7 @@ async function main() {
     const safeBuildSlug = targetBuild.replace(/[^a-zA-Z0-9._-]/g, '_');
     const outputZipPath = path.join(
       releaseDir,
-      `MY-ERP-SHOP-Update-v${targetVersion}-build-${safeBuildSlug}.zip`
+      `Billing-App-Update-v${targetVersion}-build-${safeBuildSlug}.zip`
     );
 
     const created = offlineUpdater.createOfflineZipPackage({
@@ -989,15 +989,15 @@ async function main() {
         : {};
       const updatedMeta = {
         ...existingMeta,
-        appName: 'MY ERP SHOP',
-        appId: 'com.myshoperp.desktop',
+        appName: 'Billing App',
+        appId: 'com.billingapp.offline',
         version: created.manifest.version,
         buildNumber: created.manifest.buildNumber,
         releaseDate: created.manifest.releaseDate,
         releaseNotes: created.manifest.releaseNotes,
         channel: existingMeta.channel || 'stable',
         generatedAt: new Date().toISOString(),
-        windowsInstallerExpectedFile: `MY-ERP-SHOP-Setup-${created.manifest.version}-x64.exe`,
+        windowsInstallerExpectedFile: `Billing-App-Setup-${created.manifest.version}-x64.exe`,
         offlineZip: {
           fileName: path.basename(created.zipPath),
           zipPath: created.zipPath,
@@ -1013,7 +1013,7 @@ async function main() {
     }
 
     console.log('\n============================================================');
-    console.log('MY ERP SHOP — Offline ZIP Update Package CREATED & VERIFIED');
+    console.log('Billing App — Offline ZIP Update Package CREATED & VERIFIED');
     console.log('============================================================');
     console.log(`Version        : v${created.manifest.version}`);
     console.log(`Build Number   : ${created.manifest.buildNumber}`);
@@ -1031,7 +1031,7 @@ async function main() {
   if (checkHosting) {
     const result = checkFirebaseHostingPermission(targetProjectId);
     console.log('\n============================================================');
-    console.log('MY ERP SHOP — Firebase Hosting Permission Check');
+    console.log('Billing App — Firebase Hosting Permission Check');
     console.log('============================================================');
     console.log(`Target Project : ${targetProjectId}`);
     console.log(`Update Feed    : ${feedUrl}`);
@@ -1050,7 +1050,7 @@ async function main() {
   if (verifyLive) {
     const live = await verifyPublishedHostingFiles(feedUrl);
     console.log('\n============================================================');
-    console.log('MY ERP SHOP — Live Hosting Manifest Verification');
+    console.log('Billing App — Live Hosting Manifest Verification');
     console.log('============================================================');
     console.log(`Feed URL : ${feedUrl}`);
     console.log(`Status   : ${live.ok ? 'LIVE & VERIFIED' : 'NOT READY'}`);
@@ -1070,7 +1070,7 @@ async function main() {
   if (generateLatestYml) {
     const { pkgVersion } = checkVersionSync(ROOT);
     const targetVersion = argVersion || pkgVersion;
-    const expectedExe = path.join(releaseDir, `MY-ERP-SHOP-Setup-${targetVersion}-x64.exe`);
+    const expectedExe = path.join(releaseDir, `Billing-App-Setup-${targetVersion}-x64.exe`);
     const generated = generateLatestYmlFromInstaller(expectedExe, targetVersion, { outputDir: releaseDir });
     const verified = verifyReleaseArtifacts(releaseDir, targetVersion, {
       requireBlockmap: false,
@@ -1078,7 +1078,7 @@ async function main() {
     });
     const manifest = stageReleaseArtifacts(verified, hostingUpdatesDir, feedUrl);
     console.log('\n============================================================');
-    console.log('MY ERP SHOP — latest.yml GENERATED, VERIFIED & STAGED');
+    console.log('Billing App — latest.yml GENERATED, VERIFIED & STAGED');
     console.log('============================================================');
     console.log(`Version        : ${generated.version}`);
     console.log(`latest.yml     : ${generated.latestYmlPath}`);
@@ -1103,7 +1103,7 @@ async function main() {
     const manifest = stageReleaseArtifacts(verified, hostingUpdatesDir, feedUrl);
 
     console.log('\n============================================================');
-    console.log('MY ERP SHOP — Release Verification PASSED (SHA-512 Verified)');
+    console.log('Billing App — Release Verification PASSED (SHA-512 Verified)');
     console.log('============================================================');
     console.log(`Version        : ${manifest.version}`);
     console.log(`Firestore Doc  : app_releases/${manifest.firestoreDocId}`);
@@ -1164,7 +1164,7 @@ async function main() {
   const manifest = stageReleaseArtifacts(verified, hostingUpdatesDir, feedUrl);
 
   console.log('\n============================================================');
-  console.log('MY ERP SHOP — Release Artifacts Verified & Staged Locally');
+  console.log('Billing App — Release Artifacts Verified & Staged Locally');
   console.log('============================================================');
   console.log(`Version        : ${manifest.version}`);
   console.log(`Firestore Doc  : app_releases/${manifest.firestoreDocId}`);
@@ -1192,7 +1192,7 @@ async function main() {
       `Next Step 2: Deploy staged files: node scripts/release-desktop.mjs --version ${version} --skip-build --deploy`
     );
     console.log(
-      'Next Step 3: Open MY ERP SHOP as Admin -> Settings -> Software Updates -> Publish New Release.'
+      'Next Step 3: Open Billing App as Admin -> Settings -> Software Updates -> Publish New Release.'
     );
   }
 }

@@ -1,10 +1,10 @@
 #!/usr/bin/env node
 /**
- * MY ERP SHOP — Clean Full Project ZIP Exporter
+ * Billing App — Clean Full Project ZIP Exporter
  *
- * Exports the complete, updated MY ERP SHOP workspace (source code, updated package.json,
+ * Exports the complete, updated Billing App workspace (source code, updated package.json,
  * synchronized package-lock.json, version-meta.json, Electron config, icons, scripts,
- * Firebase rules/config) into `release-exports/MY-ERP-SHOP-Project-v<version>.zip` + `.sha256`.
+ * Firebase rules/config) into `release-exports/Billing-App-Project-v<version>.zip` + `.sha256`.
  *
  * Strictly excludes:
  *   - node_modules/, dist/, release/, release-dev/, release-exports/, firebase-updates/
@@ -219,7 +219,7 @@ export function exportProjectZip(rootDir = ROOT) {
   const outDir = path.join(rootDir, 'release-exports');
   fs.mkdirSync(outDir, { recursive: true });
 
-  const fileName = `MY-ERP-SHOP-v${version}.zip`;
+  const fileName = `Billing-App-v${version}.zip`;
   const zipPath = path.join(outDir, fileName);
   const shaPath = `${zipPath}.sha256`;
 
@@ -244,7 +244,7 @@ const isDirectExecution =
 if (isDirectExecution) {
   const result = exportProjectZip(ROOT);
   console.log('\n============================================================');
-  console.log('MY ERP SHOP — Clean Updated Project ZIP Exported');
+  console.log('Billing App — Clean Updated Project ZIP Exported');
   console.log('============================================================');
   console.log(`Version        : v${result.version}`);
   console.log(`File Name      : ${result.fileName}`);

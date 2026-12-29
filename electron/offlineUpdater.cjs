@@ -29,8 +29,8 @@ const path = require('node:path');
 const zlib = require('node:zlib');
 const { spawn } = require('node:child_process');
 
-const EXPECTED_APP_ID = 'com.myshoperp.desktop';
-const EXPECTED_APP_NAME = 'MY ERP SHOP';
+const EXPECTED_APP_ID = 'com.billingapp.offline';
+const EXPECTED_APP_NAME = 'Billing App';
 const MANIFEST_FORMAT = 'my-erp-shop-offline-zip-v1';
 const SEMVER_RE = /^\d+\.\d+\.\d+$/;
 
