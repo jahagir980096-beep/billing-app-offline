@@ -27,6 +27,7 @@ import { isAdminRole } from '../services/security';
 import { lanSyncClient, LanSyncClientState } from '../services/lanSyncClient';
 import { generateQrMatrix } from '../utils/qrCode';
 import { BarcodeScannerModal } from './BarcodeScannerModal';
+import { useLanguage } from '../i18n/LanguageContext';
 import type { DesktopLanSyncBackupItem, DesktopLanSyncDevice, DesktopLanSyncStatus } from '../../electron/types';
 
 interface LanSyncSettingsPanelProps {
@@ -83,6 +84,7 @@ export const LanSyncSettingsPanel: React.FC<LanSyncSettingsPanelProps> = ({
   currentUser = null,
   compact = false,
 }) => {
+  const { language } = useLanguage();
   const isAdmin = Boolean(currentUser && isAdminRole(currentUser.role));
   const isDesktopHost = typeof window !== 'undefined' && Boolean(window.myErpDesktop?.lanSync);
 
@@ -91,9 +93,12 @@ export const LanSyncSettingsPanel: React.FC<LanSyncSettingsPanelProps> = ({
   const [backups, setBackups] = useState<DesktopLanSyncBackupItem[]>([]);
   const [devices, setDevices] = useState<DesktopLanSyncDevice[]>([]);
 
-  const [serverUrlInput, setServerUrlInput] = useState(
-    () => lanSyncClient.getState().serverUrl || (typeof window !== 'undefined' ? window.location.origin : '')
-  );
+  const [serverUrlInput, setServerUrlInput] = useState(() => {
+    const saved = lanSyncClient.getState().serverUrl;
+    if (saved) return saved;
+    if (isDesktopHost) return '';
+    return typeof window !== 'undefined' ? window.location.origin : '';
+  });
   const [username, setUsername] = useState(() => lanSyncClient.getLastUsername() || currentUser?.username || '');
   const [secret, setSecret] = useState('');
   const [deviceName, setDeviceName] = useState(() => lanSyncClient.getState().deviceName);
@@ -147,6 +152,16 @@ export const LanSyncSettingsPanel: React.FC<LanSyncSettingsPanelProps> = ({
       void refreshHostDetails();
     }
   }, [isDesktopHost, clientState.authenticated, isAdmin, refreshHostDetails]);
+
+  useEffect(() => {
+    if (!isDesktopHost || serverUrlInput.trim()) return;
+    const firstLanUrl = serverStatus?.lanAddresses?.[0]?.url;
+    if (firstLanUrl) {
+      setServerUrlInput(firstLanUrl);
+    } else if (serverStatus?.port) {
+      setServerUrlInput(`http://127.0.0.1:${serverStatus.port}`);
+    }
+  }, [isDesktopHost, serverStatus, serverUrlInput]);
 
   // Auto-discover local PC LAN IP addresses when opened in a browser served by the local server
   useEffect(() => {
@@ -478,7 +493,27 @@ export const LanSyncSettingsPanel: React.FC<LanSyncSettingsPanelProps> = ({
               QR Code — Mobile &amp; PC Wi-Fi Connect (Admin &amp; Salesman)
             </div>
             <div className="text-[11px] text-slate-600 dark:text-slate-300 leading-relaxed">
-              दूसरे मोबाइल में <strong>LAN Sync → Scan PC QR</strong> खोलकर इस QR कोड को स्कैन करें, या नीचे दिया IP एड्रेस डालकर Username और Password से लॉगिन करें।
+              {language === 'hi' ? (
+                <>
+                  अपने मोबाइल कैमरे से यह QR कोड स्कैन करके सीधे Shop Wi-Fi पर Billing App खोलें, या दूसरे मोबाइल में{' '}
+                  <strong>LAN Sync → Scan PC QR</strong> खोलकर इस QR कोड को स्कैन करें या नीचे दिया IP एड्रेस डालकर Username और Password से लॉगिन करें।
+                </>
+              ) : language === 'ne' ? (
+                <>
+                  आफ्नो मोबाइल क्यामेराबाट यो QR कोड स्क्यान गरी Shop Wi-Fi मार्फत सिधै Billing App खोल्नुहोस्, वा{' '}
+                  <strong>LAN Sync → Scan PC QR</strong> बाट स्क्यान गरी तलको IP ठेगाना र Username / Password बाट लगइन गर्नुहोस्।
+                </>
+              ) : language === 'ar' ? (
+                <>
+                  امسح رمز QR بكاميرا الهاتف لفتح Billing App مباشرة عبر شبكة Wi-Fi للمتجر، أو افتح{' '}
+                  <strong>LAN Sync → Scan PC QR</strong> وأدخل عنوان IP أدناه مع اسم المستخدم وكلمة المرور.
+                </>
+              ) : (
+                <>
+                  Scan this QR code with your phone camera to open Billing App directly over Shop Wi-Fi, or open{' '}
+                  <strong>LAN Sync → Scan PC QR</strong> on another device and sign in using the IP address below with your Username and Password.
+                </>
+              )}
             </div>
             <div className="flex flex-wrap justify-center sm:justify-start gap-1.5 pt-0.5">
               {qrAddresses.map((addr) => {

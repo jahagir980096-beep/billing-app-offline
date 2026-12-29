@@ -2,7 +2,7 @@
 
 Offline-First Multi-Branch Retail & Service ERP (React + TypeScript + Vite + Firebase/Firestore + Electron Desktop + Android APK).
 
-- **Current Version:** `v1.2.2`
+- **Current Version:** `v1.2.3`
 - **Build Number:** `20261229.1210`
 - **Release Date:** `2026-12-29`
 - **Channel:** `stable`

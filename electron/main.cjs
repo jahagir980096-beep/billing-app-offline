@@ -1767,9 +1767,19 @@ app.whenReady().then(async () => {
       serverName: `${APP_DISPLAY_NAME} PC Server`,
       lanPort: DEFAULT_LAN_PORT,
     });
+    const packagedDistDir = path.resolve(__dirname, '..', 'dist');
+    const getActiveLanDistDir = () =>
+      resolveActiveDistDir(
+        userDataDir,
+        packagedDistDir,
+        app.getVersion(),
+        getOfflineFallbackInfo().buildNumber
+      ).distDir;
     const lanInfo = await lanSyncEngine.startStandaloneHttpServer({
       port: DEFAULT_LAN_PORT,
       allowFallbackPort: true,
+      distDir: getActiveLanDistDir(),
+      getDistDir: getActiveLanDistDir,
     });
     console.log(`[Billing App LAN Sync] Ready on port ${lanInfo.port} (${lanSyncEngine.dbPath})`);
   } catch (err) {
