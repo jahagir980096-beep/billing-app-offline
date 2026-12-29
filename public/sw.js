@@ -1,5 +1,5 @@
 // Service Worker for Billing App - Offline & Unstable Connection Resilience
-const CACHE_NAME = 'billing-app-v1.2.1';
+const CACHE_NAME = 'billing-app-v1.2.2';
 
 const STATIC_ASSETS = [
   '/',

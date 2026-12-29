@@ -240,6 +240,15 @@ const desktopBridge = Object.freeze({
       });
     },
     loadLatest: () => ipcRenderer.invoke('erp:auto-backup:load-latest'),
+    saveZip: (bytes, fileName) => {
+      if (!bytes || (bytes.length === 0)) {
+        return Promise.resolve({ ok: false, error: 'Empty ZIP backup content' });
+      }
+      return ipcRenderer.invoke('erp:auto-backup:save-zip', {
+        bytes: Array.isArray(bytes) ? bytes : Array.from(bytes),
+        fileName: typeof fileName === 'string' ? fileName.trim().slice(0, 140) : undefined,
+      });
+    },
   }),
 
   /**

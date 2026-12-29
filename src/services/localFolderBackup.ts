@@ -359,6 +359,34 @@ export async function writeZipBackupToLocalFolder(
 
   const { zipBytes, excelIncluded } = await buildFullBackupZipBytes(jsonContent, { trigger });
   const contentsDesc = excelIncluded ? 'Database + Excel ZIP' : 'Database ZIP';
+
+  // Priority 1: Electron Desktop silent native disk write directly into the user's chosen backup folder (ZERO Save As popup!)
+  const electronBridge =
+    typeof window !== 'undefined' ? (window as any).myErpDesktop : undefined;
+  if (electronBridge?.isDesktop && typeof electronBridge?.autoBackup?.saveZip === 'function') {
+    try {
+      const diskRes = await electronBridge.autoBackup.saveZip(Array.from(zipBytes), safeZipName);
+      if (diskRes && diskRes.ok) {
+        const nowIso = new Date().toISOString();
+        const folderLabel = diskRes.folderPath || 'BILLING_APP_BACKUPS';
+        saveLocalBackupMeta({
+          folderName: folderLabel,
+          lastBackupAt: nowIso,
+          lastBackupFileName: diskRes.fileName || safeZipName,
+        });
+        return {
+          ok: true,
+          mode: 'electron-disk',
+          fileName: diskRes.fileName || safeZipName,
+          folderName: folderLabel,
+          message: `${contentsDesc} saved silently to "${folderLabel}" (${diskRes.fileName || safeZipName}).`,
+        };
+      }
+    } catch {
+      // Fall through to directory handle / silent fallback
+    }
+  }
+
   const handle = await loadDirectoryHandle();
 
   if (handle) {
@@ -397,7 +425,8 @@ export async function writeZipBackupToLocalFolder(
     }
   }
 
-  if (allowDownloadFallback) {
+  // Never open Windows Save As popup on Electron Desktop for exit/auto triggers
+  if (allowDownloadFallback && !(electronBridge?.isDesktop && trigger !== 'manual')) {
     triggerLocalZipDownload(safeZipName, zipBytes);
     const existingMeta = getLocalBackupMeta();
     if (existingMeta) {
