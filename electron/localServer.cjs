@@ -1,7 +1,7 @@
 'use strict';
 
 /**
- * MY ERP SHOP — Embedded Loopback Static Server (Electron Desktop Phase 1)
+ * Billing App — Embedded Loopback Static Server (Electron Desktop Phase 1)
  *
  * - Binds strictly to 127.0.0.1 (never exposed to LAN).
  * - Uses a fixed preferred port (32145) so the browser origin stays stable across restarts,
@@ -40,7 +40,7 @@ const MIME_TYPES = Object.freeze({
   '.map': 'application/json; charset=utf-8',
 });
 
-const DESKTOP_NOOP_SW_SCRIPT = `// MY ERP SHOP Desktop Mode — PWA Service Worker safely bypassed.
+const DESKTOP_NOOP_SW_SCRIPT = `// Billing App Desktop Mode — PWA Service Worker safely bypassed.
 // Web PWA continues to use public/sw.js unchanged.
 self.addEventListener('install', function () {
   self.skipWaiting();
@@ -138,7 +138,7 @@ function startDesktopLocalServer(options) {
       res.end(
         JSON.stringify({
           ok: true,
-          service: 'my-erp-shop-desktop',
+          service: 'billing-app-offline-desktop',
           runtime: 'electron-loopback',
           version: String(meta.appVersion || options.appVersion || '0.0.0'),
           buildNumber: String(meta.buildNumber || options.buildNumber || ''),

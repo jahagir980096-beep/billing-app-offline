@@ -1,12 +1,12 @@
-# MY ERP SHOP — Electron Builder Production Configuration (Windows 64-bit Auto-Update)
+# Billing App — Electron Builder Production Configuration (Windows 64-bit Auto-Update)
 #
 # CRITICAL DATA-SAFETY & SECURITY GUARANTEES:
-# 1. appId is PERMANENTLY LOCKED (`com.myshoperp.desktop`) so Windows %APPDATA%\MY ERP SHOP
+# 1. appId is PERMANENTLY LOCKED (`com.billingapp.offline`) so Windows %APPDATA%\Billing App
 #    (IndexedDB, localStorage, offline queue, Firebase Auth persistence) is NEVER reset across updates.
 # 2. nsis.deleteAppDataOnUninstall: false guarantees upgrades/reinstalls NEVER wipe local ERP data.
 # 3. win.verifyUpdateCodeSignature: false enables unsigned in-house Windows updates (no .pfx cert).
 #    Integrity is strictly enforced via HTTPS-only feed + mandatory SHA-512 verification in electron/updater.cjs.
-# 4. Generic HTTPS publish points to Firebase Hosting (`https://intricate-hull-0kpm1.web.app/updates`).
+# 4. Generic HTTPS publish points to Firebase Hosting (`https://github.com/jahagir980096-beep/billing-app-offline/releases/latest/download`).
 
 appId: com.billingapp.offline
 productName: Billing App

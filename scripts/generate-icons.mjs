@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 /**
- * MY ERP SHOP — Multi-Resolution Windows Icon Generator & Binary Verifier
+ * Billing App — Multi-Resolution Windows Icon Generator & Binary Verifier
  *
- * Source of truth: public/brand/my-erp-shop-icon-512.png (512x512 official MY ERP SHOP logo)
+ * Source of truth: public/brand/billing-app-icon-512.png (512x512 official Billing App logo)
  * Generates & strictly verifies:
  *   - build/icon.png      (512x512 PNG for Electron / Linux / metadata)
  *   - build/icon.ico      (Multi-resolution Windows ICO: 16, 32, 48, 64, 128, 256 px)
@@ -23,7 +23,7 @@ const __dirname = path.dirname(__filename);
 const ROOT = path.resolve(__dirname, '..');
 
 export const REQUIRED_ICO_SIZES = [16, 32, 48, 64, 128, 256];
-export const SOURCE_LOGO_REL = path.join('public', 'brand', 'my-erp-shop-icon-512.png');
+export const SOURCE_LOGO_REL = path.join('public', 'brand', 'billing-app-icon-512.png');
 export const BUILD_ICON_PNG_REL = path.join('build', 'icon.png');
 export const BUILD_ICON_ICO_REL = path.join('build', 'icon.ico');
 export const PUBLIC_FAVICON_ICO_REL = path.join('public', 'favicon.ico');
@@ -287,7 +287,7 @@ function findImageMagickBinary() {
 
 /**
  * Generates build/icon.png, build/icon.ico (16, 32, 48, 64, 128, 256),
- * and syncs public/favicon.ico from public/brand/my-erp-shop-icon-512.png.
+ * and syncs public/favicon.ico from public/brand/billing-app-icon-512.png.
  * @param {string} [rootDir]
  */
 export function generateAndVerifyIcons(rootDir = ROOT) {
@@ -299,7 +299,7 @@ export function generateAndVerifyIcons(rootDir = ROOT) {
 
   const srcCheck = verifyPngFile(sourcePng, { minWidth: 512, minHeight: 512 });
   if (!srcCheck.ok) {
-    throw new Error(`Official MY ERP SHOP source logo check failed: ${srcCheck.error}`);
+    throw new Error(`Official Billing App source logo check failed: ${srcCheck.error}`);
   }
 
   fs.mkdirSync(buildDir, { recursive: true });

@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 /**
- * MY ERP SHOP — Android Launcher Icon Generator & Verifier
+ * Billing App — Android Launcher Icon Generator & Verifier
  *
- * Uses official source `public/brand/my-erp-shop-icon-512.png` to generate
+ * Uses official source `public/brand/billing-app-icon-512.png` to generate
  * crisp Android mipmap icons (ic_launcher, ic_launcher_round, ic_launcher_foreground)
  * across mdpi, hdpi, xhdpi, xxhdpi, and xxxhdpi densities.
  *
@@ -20,7 +20,7 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const ROOT = path.resolve(__dirname, '..');
 
-const SOURCE_ICON = path.join(ROOT, 'public', 'brand', 'my-erp-shop-icon-512.png');
+const SOURCE_ICON = path.join(ROOT, 'public', 'brand', 'billing-app-icon-512.png');
 const ANDROID_RES_DIR = path.join(ROOT, 'android', 'app', 'src', 'main', 'res');
 
 const DENSITIES = [
@@ -58,7 +58,7 @@ export function verifyAndroidIcons(rootDir = ROOT) {
 }
 
 export function syncAndroidIcons(rootDir = ROOT) {
-  const src = path.join(rootDir, 'public', 'brand', 'my-erp-shop-icon-512.png');
+  const src = path.join(rootDir, 'public', 'brand', 'billing-app-icon-512.png');
   const resDir = path.join(rootDir, 'android', 'app', 'src', 'main', 'res');
   if (!fs.existsSync(src)) {
     throw new Error(`Missing source brand icon: ${src}`);
@@ -119,6 +119,6 @@ if (isDirectExecution) {
       process.exit(1);
     }
     const res = syncAndroidIcons(ROOT);
-    console.log(`[Android Icons] Synced ${res.count} MY ERP SHOP Android icons cleanly.`);
+    console.log(`[Android Icons] Synced ${res.count} Billing App Android icons cleanly.`);
   }
 }

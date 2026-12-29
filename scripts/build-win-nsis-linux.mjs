@@ -1,12 +1,12 @@
 #!/usr/bin/env node
 /**
- * MY ERP SHOP — Cross-Platform Windows x64 NSIS EXE Builder (Wine-Free Linux Support)
+ * Billing App — Cross-Platform Windows x64 NSIS EXE Builder (Wine-Free Linux Support)
  *
  * Uses official electron-builder + native Linux makensis + pure-JS resedit +
  * electron-builder's own pure-JS UninstallerReader (when wine is unavailable on Linux)
  * to produce bit-accurate, verified:
- *   - release/MY-ERP-SHOP-Setup-<version>-x64.exe
- *   - release/MY-ERP-SHOP-Setup-<version>-x64.exe.blockmap
+ *   - release/Billing-App-Setup-<version>-x64.exe
+ *   - release/Billing-App-Setup-<version>-x64.exe.blockmap
  *   - release/latest.yml
  */
 
@@ -54,7 +54,7 @@ async function main() {
     config: path.resolve(process.cwd(), 'electron', 'electron-builder.yml'),
     publish: 'never',
   });
-  console.log('\n[MY ERP SHOP] Windows x64 NSIS build artifacts:');
+  console.log('\n[Billing App] Windows x64 NSIS build artifacts:');
   for (const file of createdFiles) {
     console.log(`  - ${file}`);
   }
