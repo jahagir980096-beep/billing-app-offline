@@ -2457,14 +2457,15 @@ async function installOfflineExePackage(exePath, options) {
       rolledBack: false,
     });
 
-    emit('launching', 90, `Launching ${validation.fileName} securely...`);
+    emit('launching', 90, `Installing ${validation.fileName} silently in background...`);
     const spawnFn = options.spawnImpl || spawn;
-    const args = options.silent ? ['/S'] : [];
+    const isSilent = options.silent !== false;
+    const args = isSilent ? ['/S'] : [];
     const child = spawnFn(validation.filePath, args, {
       detached: true,
       stdio: 'ignore',
       shell: false, // Security: NEVER spawn via shell
-      windowsHide: false,
+      windowsHide: isSilent,
     });
     if (child && typeof child.unref === 'function') {
       child.unref();

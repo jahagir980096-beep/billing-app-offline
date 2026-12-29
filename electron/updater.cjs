@@ -1452,7 +1452,8 @@ function createDesktopUpdater({
       }
       setImmediate(() => {
         try {
-          autoUpdater.quitAndInstall(false, true);
+          // Silent NSIS upgrade (/S) + automatic relaunch after update (no setup wizard popup)
+          autoUpdater.quitAndInstall(true, true);
         } catch (installErr) {
           const rawMsg = installErr instanceof Error ? installErr.message : 'Installation could not start.';
           logger.error(`quitAndInstall failed: ${rawMsg}`);
