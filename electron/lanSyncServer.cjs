@@ -1960,9 +1960,137 @@ function createLanSyncEngine(options = {}) {
     }
   }
 
+  const STATIC_MIME_TYPES = Object.freeze({
+    '.html': 'text/html; charset=utf-8',
+    '.js': 'application/javascript; charset=utf-8',
+    '.mjs': 'application/javascript; charset=utf-8',
+    '.cjs': 'application/javascript; charset=utf-8',
+    '.css': 'text/css; charset=utf-8',
+    '.json': 'application/json; charset=utf-8',
+    '.webmanifest': 'application/manifest+json; charset=utf-8',
+    '.svg': 'image/svg+xml',
+    '.png': 'image/png',
+    '.jpg': 'image/jpeg',
+    '.jpeg': 'image/jpeg',
+    '.webp': 'image/webp',
+    '.gif': 'image/gif',
+    '.ico': 'image/x-icon',
+    '.woff': 'font/woff',
+    '.woff2': 'font/woff2',
+    '.ttf': 'font/ttf',
+    '.txt': 'text/plain; charset=utf-8',
+    '.map': 'application/json; charset=utf-8',
+  });
+
+  function resolveSafeStaticFilePath(rootDir, requestPathname) {
+    let decoded;
+    try {
+      decoded = decodeURIComponent(requestPathname);
+    } catch {
+      return null;
+    }
+    const normalized = path.posix.normalize('/' + decoded).replace(/^\/+/, '');
+    const resolved = path.resolve(rootDir, normalized);
+    const rootWithSep = rootDir.endsWith(path.sep) ? rootDir : rootDir + path.sep;
+    if (resolved !== rootDir && !resolved.startsWith(rootWithSep)) {
+      return null;
+    }
+    return resolved;
+  }
+
+  function tryServeStaticWebApp(req, res, resolveDistDir) {
+    const method = String(req.method || 'GET').toUpperCase();
+    let parsedUrl;
+    try {
+      parsedUrl = new URL(req.url || '/', `http://127.0.0.1:${boundPort}`);
+    } catch {
+      return false;
+    }
+
+    const pathname = parsedUrl.pathname;
+
+    // Lightweight LAN health check
+    if (pathname === '/api/health' && (method === 'GET' || method === 'HEAD')) {
+      sendJson(res, 200, {
+        ok: true,
+        service: 'billing-app-lan-server',
+        version: appVersion,
+        port: boundPort,
+        timestamp: new Date().toISOString(),
+      });
+      return true;
+    }
+
+    // Never fall back to HTML for unknown /api/* endpoints
+    if (pathname.startsWith('/api/')) {
+      return false;
+    }
+
+    if (method !== 'GET' && method !== 'HEAD') {
+      return false;
+    }
+
+    const distDir = resolveDistDir();
+    if (!distDir) return false;
+    const indexHtmlPath = path.join(distDir, 'index.html');
+    if (!fs.existsSync(indexHtmlPath)) return false;
+
+    const candidate = resolveSafeStaticFilePath(distDir, pathname === '/' ? '/index.html' : pathname);
+    let targetFile = null;
+    if (candidate && fs.existsSync(candidate) && fs.statSync(candidate).isFile()) {
+      targetFile = candidate;
+    } else if (!path.extname(pathname)) {
+      // Single-page application fallback so mobile routes load Billing App cleanly
+      targetFile = indexHtmlPath;
+    }
+
+    if (!targetFile) {
+      return false;
+    }
+
+    const ext = path.extname(targetFile).toLowerCase();
+    const contentType = STATIC_MIME_TYPES[ext] || 'application/octet-stream';
+    const isHashedAsset = pathname.startsWith('/assets/') && ext !== '.html';
+
+    res.writeHead(200, {
+      'Content-Type': contentType,
+      'Cache-Control': isHashedAsset ? 'public, max-age=31536000, immutable' : 'no-store, no-cache, must-revalidate',
+      'X-Content-Type-Options': 'nosniff',
+    });
+
+    if (method === 'HEAD') {
+      res.end();
+      return true;
+    }
+
+    const stream = fs.createReadStream(targetFile);
+    stream.on('error', () => {
+      if (!res.headersSent) {
+        res.writeHead(500, { 'Content-Type': 'text/plain; charset=utf-8' });
+      }
+      res.end('Internal Server Error');
+    });
+    stream.pipe(res);
+    return true;
+  }
+
   function startStandaloneHttpServer(listenOptions = {}) {
     const port = listenOptions.port !== undefined ? Number(listenOptions.port) : lanPort;
     const host = listenOptions.host || '0.0.0.0';
+    const defaultDistDir = listenOptions.distDir
+      ? path.resolve(listenOptions.distDir)
+      : path.resolve(__dirname, '..', 'dist');
+    const resolveDistDir =
+      typeof listenOptions.getDistDir === 'function'
+        ? () => {
+            try {
+              const dir = listenOptions.getDistDir();
+              return dir ? path.resolve(dir) : defaultDistDir;
+            } catch {
+              return defaultDistDir;
+            }
+          }
+        : () => defaultDistDir;
 
     httpServer = http.createServer((req, res) => {
       const remoteIp = normalizeRemoteIp(req.socket?.remoteAddress || '');
@@ -1971,9 +2099,9 @@ function createLanSyncEngine(options = {}) {
         return;
       }
       void handleHttpRequest(req, res).then((handled) => {
-        if (!handled) {
-          sendJson(res, 404, { ok: false, error: 'Not Found' });
-        }
+        if (handled) return;
+        if (tryServeStaticWebApp(req, res, resolveDistDir)) return;
+        sendJson(res, 404, { ok: false, error: 'Not Found' });
       });
     });
 
