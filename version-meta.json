@@ -1,10 +1,15 @@
 {
-  "displayVersion": "1.2.0.0",
-  "buildNumber": "20261228.1200",
-  "releaseDate": "2026-12-28",
-  "releaseNotes": "Billing App v1.2.0.0 — Added Direct Local Disk (SQLite WAL) & Shop Wi-Fi / LAN Database Sync (no cloud/Firebase), persistent saved mobile sessions with auto-reconnect until explicit Logout/Reset, live 2-way PC↔Mobile sync, duplicate-bill & conflict protection, branch isolation, and verified SQLite backup/restore.",
+  "buildNumber": "20261229.1210",
+  "releaseDate": "2026-12-29",
+  "releaseNotes": "Billing App v1.2.1.0 — Unified new Billing App logo across Web & Windows EXE, Online App Update strictly for billing-app-offline (100% offline data), full MY ERP cleanup, and verified Offline USB ZIP update packaging.",
   "channel": "stable",
   "history": [
+    {
+      "version": "1.2.1.0",
+      "buildNumber": "20261229.1210",
+      "releaseDate": "2026-12-29",
+      "notes": "Unified new Billing App logo across Web & Windows EXE, Online App Update strictly for billing-app-offline (100% offline data), full MY ERP cleanup, and verified Offline USB ZIP update packaging."
+    },
     {
       "version": "1.2.0.0",
       "buildNumber": "20261228.1200",
