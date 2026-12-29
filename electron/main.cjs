@@ -1436,11 +1436,11 @@ async function createMainWindow() {
     ? [
         path.resolve(__dirname, '..', 'build', 'icon.ico'),
         path.resolve(__dirname, '..', 'build', 'icon.png'),
-        path.resolve(__dirname, '..', 'dist', 'brand', 'my-erp-shop-logo.png'),
+        path.resolve(__dirname, '..', 'dist', 'brand', 'billing-app-logo.png'),
       ]
     : [
         path.resolve(__dirname, '..', 'build', 'icon.png'),
-        path.resolve(__dirname, '..', 'dist', 'brand', 'my-erp-shop-logo.png'),
+        path.resolve(__dirname, '..', 'dist', 'brand', 'billing-app-logo.png'),
       ];
   const resolvedWindowIcon = iconCandidates.find((p) => {
     try {

@@ -23,7 +23,7 @@ const __dirname = path.dirname(__filename);
 const ROOT = path.resolve(__dirname, '..');
 
 export const REQUIRED_ICO_SIZES = [16, 32, 48, 64, 128, 256];
-export const SOURCE_LOGO_REL = path.join('public', 'brand', 'my-erp-shop-icon-512.png');
+export const SOURCE_LOGO_REL = path.join('public', 'brand', 'billing-app-icon-512.png');
 export const BUILD_ICON_PNG_REL = path.join('build', 'icon.png');
 export const BUILD_ICON_ICO_REL = path.join('build', 'icon.ico');
 export const PUBLIC_FAVICON_ICO_REL = path.join('public', 'favicon.ico');

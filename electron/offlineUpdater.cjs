@@ -881,7 +881,7 @@ function validateOfflineZipPackage(zipInput, options = {}) {
     const manifestBuf = layout.manifestBuf;
     if (!manifestBuf) {
       const sourceHint = layout.isSourceArchive
-        ? ' This ZIP is a source code archive (package.json / src), not an Offline Update Package. Select release/MY-ERP-SHOP-Update-vX.Y.Z-build-*.zip generated via "npm run desktop:package-zip".'
+        ? ' This ZIP is a source code archive (package.json / src), not an Offline Update Package. Select release/Billing-App-Update-vX.Y.Z-build-*.zip generated via "npm run desktop:package-zip".'
         : '';
       checks.push({
         key: 'manifest',
@@ -1988,7 +1988,7 @@ function parseCompanionLatestYml(content) {
 }
 
 /**
- * Extracts semantic version (X.Y.Z) from an installer filename (e.g. MY-ERP-SHOP-Setup-1.0.3-x64.exe).
+ * Extracts semantic version (X.Y.Z) from an installer filename (e.g. Billing-App-Setup-1.0.3-x64.exe).
  * @param {string} fileName
  * @returns {string}
  */
@@ -2536,7 +2536,7 @@ function recordOnlineInstallAttempt(appDataDir, info) {
         toVersion: info.toVersion,
         toBuildNumber: `online-${info.toVersion}`,
         status: 'failed',
-        fileName: info.fileName || `MY-ERP-SHOP-Setup-${info.toVersion}-x64.exe`,
+        fileName: info.fileName || `Billing-App-Setup-${info.toVersion}-x64.exe`,
         backupPath: '',
         message: `Online update aborted: automatic pre-update backup failed (${reason}).`,
         rolledBack: false,
@@ -2551,7 +2551,7 @@ function recordOnlineInstallAttempt(appDataDir, info) {
     toVersion: info.toVersion,
     toBuildNumber: `online-${info.toVersion}`,
     status: 'pending-installer',
-    fileName: info.fileName || `MY-ERP-SHOP-Setup-${info.toVersion}-x64.exe`,
+    fileName: info.fileName || `Billing-App-Setup-${info.toVersion}-x64.exe`,
     backupPath,
     message: `Online update v${info.toVersion} SHA-512 verified, pre-update backup created, handed over to Windows installer.`,
     rolledBack: false,
@@ -2588,7 +2588,7 @@ function recordOnlineInstallFailureAndRollback(appDataDir, info) {
     toVersion: info.toVersion || 'latest',
     toBuildNumber: `online-${info.toVersion || 'latest'}`,
     status: rollbackResult.ok ? 'rolled-back' : 'failed',
-    fileName: `MY-ERP-SHOP-Setup-${info.toVersion || 'latest'}-x64.exe`,
+    fileName: `Billing-App-Setup-${info.toVersion || 'latest'}-x64.exe`,
     backupPath: rollbackResult.backupPath || '',
     message: rollbackResult.ok
       ? `Online update failed (${reason}); automatically rolled back to v${rollbackResult.restoredVersion}.`

@@ -3,7 +3,7 @@
   "name": "Billing App – Offline POS & Billing System",
   "short_name": "Billing App",
   "version": "1.2.0.0",
-  "description": "Billing App — 100% Offline Single-Branch Billing, Inventory, Barcode, Repair Service & Local Backup. Created & Developed by Jahagir (9800961009).",
+  "description": "Billing App — 100% Offline Single-Branch Billing, Inventory, Barcode, Repair Service & Local Backup. Created & Developed by Jahagir.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
@@ -11,10 +11,22 @@
   "theme_color": "#0f766e",
   "icons": [
     {
-      "src": "/brand/billing-app-logo.svg",
-      "sizes": "any",
-      "type": "image/svg+xml",
+      "src": "/brand/billing-app-icon-64.png",
+      "sizes": "64x64",
+      "type": "image/png",
       "purpose": "any"
+    },
+    {
+      "src": "/brand/billing-app-icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/brand/billing-app-icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
     }
   ]
 }

@@ -12,8 +12,8 @@ import React from 'react';
  */
 import { APP_BRAND_NAME } from '../config/offlineAppConfig';
 
-export const OFFICIAL_SOFTWARE_LOGO_URL = '/brand/billing-app-logo.svg';
-export const OFFICIAL_SOFTWARE_ICON_URL = '/brand/billing-app-logo.svg';
+export const OFFICIAL_SOFTWARE_LOGO_URL = '/brand/billing-app-logo.png';
+export const OFFICIAL_SOFTWARE_ICON_URL = '/brand/billing-app-icon-192.png';
 export const OFFICIAL_SOFTWARE_NAME = APP_BRAND_NAME;
 export const OFFICIAL_SOFTWARE_AUTHOR = 'by Jahagir';
 
