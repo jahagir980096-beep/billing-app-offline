@@ -144,6 +144,7 @@ interface GridRow {
   storage?: string;
   ram?: string;
   availableStock?: number;
+  isNoStockService?: boolean;
 }
 
 const ACCOUNT_CATEGORY_MAP: Record<TransactionType, { label: string; subCategories: string[] }> = {
@@ -3071,7 +3072,7 @@ export const PurchaseManagementView: React.FC<PurchaseManagementViewProps> = ({
             </div>
 
             <div
-              className={`purchase-grid-scroll ${activeSuggestCell ? 'pb-44' : ''}`}
+              className={`purchase-grid-scroll ${activeSuggestCell ? 'pb-72' : ''}`}
             >
               <table className="w-full border-collapse text-[11px] leading-tight">
                 <thead className="sticky top-0 z-10 bg-[#EEF4FC] dark:bg-slate-950 text-[#5F002B] dark:text-slate-300 uppercase font-semibold text-[9.5px] leading-tight tracking-[0.01em] border-b border-[#C6DBF5] dark:border-slate-800">
@@ -3080,7 +3081,7 @@ export const PurchaseManagementView: React.FC<PurchaseManagementViewProps> = ({
                     <th className="border-r border-[#C6DBF5]/80 dark:border-slate-800 px-0.5 py-1 text-center w-[26px] whitespace-nowrap">#</th>
                     <th className="border-r border-[#C6DBF5]/80 dark:border-slate-800 px-1 py-1 min-w-[92px] whitespace-nowrap">{t('Item Code')}</th>
                     <th className="border-r border-[#C6DBF5]/80 dark:border-slate-800 px-1 py-1 min-w-[66px] whitespace-nowrap">{t('BarCode')}</th>
-                    <th className="border-r border-[#C6DBF5]/80 dark:border-slate-800 px-1 py-1 min-w-[165px] whitespace-nowrap">{t('Description')}</th>
+                    <th className="border-r border-[#C6DBF5]/80 dark:border-slate-800 px-1 py-1 min-w-[240px] whitespace-nowrap">{t('Description')}</th>
                     {showColorCol && (
                       <th className="border-r border-[#C6DBF5]/80 dark:border-slate-800 px-1 py-1 min-w-[66px] w-[70px] text-center whitespace-nowrap">{t('Color')}</th>
                     )}
@@ -3235,12 +3236,13 @@ export const PurchaseManagementView: React.FC<PurchaseManagementViewProps> = ({
                             const matches = erpStore.searchProductsFast(row.itemCode, selectedBranchId, 'all', { includeZeroStock: true, limit: 15 });
                             if (matches.length === 0) return null;
                             return (
-                              <div className={`absolute ${isRtl ? 'right-0' : 'left-0'} top-full mt-0.5 w-96 z-50 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg shadow-2xl max-h-72 overflow-y-auto divide-y divide-slate-100 dark:divide-slate-800`}>
+                              <div className={`absolute ${isRtl ? 'right-0' : 'left-0'} top-full mt-0.5 w-[min(560px,85vw)] z-50 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg shadow-2xl max-h-72 overflow-y-auto divide-y divide-slate-100 dark:divide-slate-800`}>
                                 {matches.map((m) => {
                                   const mCost = Number(m.purchasePrice || 0);
                                   const mPriceCode =
                                     m.priceCode ||
                                     (mCost > 0 ? normalizeDisplayedPriceCode('', mCost, priceMap) : '');
+                                  const isNoStockMatch = Boolean(m.isNoStockService) || m.availableStock >= 999999;
                                   return (
                                   <div
                                     key={m.id}
@@ -3271,7 +3273,8 @@ export const PurchaseManagementView: React.FC<PurchaseManagementViewProps> = ({
                                           warranty: m.warrantyPeriod || (m.raw as any)?.warrantyPeriod || erpStore.settings.defaultWarrantyPeriod || '1 Year',
                                           storage: (m.raw as any)?.storage || m.storage || '',
                                           ram: (m.raw as any)?.ram || m.ram || '',
-                                          availableStock: m.availableStock,
+                                          availableStock: isNoStockMatch ? undefined : m.availableStock,
+                                          isNoStockService: isNoStockMatch,
                                           distributorName:
                                             row.distributorName ||
                                             pickNonCashDistributor((m.raw as any)?.distributorName, (m.raw as any)?.supplierName) ||
@@ -3289,19 +3292,26 @@ export const PurchaseManagementView: React.FC<PurchaseManagementViewProps> = ({
                                       }
                                       openProductDetails(m.id, m.itemType, m.isNoStockService, true);
                                     }}
-                                    className={`w-full ${isRtl ? 'text-right' : 'text-left'} px-2 py-1 flex items-center justify-between gap-2 hover:bg-cyan-50/80 dark:hover:bg-cyan-950/40 focus:bg-cyan-100/70 dark:focus:bg-cyan-900/40 focus:outline-none cursor-pointer text-[11px]`}
+                                    className={`w-full ${isRtl ? 'text-right' : 'text-left'} px-2.5 py-1.5 flex items-center justify-between gap-2 hover:bg-cyan-50/80 dark:hover:bg-cyan-950/40 focus:bg-cyan-100/70 dark:focus:bg-cyan-900/40 focus:outline-none cursor-pointer text-[11px]`}
                                   >
                                     <div className="min-w-0 flex-1">
-                                      <div className="font-medium text-slate-900 dark:text-white truncate">
+                                      <div className="font-medium text-slate-900 dark:text-white whitespace-normal break-words leading-snug">
                                         {formatProductDisplayName(
                                           m.nameEn,
                                           m.ram || (m.raw as any)?.ram,
                                           m.storage || (m.raw as any)?.storage,
-                                          (m.raw as any)?.storageRam
+                                          (m.raw as any)?.storageRam,
+                                          m.model
                                         )}
                                       </div>
-                                      <div className="text-[10px] font-mono text-slate-500 truncate">
-                                        <span className="ltr-keep">{m.productCode || m.barcode}</span> · {t('Stock')}: <span className="ltr-keep">{m.availableStock}</span>
+                                      <div className="text-[10px] font-mono text-slate-500 flex flex-wrap items-center gap-1">
+                                        <span className="ltr-keep">{m.productCode || m.barcode}</span>
+                                        <span>·</span>
+                                        {isNoStockMatch ? (
+                                          <span className="text-purple-700 dark:text-purple-300 font-semibold">{t('No Stock Item')}</span>
+                                        ) : (
+                                          <span>{t('Stock')}: <span className="ltr-keep">{m.availableStock}</span></span>
+                                        )}
                                       </div>
                                     </div>
                                     <div className="flex items-center gap-1.5 shrink-0">
@@ -3366,6 +3376,7 @@ export const PurchaseManagementView: React.FC<PurchaseManagementViewProps> = ({
                               type="text"
                               disabled={disabled}
                               value={row.description}
+                              title={row.description}
                               onFocus={() => setActiveSuggestCell({ rowIdx: idx, field: 'description' })}
                               onChange={(e) => {
                                 updateRowField(idx, { description: e.target.value.toUpperCase() });
@@ -3374,7 +3385,7 @@ export const PurchaseManagementView: React.FC<PurchaseManagementViewProps> = ({
                               onBlur={() => setTimeout(() => setActiveSuggestCell((c) => (c?.rowIdx === idx && c.field === 'description' ? null : c)), 180)}
                               onKeyDown={(e) => handleCellKeyDown(e, idx, 'description')}
                               placeholder={t('Type product name...')}
-                              className="flex-1 min-w-0 bg-transparent focus:bg-white dark:focus:bg-slate-950 border border-transparent focus:border-[#2563EB] dark:focus:border-cyan-500 rounded-[4px] px-1 py-0.5 text-base md:text-[11.5px] font-semibold uppercase text-slate-900 dark:text-white outline-none leading-tight"
+                              className="flex-1 min-w-[160px] bg-transparent focus:bg-white dark:focus:bg-slate-950 border border-transparent focus:border-[#2563EB] dark:focus:border-cyan-500 rounded-[4px] px-1 py-0.5 text-base md:text-[11.5px] font-semibold uppercase text-slate-900 dark:text-white outline-none leading-tight"
                             />
                             {(row.description.trim() || row.itemCode.trim() || row.barcode.trim() || row.isExpenseProduct) && (
                               <button
@@ -3401,18 +3412,22 @@ export const PurchaseManagementView: React.FC<PurchaseManagementViewProps> = ({
                             )}
                           </div>
                           {row.description.trim() && (
-                            <div className="px-1 text-[10px] leading-tight text-slate-500 dark:text-slate-400 truncate flex items-center gap-1" dir={effectiveLocalLang === 'ar' ? 'rtl' : 'ltr'}>
+                            <div className="px-1 text-[10px] leading-tight text-slate-500 dark:text-slate-400 flex flex-wrap items-center gap-1" dir={effectiveLocalLang === 'ar' ? 'rtl' : 'ltr'}>
                               {formatRamStorage(row.ram, row.storage) && (
                                 <span className="px-1 rounded bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 font-mono text-[9px] font-bold ltr-keep">
                                   {formatRamStorage(row.ram, row.storage)}
                                 </span>
                               )}
-                              <span>{row.localName || autoTranslateText(row.description.trim(), effectiveLocalLang)}</span>
-                              {row.availableStock !== undefined && !row.isExpenseProduct && (
+                              <span className="break-words">{row.localName || autoTranslateText(row.description.trim(), effectiveLocalLang)}</span>
+                              {!row.isExpenseProduct && (row.isNoStockService || (row.availableStock !== undefined && row.availableStock >= 999999)) ? (
+                                <span className="px-1 rounded bg-purple-100 dark:bg-purple-950/70 text-purple-700 dark:text-purple-300 font-mono text-[9px] font-bold ltr-keep">
+                                  {t('No Stock Item')}
+                                </span>
+                              ) : row.availableStock !== undefined && !row.isExpenseProduct ? (
                                 <span className="px-1 rounded bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-mono text-[9px] font-semibold ltr-keep">
                                   {t('Stk')}:{row.availableStock}
                                 </span>
-                              )}
+                              ) : null}
                               {row.isExpenseProduct && (
                                 <span className="px-1 rounded bg-amber-100 dark:bg-amber-950/70 text-amber-800 dark:text-amber-300 font-mono text-[9px] font-bold ltr-keep">
                                   {t('Expense Stock')}
@@ -3450,7 +3465,7 @@ export const PurchaseManagementView: React.FC<PurchaseManagementViewProps> = ({
                               .slice(0, 8);
                             if (matches.length === 0 && expMatches.length === 0) return null;
                             return (
-                              <div className={`absolute ${isRtl ? 'right-0' : 'left-0'} top-full mt-0.5 w-96 z-50 bg-[#FFFFFF] dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg shadow-2xl max-h-72 overflow-y-auto divide-y divide-slate-100 dark:divide-slate-800`}>
+                              <div className={`absolute ${isRtl ? 'right-0' : 'left-0'} top-full mt-0.5 w-[min(560px,85vw)] z-50 bg-[#FFFFFF] dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg shadow-2xl max-h-72 overflow-y-auto divide-y divide-slate-100 dark:divide-slate-800`}>
                                 {expMatches.map((ep) => (
                                   <div
                                     key={`exp-${ep.id}`}
@@ -3476,14 +3491,15 @@ export const PurchaseManagementView: React.FC<PurchaseManagementViewProps> = ({
                                         color: '',
                                         warranty: 'No Warranty',
                                         availableStock: ep.availableQuantity,
+                                        isNoStockService: false,
                                       });
                                       setActiveSuggestCell(null);
                                     }}
-                                    className={`w-full ${isRtl ? 'text-right' : 'text-left'} px-2 py-1.5 flex items-center justify-between gap-2 bg-amber-50/70 dark:bg-amber-950/30 hover:bg-amber-100/80 dark:hover:bg-amber-900/40 cursor-pointer text-[11px]`}
+                                    className={`w-full ${isRtl ? 'text-right' : 'text-left'} px-2.5 py-1.5 flex items-center justify-between gap-2 bg-amber-50/70 dark:bg-amber-950/30 hover:bg-amber-100/80 dark:hover:bg-amber-900/40 cursor-pointer text-[11px]`}
                                   >
                                     <div className="min-w-0 flex-1">
-                                      <div className="flex items-center gap-1.5">
-                                        <span className="font-semibold text-slate-900 dark:text-white truncate">{ep.productName}</span>
+                                      <div className="flex flex-wrap items-center gap-1.5">
+                                        <span className="font-semibold text-slate-900 dark:text-white whitespace-normal break-words leading-snug">{ep.productName}</span>
                                         <span className="px-1 py-0.5 rounded bg-amber-600 text-white text-[9px] font-bold uppercase shrink-0">
                                           {t('EXPENSE')}
                                         </span>
@@ -3503,6 +3519,7 @@ export const PurchaseManagementView: React.FC<PurchaseManagementViewProps> = ({
                                   const mPriceCode =
                                     m.priceCode ||
                                     (mCost > 0 ? normalizeDisplayedPriceCode('', mCost, priceMap) : '');
+                                  const isNoStockMatch = Boolean(m.isNoStockService) || m.availableStock >= 999999;
                                   return (
                                     <div
                                       key={m.id}
@@ -3533,7 +3550,8 @@ export const PurchaseManagementView: React.FC<PurchaseManagementViewProps> = ({
                                             warranty: m.warrantyPeriod || (m.raw as any)?.warrantyPeriod || erpStore.settings.defaultWarrantyPeriod || '1 Year',
                                             storage: (m.raw as any)?.storage || m.storage || '',
                                             ram: (m.raw as any)?.ram || m.ram || '',
-                                            availableStock: m.availableStock,
+                                            availableStock: isNoStockMatch ? undefined : m.availableStock,
+                                            isNoStockService: isNoStockMatch,
                                             distributorName:
                                               row.distributorName ||
                                               pickNonCashDistributor((m.raw as any)?.distributorName, (m.raw as any)?.supplierName) ||
@@ -3551,28 +3569,33 @@ export const PurchaseManagementView: React.FC<PurchaseManagementViewProps> = ({
                                         }
                                         openProductDetails(m.id, m.itemType, m.isNoStockService, true);
                                       }}
-                                      className={`w-full ${isRtl ? 'text-right' : 'text-left'} px-2 py-1 flex items-center gap-2 hover:bg-cyan-50/80 dark:hover:bg-cyan-950/40 focus:bg-cyan-100/70 dark:focus:bg-cyan-900/40 focus:outline-none cursor-pointer text-[11px]`}
+                                      className={`w-full ${isRtl ? 'text-right' : 'text-left'} px-2.5 py-1.5 flex items-center gap-2 hover:bg-cyan-50/80 dark:hover:bg-cyan-950/40 focus:bg-cyan-100/70 dark:focus:bg-cyan-900/40 focus:outline-none cursor-pointer text-[11px]`}
                                     >
                                       <div className="min-w-0 flex-1">
-                                        <div className="flex items-center gap-1.5 min-w-0">
-                                          <span className="font-medium text-slate-900 dark:text-white truncate">
+                                        <div className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 min-w-0">
+                                          <span className="font-medium text-slate-900 dark:text-white whitespace-normal break-words leading-snug">
                                             {formatProductDisplayName(
                                               m.nameEn,
                                               m.ram || (m.raw as any)?.ram,
                                               m.storage || (m.raw as any)?.storage,
-                                              (m.raw as any)?.storageRam
+                                              (m.raw as any)?.storageRam,
+                                              m.model
                                             )}
                                           </span>
                                           {secTitle && secTitle !== m.nameEn && (
-                                            <span className="text-[10px] text-slate-500 dark:text-slate-400 truncate" dir={secPrintLang === 'ar' ? 'rtl' : 'ltr'}>
+                                            <span className="text-[10px] text-slate-500 dark:text-slate-400 whitespace-normal break-words" dir={secPrintLang === 'ar' ? 'rtl' : 'ltr'}>
                                               · {secTitle}
                                             </span>
                                           )}
                                         </div>
-                                        <div className="text-[10px] font-mono text-slate-500 flex items-center gap-1.5">
+                                        <div className="text-[10px] font-mono text-slate-500 flex flex-wrap items-center gap-1.5">
                                           <span className="ltr-keep">{m.productCode || m.barcode}</span>
                                           {!(m.itemType === 'mobile' && !mobileColorEnabled) && cleanDisplayColor((m.raw as any)?.color) && <span>· {cleanDisplayColor((m.raw as any).color)}</span>}
-                                          <span>· {t('Stock')}: <span className="ltr-keep">{m.availableStock}</span></span>
+                                          {isNoStockMatch ? (
+                                            <span className="text-purple-700 dark:text-purple-300 font-semibold">· {t('No Stock Item')}</span>
+                                          ) : (
+                                            <span>· {t('Stock')}: <span className="ltr-keep">{m.availableStock}</span></span>
+                                          )}
                                         </div>
                                       </div>
                                       <div className="flex items-center gap-1.5 shrink-0">

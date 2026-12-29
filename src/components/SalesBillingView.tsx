@@ -6985,9 +6985,9 @@ export const SalesBillingView: React.FC<SalesBillingViewProps> = ({
                           )}
                         </span>
                         <span className="text-slate-300 dark:text-slate-700">|</span>
-                        {item.isNoStockService ? (
-                          <span className="text-purple-700 dark:text-purple-300">
-                            {t('Service')}
+                        {item.isNoStockService || item.availableStock >= 999999 ? (
+                          <span className="text-purple-700 dark:text-purple-300 font-semibold">
+                            {t('No Stock Item')}
                           </span>
                         ) : (
                           <span

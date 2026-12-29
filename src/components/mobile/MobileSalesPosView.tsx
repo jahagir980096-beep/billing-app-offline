@@ -768,7 +768,11 @@ export const MobileSalesPosView: React.FC<MobileSalesPosViewProps> = ({ currentU
                     {item.name}
                   </div>
                   <div className="text-[10px] font-mono text-slate-500 ltr-keep truncate">
-                    {item.code} · {t('Stock')}: {item.type === 'service' ? '∞' : item.stock}
+                    {item.code} · {item.isNoStockService || item.type === 'service' || item.stock >= 999999 ? (
+                      <span className="text-purple-700 dark:text-purple-300 font-bold">{t('No Stock Item')}</span>
+                    ) : (
+                      `${t('Stock')}: ${item.stock}`
+                    )}
                   </div>
                 </div>
                 <div className="shrink-0 flex items-center gap-2">
@@ -1198,7 +1202,11 @@ export const MobileSalesPosView: React.FC<MobileSalesPosViewProps> = ({ currentU
                         {item.name}
                       </div>
                       <div className="text-[10.5px] font-mono text-slate-500 ltr-keep">
-                        {item.code} · {t('Stock')}: {item.type === 'service' ? '∞' : item.stock}
+                        {item.code} · {item.isNoStockService || item.type === 'service' || item.stock >= 999999 ? (
+                          <span className="text-purple-700 dark:text-purple-300 font-bold">{t('No Stock Item')}</span>
+                        ) : (
+                          `${t('Stock')}: ${item.stock}`
+                        )}
                       </div>
                     </div>
                     <div className="shrink-0 text-right font-mono ltr-keep">
