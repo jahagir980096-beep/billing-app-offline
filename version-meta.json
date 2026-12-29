@@ -1,7 +1,7 @@
 {
   "buildNumber": "20261229.1210",
   "releaseDate": "2026-12-29",
-  "releaseNotes": "Billing App v1.2.1.0 — Unified new Billing App logo across Web & Windows EXE, Online App Update strictly for billing-app-offline (100% offline data), full MY ERP cleanup, and verified Offline USB ZIP update packaging.",
+  "releaseNotes": "Silent native Electron disk ZIP backup directly into chosen backup folder (zero Windows Save As popup on exit or auto-backup).",
   "channel": "stable",
   "history": [
     {

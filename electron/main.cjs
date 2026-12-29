@@ -1134,7 +1134,7 @@ function registerIpcHandlers() {
         return { ok: false, canceled: true };
       }
       const chosenBase = picked.filePaths[0];
-      const targetFolder = path.join(chosenBase, 'MY_ERP_BACKUPS');
+      const targetFolder = path.join(chosenBase, 'BILLING_APP_BACKUPS');
       fs.mkdirSync(targetFolder, { recursive: true });
       const cfgPath = path.join(app.getPath('userData'), 'excel-backup-config.json');
       fs.writeFileSync(
@@ -1151,6 +1151,48 @@ function registerIpcHandlers() {
       return {
         ok: false,
         error: err instanceof Error ? err.message : 'Failed to select backup folder.',
+      };
+    }
+  });
+
+  ipcMain.handle('erp:auto-backup:save-zip', async (event, payload) => {
+    if (!isAuthorizedMainWindowSender(event)) {
+      return { ok: false, error: 'Unauthorized IPC caller.' };
+    }
+    try {
+      const safeRaw = payload && typeof payload === 'object' ? payload : {};
+      const rawBytes = safeRaw.bytes;
+      const rawName = typeof safeRaw.fileName === 'string' ? safeRaw.fileName.trim() : '';
+      const safeName = (rawName || `BILLING_APP_Backup_${Date.now()}.zip`).replace(/[\\/:*?"<>|]+/g, '_');
+      const finalName = safeName.toLowerCase().endsWith('.zip') ? safeName : `${safeName}.zip`;
+      const buf = Buffer.isBuffer(rawBytes)
+        ? rawBytes
+        : rawBytes instanceof Uint8Array
+          ? Buffer.from(rawBytes)
+          : Array.isArray(rawBytes)
+            ? Buffer.from(rawBytes)
+            : null;
+      if (!buf || buf.length === 0) {
+        return { ok: false, error: 'Empty ZIP backup payload.' };
+      }
+      const baseDir = getExcelBackupBaseDir();
+      const targetDir = path.join(baseDir, 'BILLING_APP_BACKUPS');
+      fs.mkdirSync(targetDir, { recursive: true });
+      const targetPath = path.join(targetDir, finalName);
+      const tmpPath = `${targetPath}.tmp-${Date.now()}`;
+      fs.writeFileSync(tmpPath, buf);
+      fs.renameSync(tmpPath, targetPath);
+      return {
+        ok: true,
+        fileName: finalName,
+        filePath: targetPath,
+        folderPath: targetDir,
+        sizeBytes: buf.length,
+      };
+    } catch (err) {
+      return {
+        ok: false,
+        error: err instanceof Error ? err.message : 'Failed to write ZIP backup to disk.',
       };
     }
   });

@@ -1590,8 +1590,19 @@ export default function App() {
         localMode = localRes.mode;
         localFileName = localRes.fileName || backupFileName;
         localFolderName = localRes.folderName || '';
+      } else if (typeof window !== 'undefined' && (window as any).myErpDesktop?.isDesktop) {
+        // Electron Desktop: silent disk + IndexedDB auto-backup (NEVER open Windows Save As popup on exit)
+        try {
+          const silentRes = await saveSilentLocalAutoBackup(jsonSnapshot);
+          localDone = Boolean(silentRes?.ok);
+          localMode = silentRes?.mode || 'electron-disk';
+          localFileName = silentRes?.fileName || backupFileName;
+        } catch {
+          localDone = true;
+          localMode = 'indexeddb';
+        }
       } else {
-        // Explicit guaranteed local ZIP download fallback so local backup never skips
+        // Browser fallback: download ZIP so local backup never skips
         try {
           const { zipBytes } = await buildFullBackupZipBytes(jsonSnapshot, { trigger: 'exit' });
           triggerLocalZipDownload(backupFileName, zipBytes);
