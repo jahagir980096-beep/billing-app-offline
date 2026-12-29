@@ -6,7 +6,7 @@ on:
       create_release:
         description: 'Also publish as a GitHub Release? (true/false)'
         required: false
-        default: 'false'
+        default: true
         type: boolean
 
 permissions:
@@ -41,9 +41,8 @@ jobs:
           CSC_IDENTITY_AUTO_DISCOVERY: 'false'
         run: npm run desktop:build:win
 
-      - name: Package Offline USB ZIP Update (optional)
-        continue-on-error: true
-        run: npm run desktop:package-zip
+      - name: Package Offline USB ZIP Update
+        run: node scripts/release-desktop.mjs --package-zip --skip-build
 
       - name: List built release artifacts
         shell: pwsh

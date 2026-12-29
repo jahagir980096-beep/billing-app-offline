@@ -1,47 +1,26 @@
-# Billing App — 100% Offline Single-Branch POS & Billing
+# Billing App
 
-**Billing App** (`v1.2.0.0`, Build `20261228.1200`) is a standalone, **100% Offline** single-branch POS & retail billing application with the exact same UI and workflow design, built to operate completely without internet or Firebase/cloud dependencies.
+Offline-First Multi-Branch Retail & Service ERP (React + TypeScript + Vite + Firebase/Firestore + Electron Desktop + Android APK).
 
-## Latest Release — v1.2.0.0 (2026-12-28)
-- **Direct Local Disk (SQLite WAL) & Shop Wi-Fi / LAN Sync**: Connect mobile phones directly to the Windows PC (`shop-data/shop.sqlite`) over local Shop Wi-Fi with zero cloud or Firebase required.
-- **Persistent Saved Sessions**: Mobile login stays saved with automatic reconnect across reloads, phone lock/unlock, and Wi-Fi drops until explicit **Logout** or **Reset**.
-- **2-Way Live Sync & Safety**: Real-time SSE updates, duplicate-bill protection, optimistic conflict checks, branch isolation, and verified SQLite backup/restore (`shop-data/backups/`).
+- **Current Version:** `v1.2.1`
+- **Build Number:** `20261229.1210`
+- **Release Date:** `2026-12-29`
+- **Channel:** `stable`
 
-## Key Features
-- **100% Offline Local Storage**: All invoices, inventory, purchases, repairs, parties, cashbook, daily cash, vouchers, staff, and reports are saved locally in an isolated IndexedDB database (`billing_app_offline_v1`) with rolling recovery snapshots.
-- **Super Admin Access**: Full Super Admin control (role management, settings, branch configuration, reports, backup & restore) works 100% offline.
-- **Single-Branch Architecture**: Pre-configured with **1 active Main Branch (`BR-001`)** that Super Admin can edit (shop name, address, phone, logo, password, printer config). Creating additional active branches is disabled to keep operations simple and single-branch.
-- **Full Offline Backup & Restore**:
-  - One-click **JSON Backup & Restore**
-  - **ZIP Full Backup & Restore**
-  - **Daily Excel Backup**
-  - **Local Folder Auto-Backup** & Rolling Recovery Points
+## Key Capabilities
+- Multi-Branch Strict Data Isolation (Single / Multiple / All Branch access modes)
+- POS Billing, Mobile & Watch Purchase/Sales, Repairing & Warranty Service Management
+- Daily Cash Closing, Driver Portal, Supervisor & Store Portal, Branch Cash Receipt Vouchers
+- Hardware Printing: Epson TM-U220 Direct Receipt, Zebra GC420t 52x25 mm Barcode Labels, A4/A5 Vouchers
+- Offline-First Local Storage + Automatic Backup / Rollback + Online / Offline ZIP & EXE Updates
 
-## Default Offline Credentials
-> Change these passwords from inside **Settings / Staff / Branch Management** after first login.
+## Latest Updates & Release Changelog
 
-- **Super Admin**:
-  - Username: `jahagir` (or `admin` / `jahagir8525@gmail.com`)
-  - Password: `admin1234`
-  - PIN: `1234`
-- **Main Branch (`BR-001`)**:
-  - Username: `branch1`
-  - Password: `1234`
+### v1.2.1.0 (Build 20261229.1210) — 2026-12-29
+- Unified new Billing App logo across Web & Windows EXE, Online App Update strictly for billing-app-offline (100% offline data), full MY ERP cleanup, and verified Offline USB ZIP update packaging.
 
-## Import into Google AI Studio
-1. Open [Google AI Studio](https://aistudio.google.com) and go to **Build**.
-2. Click the **`+` (Add files)** button in the prompt box → **Import from GitHub**.
-3. Select `jahagir980096-beep/billing-app`.
+### v1.2.0.0 (Build 20261228.1200) — 2026-12-28
+- Added Direct Local Disk (SQLite WAL) & Shop Wi-Fi / LAN Database Sync (no cloud/Firebase), persistent saved mobile sessions with auto-reconnect until explicit Logout/Reset, live 2-way PC↔Mobile sync, duplicate-bill & conflict protection, branch isolation, and verified SQLite backup/restore.
 
-## Local Development
-```bash
-npm install
-npm run dev
-```
-
-## Production Build & Tests
-```bash
-npm run lint
-npm run build
-npm test
-```
+### v1.1.0.0 (Build 20261225.1100) — 2026-12-25
+- Initial release of Billing App v1.1.0.0 — 100% Offline Single-Branch POS & Billing System with Super Admin and Local Backup/Restore.

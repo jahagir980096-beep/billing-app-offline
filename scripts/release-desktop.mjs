@@ -921,10 +921,10 @@ async function main() {
 
   const configuredProjectId = readConfiguredFirebaseProjectId(ROOT);
   const targetProjectId = argProjectId || process.env.FIREBASE_HOSTING_PROJECT_ID || configuredProjectId;
-  if (!PROJECT_ID_RE.test(targetProjectId)) {
+  if (!packageZip && !PROJECT_ID_RE.test(targetProjectId)) {
     throw new Error(`Invalid Firebase project ID: "${targetProjectId}".`);
   }
-  const feedUrl = resolveFeedUrlForProject(targetProjectId);
+  const feedUrl = PROJECT_ID_RE.test(targetProjectId) ? resolveFeedUrlForProject(targetProjectId) : DEFAULT_FEED_URL;
   const releaseDir = path.join(ROOT, 'release');
   const hostingUpdatesDir = path.join(ROOT, 'firebase-updates', 'updates');
 

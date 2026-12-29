@@ -3,7 +3,7 @@
   "description": "Billing App — 100% Offline Single-Branch POS & Billing System",
   "author": "Billing App",
   "private": true,
-  "version": "1.2.0",
+  "version": "1.2.1",
   "main": "electron/main.cjs",
   "type": "module",
   "engines": {
